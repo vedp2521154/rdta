@@ -1,0 +1,44 @@
+{
+  "date": "2026-10-22",
+  "environment": "verified development project",
+  "rollbackOnly": true,
+  "providerLoginVerified": false,
+  "results": [
+    {
+      "file": "club_directory_test.sql",
+      "passed": true,
+      "assertionCount": 22,
+      "rollbackOnly": true
+    },
+    {
+      "file": "editorial_workflow_test.sql",
+      "passed": true,
+      "assertionCount": 64,
+      "rollbackOnly": true
+    },
+    {
+      "file": "events_notices_test.sql",
+      "passed": true,
+      "assertionCount": 71,
+      "rollbackOnly": true
+    },
+    {
+      "file": "foundation_test.sql",
+      "passed": true,
+      "assertionCount": 39,
+      "rollbackOnly": true
+    },
+    {
+      "file": "site_administration_test.sql",
+      "passed": true,
+      "assertionCount": 26,
+      "rollbackOnly": true
+    },
+    {
+      "file": "staff_authorization_test.sql",
+      "passed": true,
+      "assertionCount": 26,
+      "rollbackOnly": true
+    }
+  ]
+}

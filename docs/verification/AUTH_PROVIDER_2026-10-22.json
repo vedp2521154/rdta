@@ -1,0 +1,12 @@
+{
+  "date": "2026-10-22",
+  "developmentProject": true,
+  "declaredConfigurationDrift": [],
+  "publicSignupDisabled": true,
+  "emailProviderEnabled": true,
+  "exactLocalCallbacksConfigured": true,
+  "templateUpdateApplied": false,
+  "templateUpdateBlocker": "Provider rejected email template modification on the free project default email provider; custom SMTP or a suitable plan is required.",
+  "invitationSent": false,
+  "staffProvisioned": false
+}

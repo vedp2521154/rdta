@@ -1,0 +1,194 @@
+[
+  {
+    "background": "rgb(11, 18, 32)",
+    "h1": [
+      "Find your next step in taekwondo."
+    ],
+    "offenders": [],
+    "overflow": false,
+    "path": "/",
+    "theme": "dark",
+    "title": "Explore Taekwondo in Ranchi | Ranchi District Taekwondo Association",
+    "width": 360
+  },
+  {
+    "background": "rgb(11, 18, 32)",
+    "h1": [
+      "About the association"
+    ],
+    "offenders": [],
+    "overflow": false,
+    "path": "/about",
+    "theme": "dark",
+    "title": "About | Ranchi District Taekwondo Association",
+    "width": 360
+  },
+  {
+    "background": "rgb(11, 18, 32)",
+    "h1": [
+      "Find a training club"
+    ],
+    "offenders": [],
+    "overflow": false,
+    "path": "/clubs",
+    "theme": "dark",
+    "title": "Find a taekwondo club in Ranchi | Ranchi District Taekwondo Association",
+    "width": 360
+  },
+  {
+    "background": "rgb(11, 18, 32)",
+    "h1": [
+      "Club details aren’t available right now"
+    ],
+    "offenders": [],
+    "overflow": false,
+    "path": "/clubs/ui-review-record",
+    "theme": "dark",
+    "title": "Club details | Ranchi District Taekwondo Association",
+    "width": 360
+  },
+  {
+    "background": "rgb(11, 18, 32)",
+    "h1": [
+      "Events"
+    ],
+    "offenders": [],
+    "overflow": false,
+    "path": "/events",
+    "theme": "dark",
+    "title": "Events | Ranchi District Taekwondo Association",
+    "width": 360
+  },
+  {
+    "background": "rgb(11, 18, 32)",
+    "h1": [
+      "Event information is temporarily unavailable"
+    ],
+    "offenders": [],
+    "overflow": false,
+    "path": "/events/ui-review-record",
+    "theme": "dark",
+    "title": "Event | Ranchi District Taekwondo Association",
+    "width": 360
+  },
+  {
+    "background": "rgb(11, 18, 32)",
+    "h1": [
+      "Notices"
+    ],
+    "offenders": [],
+    "overflow": false,
+    "path": "/notices",
+    "theme": "dark",
+    "title": "Notices | Ranchi District Taekwondo Association",
+    "width": 360
+  },
+  {
+    "background": "rgb(11, 18, 32)",
+    "h1": [
+      "Notice information is temporarily unavailable"
+    ],
+    "offenders": [],
+    "overflow": false,
+    "path": "/notices/ui-review-record",
+    "theme": "dark",
+    "title": "Notice | Ranchi District Taekwondo Association",
+    "width": 360
+  },
+  {
+    "background": "rgb(11, 18, 32)",
+    "h1": [
+      "Achievements"
+    ],
+    "offenders": [],
+    "overflow": false,
+    "path": "/achievements",
+    "theme": "dark",
+    "title": "Achievements | Ranchi District Taekwondo Association",
+    "width": 360
+  },
+  {
+    "background": "rgb(11, 18, 32)",
+    "h1": [
+      "Gallery"
+    ],
+    "offenders": [],
+    "overflow": false,
+    "path": "/gallery",
+    "theme": "dark",
+    "title": "Gallery | Ranchi District Taekwondo Association",
+    "width": 360
+  },
+  {
+    "background": "rgb(11, 18, 32)",
+    "h1": [
+      "Contact the right place"
+    ],
+    "offenders": [],
+    "overflow": false,
+    "path": "/contact",
+    "theme": "dark",
+    "title": "Contact | Ranchi District Taekwondo Association",
+    "width": 360
+  },
+  {
+    "background": "rgb(11, 18, 32)",
+    "h1": [
+      "Privacy"
+    ],
+    "offenders": [],
+    "overflow": false,
+    "path": "/privacy",
+    "theme": "dark",
+    "title": "Privacy | Ranchi District Taekwondo Association",
+    "width": 360
+  },
+  {
+    "background": "rgb(11, 18, 32)",
+    "h1": [
+      "This page isn’t here."
+    ],
+    "offenders": [],
+    "overflow": false,
+    "path": "/ui-review-missing-page",
+    "theme": "dark",
+    "title": "Page not found | Ranchi District Taekwondo Association",
+    "width": 360
+  },
+  {
+    "background": "rgb(11, 18, 32)",
+    "h1": [
+      "Staff sign in"
+    ],
+    "offenders": [],
+    "overflow": false,
+    "path": "/admin/login",
+    "theme": "dark",
+    "title": "Staff sign in | Ranchi District Taekwondo Association",
+    "width": 360
+  },
+  {
+    "background": "rgb(11, 18, 32)",
+    "h1": [
+      "Authenticator verification"
+    ],
+    "offenders": [],
+    "overflow": false,
+    "path": "/admin/mfa",
+    "theme": "dark",
+    "title": "Staff authenticator | Ranchi District Taekwondo Association",
+    "width": 360
+  },
+  {
+    "background": "rgb(11, 18, 32)",
+    "h1": [
+      "Recover account access"
+    ],
+    "offenders": [],
+    "overflow": false,
+    "path": "/admin/recovery",
+    "theme": "dark",
+    "title": "Password recovery | Ranchi District Taekwondo Association",
+    "width": 360
+  }
+]

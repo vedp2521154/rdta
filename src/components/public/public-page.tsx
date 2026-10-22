@@ -1,0 +1,149 @@
+import Link from "next/link";
+import type { CollectionResult, PublicSummary } from "@/lib/data/public/public-content";
+
+const COLLECTION_LABELS: Record<string, { title: string; href: string }> = {
+  clubs: { title: "Find a club", href: "/clubs" },
+  events: { title: "Events", href: "/events" },
+  notices: { title: "Notices", href: "/notices" },
+  achievements: { title: "Achievements", href: "/achievements" },
+  gallery: { title: "Gallery", href: "/gallery" },
+};
+
+export function Breadcrumb({ current }: { current: string }) {
+  return (
+    <nav aria-label="Breadcrumb" className="breadcrumb">
+      <ol>
+        <li><Link href="/">Home</Link></li>
+        <li aria-current="page">{current}</li>
+      </ol>
+    </nav>
+  );
+}
+
+export function PageIntro({
+  eyebrow,
+  title,
+  description,
+}: {
+  eyebrow: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <header className="page-intro">
+      <p className="eyebrow">{eyebrow}</p>
+      <h1>{title}</h1>
+      <p className="page-intro__description">{description}</p>
+    </header>
+  );
+}
+
+export function ContentState({
+  kind,
+  title,
+  children,
+  headingLevel = 2,
+}: {
+  kind: "empty" | "unavailable" | "pending";
+  title: string;
+  children: React.ReactNode;
+  headingLevel?: 2 | 3;
+}) {
+  const Heading = headingLevel === 3 ? "h3" : "h2";
+  return (
+    <section aria-live="polite" className={`content-state content-state--${kind}`}>
+      <span aria-hidden="true" className="content-state__marker" />
+      <div>
+        <Heading>{title}</Heading>
+        <div className="content-state__copy">{children}</div>
+      </div>
+    </section>
+  );
+}
+
+export function CollectionView({
+  result,
+  collection,
+  emptyTitle = "Nothing published here yet",
+  emptyCopy,
+}: {
+  result: CollectionResult;
+  collection: string;
+  emptyTitle?: string;
+  emptyCopy: string;
+}) {
+  if (result.status === "unavailable") {
+    return (
+      <ContentState kind="unavailable" title="Information isn't available right now">
+        <p>Please try again shortly. If you need help finding a training location, use the contact page.</p>
+        <Link className="text-link" href="/contact">Contact the association <span aria-hidden="true">→</span></Link>
+      </ContentState>
+    );
+  }
+
+  if (result.items.length === 0) {
+    return (
+      <ContentState kind="empty" title={emptyTitle}>
+        <p>{emptyCopy}</p>
+        {collection !== "clubs" ? <Link className="text-link" href="/clubs">Explore club information <span aria-hidden="true">→</span></Link> : null}
+      </ContentState>
+    );
+  }
+
+  return <SummaryList items={result.items} />;
+}
+
+export function SummaryList({ items, headingLevel = 2 }: { items: PublicSummary[]; headingLevel?: 2 | 3 }) {
+  const Heading = headingLevel === 3 ? "h3" : "h2";
+  return (
+    <ul className="summary-list">
+      {items.map((item, index) => (
+        <li className="summary-item" key={item.key}>
+          <span aria-hidden="true" className="summary-item__index">{String(index + 1).padStart(2, "0")}</span>
+          <div className="summary-item__body">
+            <div className="summary-item__title-line">
+              <Heading>{item.href ? <Link href={item.href}>{item.title}</Link> : item.title}</Heading>
+              {item.isSample ? <span className="sample-label">Local sample</span> : null}
+            </div>
+            <p>{item.detail}</p>
+            {item.meta ? <p className="summary-item__meta">{item.meta}</p> : null}
+          </div>
+          <span aria-hidden="true" className="summary-item__rule" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function PageSection({
+  number,
+  label,
+  title,
+  children,
+  className = "",
+}: {
+  number?: string;
+  label?: string;
+  title: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={`page-section ${className}`}>
+      <div className="page-section__heading">
+        {number ? <span aria-hidden="true" className="section-number">{number}</span> : null}
+        <div>{label ? <p className="eyebrow">{label}</p> : null}<h2>{title}</h2></div>
+      </div>
+      <div className="page-section__content">{children}</div>
+    </section>
+  );
+}
+
+export function CollectionLink({ collection }: { collection: keyof typeof COLLECTION_LABELS }) {
+  const { title, href } = COLLECTION_LABELS[collection];
+  return <Link className="text-link" href={href}>{title} <span aria-hidden="true">→</span></Link>;
+}
+
+export function PageMain({ children, wide = false }: { children: React.ReactNode; wide?: boolean }) {
+  return <div className={`page-container${wide ? " page-container--wide" : ""}`}>{children}</div>;
+}
