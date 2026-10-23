@@ -12,6 +12,9 @@ if (supabaseConfig.status === "invalid") {
 }
 
 const nextConfig: NextConfig = {
+  experimental: {
+    agentUpgrade: "security",
+  },
   devIndicators: false,
 };
 
