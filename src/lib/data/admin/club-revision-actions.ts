@@ -7,6 +7,7 @@ import { parseSchedule, validateClubPayload, type ClubRevisionPayload } from "@/
 import { normalizePhoneInput } from "@/lib/domain/site-settings";
 import { validateSiteContent, type SiteContent } from "@/lib/domain/site-settings";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { invalidatePublicContentCache } from "@/lib/data/public/cache";
 
 type RpcResult = { data: unknown; error: { message?: string; code?: string } | null };
 type RpcClient = { rpc(name: string, args?: Record<string, unknown>): Promise<RpcResult> };
@@ -59,6 +60,7 @@ async function rpc() {
 }
 
 function refreshPublic(slug: string, oldSlug?: string | null) {
+  invalidatePublicContentCache();
   revalidatePath("/");
   revalidatePath("/clubs");
   revalidatePath("/clubs/[slug]", "page");
@@ -68,6 +70,7 @@ function refreshPublic(slug: string, oldSlug?: string | null) {
 }
 
 function refreshSiteContent() {
+  invalidatePublicContentCache();
   revalidatePath("/"); revalidatePath("/about"); revalidatePath("/contact"); revalidatePath("/privacy");
   revalidatePath("/clubs/[slug]", "page"); revalidatePath("/sitemap.xml");
 }
@@ -205,6 +208,7 @@ export async function saveLocalityAction(form: FormData): Promise<never> {
   if (!client) redirect("/admin/localities?result=unavailable");
   const { error } = await client.rpc("admin_save_locality", { p_id: id, p_expected_updated_at: updatedAt, p_label: value(form, "label"), p_enabled: enabled });
   if (error) redirect(`/admin/localities?result=${error.code === "40001" ? "conflict" : error.code === "23505" ? "duplicate" : "failed"}`);
+  invalidatePublicContentCache();
   revalidatePath("/clubs"); revalidatePath("/clubs/[slug]", "page"); revalidatePath("/"); revalidatePath("/admin/localities"); revalidatePath("/admin/clubs");
   redirect("/admin/localities?result=saved");
 }

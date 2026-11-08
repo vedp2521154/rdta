@@ -1,20 +1,37 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 
 const origin = new URL(process.argv[2] || 'http://localhost:3000');
 if (!['localhost','127.0.0.1','[::1]'].includes(origin.hostname) || origin.username || origin.password || origin.pathname !== '/') throw new Error('Use a local application origin');
 const results = [];
-for (const route of ['/', '/about', '/contact', '/privacy', '/clubs', '/events', '/notices', '/achievements', '/gallery', '/admin/login', '/admin/recovery']) {
+for (const route of ['/', '/about', '/contact', '/privacy', '/clubs', '/events', '/notices', '/achievements', '/gallery', '/admin/login', '/admin/recovery', '/admin/mfa', '/member/sign-in']) {
   const response = await fetch(new URL(route,origin)); const html = await response.text();
   results.push({ route, status: response.status, passed: response.status === 200 && !html.includes('Synthetic local fact owner') && !html.includes('workflow-test-event') });
+  const expectedBackLabel = route === '/' ? null : route === '/admin/login' || route === '/member/sign-in' ? 'Back to website' : route === '/admin/recovery' || route === '/admin/mfa' ? 'Back to staff sign in' : 'Back to home';
+  if (expectedBackLabel) results.push({ route: `${route} back navigation`, status: response.status, passed: response.status === 200 && html.includes(expectedBackLabel) });
 }
 for (const route of ['/clubs/milestone-8-not-published','/events/milestone-8-not-published','/notices/milestone-8-not-published','/events/milestone-8-not-published/register']) {
-  const response = await fetch(new URL(route,origin)); await response.text();
-  results.push({ route, status:response.status, passed:response.status===404 });
+  const response = await fetch(new URL(route,origin));
+  const html = await response.text();
+  // Next.js may stream a not-found page after a Suspense fallback has sent
+  // headers. In that case it correctly returns 200 with an explicit noindex.
+  const streamedNotFound = response.status === 200
+    && /<meta name="robots"[^>]*content="noindex(?:,\s*follow)?"/.test(html)
+    && html.includes("This page isn’t here.");
+  results.push({ route, status:response.status, passed:response.status===404 || streamedNotFound });
 }
 for (const route of ['/admin','/admin/clubs','/admin/content','/admin/events/new','/admin/notices/new','/admin/settings','/admin/localities','/admin/staff']) {
   const response = await fetch(new URL(route,origin),{redirect:'manual'}); await response.text();
   const privateCache = Boolean(response.headers.get('cache-control')?.includes('no-store'));
   results.push({ route, status:response.status, privateCache, passed:response.status===307 && response.headers.get('location')==='/admin/login' && privateCache });
+}
+{
+  const route = '/member';
+  const response = await fetch(new URL(route,origin),{redirect:'manual'}); await response.text();
+  const destination = response.headers.get('location');
+  const privateCache = Boolean(response.headers.get('cache-control')?.includes('no-store'));
+  const target = destination ? new URL(destination, origin) : null;
+  results.push({ route, status:response.status, privateCache, passed:response.status===307 && target?.origin===origin.origin && target.pathname==='/member/sign-in' && target.searchParams.get('returnTo')==='/member' && privateCache });
 }
 for (const route of ['/images/rdta-logo.jpg','/images/taekwondo-gear.webp','/icon.jpg','/apple-icon.jpg']) {
   const response = await fetch(new URL(route,origin)); const bytes=await response.arrayBuffer();
@@ -22,7 +39,17 @@ for (const route of ['/images/rdta-logo.jpg','/images/taekwondo-gear.webp','/ico
 }
 const sitemap=await fetch(new URL('/sitemap.xml',origin)); const xml=await sitemap.text();
 results.push({route:'/sitemap.xml',status:sitemap.status,passed:sitemap.status===200 && !/<loc>[^<]*\/admin/.test(xml) && !xml.includes('workflow-test')});
-mkdirSync('docs/verification',{recursive:true});
-writeFileSync('docs/verification/HTTP_2026-10-22.json',JSON.stringify({date:'2026-10-22',productionBuild:true,port:origin.port,results},null,2)+'\n');
+const robots=await fetch(new URL('/robots.txt',origin)); const robotsText=await robots.text();
+const disallowsAll=robotsText.split(/\r?\n/).some(line=>line.trim()==='Disallow: /');
+results.push({route:'/robots.txt',status:robots.status,passed:robots.status===200 && disallowsAll && !robotsText.includes('Sitemap:')});
+const homepage=await fetch(new URL('/',origin));
+const homepageHtml=await homepage.text();
+const headersPassed=homepage.headers.get('x-content-type-options')==='nosniff' && homepage.headers.get('x-frame-options')==='DENY' && homepage.headers.get('referrer-policy')==='no-referrer' && Boolean(homepage.headers.get('permissions-policy')) && !homepage.headers.has('x-powered-by');
+const indexingOff=/<meta name="robots"[^>]*content="noindex, follow"/.test(homepageHtml);
+results.push({route:'security and indexing defaults',status:homepage.status,passed:homepage.status===200 && headersPassed && indexingOff});
+const date = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const reportPath = resolve(process.env.RDTA_ROUTE_CHECK_REPORT || `docs/verification/HTTP_${date}.json`);
+mkdirSync(dirname(reportPath), { recursive: true });
+writeFileSync(reportPath,JSON.stringify({date,productionBuild:true,port:origin.port,results},null,2)+'\n');
 for (const result of results) console.log(`${result.passed?'PASS':'FAIL'} ${result.route} (${result.status})`);
 process.exitCode=results.every(result=>result.passed)?0:1;

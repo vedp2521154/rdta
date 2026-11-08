@@ -38,4 +38,4 @@ Spacing (`--space-*`, `--space-page`), widths (`--content-width`, `--reading-wid
 
 Future public/admin UI should use these variables or Tailwind semantic utilities backed by them. The shared `ThemeProvider` belongs at the root layout; add the `ThemeSelector` to shared public/auth/staff navigation rather than building route-specific switches. New themes should cover empty/loading/error/disabled/focus states as well as normal content. Verify contrast in both fixed themes and System in both OS modes, plus keyboard selection and persistence after reload/navigation.
 
-See [UI_REVIEW.md](UI_REVIEW.md) for the latest actual viewport/theme coverage and outstanding OS/zoom checks.
+See [AGENCY_READINESS.md](AGENCY_READINESS.md) for the latest accessibility review status and outstanding manual viewport, keyboard, screen-reader and zoom checks.

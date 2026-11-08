@@ -7,13 +7,20 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { safeReturnPath } from "@/lib/auth/return-path";
 
 type VerifiedFactor = { id: string; friendly_name?: string | null };
+type PendingFactor = { id: string; friendly_name?: string | null };
+
+function authErrorReference(error: { code?: string; status?: number } | null) {
+  if (error?.code) return `Supabase code: ${error.code}.`;
+  if (error?.status) return `Supabase response: HTTP ${error.status}.`;
+  return "No Supabase error code was returned.";
+}
 
 export function MfaFlow({ returnTo = "/admin" }: { returnTo?: string }) {
   const router = useRouter();
   const [factors, setFactors] = useState<VerifiedFactor[]>([]);
+  const [pendingFactors, setPendingFactors] = useState<PendingFactor[]>([]);
   const [factorId, setFactorId] = useState("");
   const [setup, setSetup] = useState<{ factorId: string; qrCode: string; secret: string } | null>(null);
-  const [hasInterruptedSetup, setHasInterruptedSetup] = useState(false);
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, startTransition] = useTransition();
@@ -29,14 +36,17 @@ export function MfaFlow({ returnTo = "/admin" }: { returnTo?: string }) {
       const { data, error: listError } = await client.auth.mfa.listFactors();
       if (cancelled) return;
       if (listError) {
-        setError("Could not load authenticator status. Refresh the page or contact the site administrator.");
+        setError(`Could not load authenticator status. ${authErrorReference(listError)} Refresh the page or contact the site administrator.`);
         setLoadFailed(true);
       }
       else {
-        const verified = data.totp.filter((item: { id: string; status: string; friendly_name?: string | null }) => item.status === "verified");
-        setFactors(verified.map((item: { id: string; friendly_name?: string | null }) => ({ id: item.id, friendly_name: item.friendly_name })));
+        const verified = data.totp;
+        setFactors(verified.map((item) => ({ id: item.id, friendly_name: item.friendly_name })));
         setFactorId(verified[0]?.id ?? "");
-        setHasInterruptedSetup(data.totp.some((item: { status: string }) => item.status === "unverified"));
+        // `data.totp` contains verified factors only; `data.all` includes pending ones.
+        setPendingFactors(data.all
+          .filter((item) => item.factor_type === "totp" && item.status === "unverified")
+          .map((item) => ({ id: item.id, friendly_name: item.friendly_name })));
       }
       setReady(true);
     }
@@ -53,11 +63,36 @@ export function MfaFlow({ returnTo = "/admin" }: { returnTo?: string }) {
         friendlyName: "RDTA staff authenticator",
       });
       if (enrollError || data.type !== "totp") {
-        setError("Authenticator setup could not start. Contact the site administrator if it continues.");
+        setError(`Authenticator setup could not start. ${authErrorReference(enrollError)} Contact the site administrator if it continues.`);
         return;
       }
       setSetup({ factorId: data.id, qrCode: data.totp.qr_code, secret: data.totp.secret });
-      setHasInterruptedSetup(false);
+    });
+  }
+
+  function discardPendingFactor(pendingFactorId: string) {
+    setError("");
+    startTransition(async () => {
+      if (!client) { setError("Staff authentication is not configured."); return; }
+
+      const { error: unenrollError } = await client.auth.mfa.unenroll({ factorId: pendingFactorId });
+      if (unenrollError) {
+        setError(`The unfinished setup could not be removed. ${authErrorReference(unenrollError)} Contact the site administrator if it continues.`);
+        return;
+      }
+
+      const { data, error: listError } = await client.auth.mfa.listFactors();
+      if (listError) {
+        setPendingFactors((current) => current.filter((item) => item.id !== pendingFactorId));
+        setError(`The unfinished setup was removed, but authenticator status could not be refreshed. ${authErrorReference(listError)} Refresh this page.`);
+        return;
+      }
+
+      setFactors(data.totp.map((item) => ({ id: item.id, friendly_name: item.friendly_name })));
+      setFactorId(data.totp[0]?.id ?? "");
+      setPendingFactors(data.all
+        .filter((item) => item.factor_type === "totp" && item.status === "unverified")
+        .map((item) => ({ id: item.id, friendly_name: item.friendly_name })));
     });
   }
 
@@ -66,7 +101,7 @@ export function MfaFlow({ returnTo = "/admin" }: { returnTo?: string }) {
     startTransition(async () => {
       if (!client || !factorId) return;
       const { error: verifyError } = await client.auth.mfa.challengeAndVerify({ factorId, code });
-      if (verifyError) { setError("That code could not be verified. Check the current code and try again."); return; }
+      if (verifyError) { setError(`That code could not be verified. ${authErrorReference(verifyError)} Check the current code and try again.`); return; }
       router.replace(safeReturnPath(returnTo));
       router.refresh();
     });
@@ -77,7 +112,7 @@ export function MfaFlow({ returnTo = "/admin" }: { returnTo?: string }) {
     startTransition(async () => {
       if (!client || !setup) return;
       const { error: verifyError } = await client.auth.mfa.challengeAndVerify({ factorId: setup.factorId, code });
-      if (verifyError) { setError("That code could not be verified. Check the authenticator clock and try again."); return; }
+      if (verifyError) { setError(`That code could not be verified. ${authErrorReference(verifyError)} Check the authenticator clock and try again.`); return; }
       router.replace(safeReturnPath(returnTo));
       router.refresh();
     });
@@ -106,14 +141,23 @@ export function MfaFlow({ returnTo = "/admin" }: { returnTo?: string }) {
           <button className="button-primary" disabled={busy || code.length < 6} onClick={verify} type="button">{busy ? "Verifying…" : "Verify and continue"}</button>
         </>
       )}
-      {ready && client && !loadFailed && !factor && !setup && !hasInterruptedSetup && (
+      {ready && client && !loadFailed && !factor && !setup && pendingFactors.length === 0 && (
         <>
           <p>Set up an authenticator app to continue. You will confirm a code before enrollment is complete.</p>
           <button className="button-primary" disabled={busy} onClick={beginEnrollment} type="button">{busy ? "Preparing…" : "Set up authenticator"}</button>
         </>
       )}
-      {ready && client && !loadFailed && hasInterruptedSetup && !setup && (
-        <p className="form-message" data-kind="warning" role="status">An unfinished authenticator setup exists. For account safety, ask the association administrator to reset that pending factor before starting again.</p>
+      {ready && client && !loadFailed && pendingFactors.length > 0 && !setup && (
+        <section className="form-stack" aria-label="Unfinished authenticator setup">
+          <p className="form-message" data-kind="warning" role="status">
+            An earlier authenticator setup is still pending. It is not active yet. Remove the unfinished setup below, then start again.
+          </p>
+          {pendingFactors.map((item) => (
+            <button className="button-secondary" disabled={busy} key={item.id} onClick={() => discardPendingFactor(item.id)} type="button">
+              {busy ? "Removing…" : `Remove unfinished setup${item.friendly_name ? `: ${item.friendly_name}` : ""}`}
+            </button>
+          ))}
+        </section>
       )}
       {setup && (
         <>
@@ -121,7 +165,7 @@ export function MfaFlow({ returnTo = "/admin" }: { returnTo?: string }) {
             <li>Scan this code with your authenticator app, or enter the setup key manually.</li>
             <li>Enter the current six-digit code to verify enrollment.</li>
           </ol>
-          <Image alt="Authenticator app setup QR code" className="qr-image" height={240} src={setup.qrCode} unoptimized width={240} />
+          <Image alt="Authenticator app setup QR code" className="qr-image" height={240} src={setup.qrCode.trimEnd()} unoptimized width={240} />
           <div className="form-field">
             <label htmlFor="setup-secret">Manual setup key</label>
             <input className="form-control" id="setup-secret" readOnly value={setup.secret} />

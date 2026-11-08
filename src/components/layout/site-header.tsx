@@ -24,6 +24,7 @@ export function SiteHeader({ associationName = "Ranchi District Taekwondo Associ
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const eventsGroupRef = useRef<HTMLDetailsElement>(null);
   const priorPath = useRef(pathname);
 
@@ -67,12 +68,20 @@ export function SiteHeader({ associationName = "Ranchi District Taekwondo Associ
 
   useEffect(() => {
     const closeOutside = (event: PointerEvent) => {
+      if (menuOpen && event.target instanceof Node && !headerRef.current?.contains(event.target)) closeMenu();
       const group = eventsGroupRef.current;
       if (group?.open && event.target instanceof Node && !group.contains(event.target)) group.open = false;
     };
     document.addEventListener("pointerdown", closeOutside);
     return () => document.removeEventListener("pointerdown", closeOutside);
-  }, []);
+  }, [menuOpen, closeMenu]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnScroll = () => closeMenu();
+    document.addEventListener("scroll", closeOnScroll, { capture: true, passive: true });
+    return () => document.removeEventListener("scroll", closeOnScroll, true);
+  }, [menuOpen, closeMenu]);
 
   const linkClick = (event: MouseEvent<HTMLAnchorElement>) => {
     closeMenu();
@@ -82,7 +91,7 @@ export function SiteHeader({ associationName = "Ranchi District Taekwondo Associ
   };
 
   return (
-    <header className="site-header public-header">
+    <header className="site-header public-header" ref={headerRef}>
       <div className="public-header__inner">
         <Link aria-label={`${associationName} home`} className="brand public-brand" href="/" onClick={linkClick}>
           <AssociationLogo />
@@ -97,13 +106,17 @@ export function SiteHeader({ associationName = "Ranchi District Taekwondo Associ
           aria-expanded={menuOpen}
           aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
           className="menu-toggle"
+          data-open={menuOpen}
           onClick={() => menuOpen ? closeMenu() : setMenuOpen(true)}
           ref={triggerRef}
           type="button"
         >
-          <svg aria-hidden="true" className="menu-toggle__icon" fill="none" viewBox="0 0 24 24">
-            {menuOpen ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-          </svg>
+          <span aria-hidden="true" className="menu-toggle__icon">
+            <span className="menu-toggle__line" />
+            <span className="menu-toggle__line" />
+            <span className="menu-toggle__line" />
+          </span>
+          <span aria-hidden="true" className="menu-toggle__label">{menuOpen ? "Close" : "Menu"}</span>
           <span className="sr-only">{menuOpen ? "Close menu" : "Open menu"}</span>
         </button>
 

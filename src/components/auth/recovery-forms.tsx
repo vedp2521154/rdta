@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState } from "react";
 import { requestRecoveryAction, setPasswordAction, type FormState } from "@/lib/auth/actions";
 import { PasswordField } from "@/components/auth/password-field";
@@ -20,7 +19,6 @@ export function RecoveryRequestForm() {
           {pending ? "Requesting…" : "Send recovery instructions"}
         </button>
       </form>
-      <p className="link-list"><Link href="/admin/login">Return to sign in</Link></p>
     </>
   );
 }

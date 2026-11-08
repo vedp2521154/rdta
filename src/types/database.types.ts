@@ -106,6 +106,7 @@ export type Database = {
           review_sequence: number
           reviewed_at: string
           revision_id: string | null
+          source_payload_hash: string | null
           source_summary: string
         }
         Insert: {
@@ -124,6 +125,7 @@ export type Database = {
           review_sequence?: never
           reviewed_at?: string
           revision_id?: string | null
+          source_payload_hash?: string | null
           source_summary: string
         }
         Update: {
@@ -142,6 +144,7 @@ export type Database = {
           review_sequence?: never
           reviewed_at?: string
           revision_id?: string | null
+          source_payload_hash?: string | null
           source_summary?: string
         }
         Relationships: [
@@ -320,6 +323,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      achievement_payload_is_valid: {
+        Args: { p: Json; require_complete?: boolean }
+        Returns: boolean
+      }
       activity_payload_is_valid: {
         Args: { p_kind: string; p_payload: Json; p_strict?: boolean }
         Returns: boolean
@@ -842,6 +849,18 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_provision_staff: {
+        Args: { p_display_name: string; p_role: string; p_user_id: string }
+        Returns: undefined
+      }
+      admin_publish_achievement_revision: {
+        Args: {
+          p_expected_public_version: number
+          p_expected_version: number
+          p_revision_id: string
+        }
+        Returns: Json
+      }
       admin_publish_activity_revision: {
         Args: {
           p_expected_public_version: number
@@ -867,12 +886,27 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_read_achievement_review: {
+        Args: { p_revision_id: string }
+        Returns: Json
+      }
       admin_read_activity_review: {
         Args: { p_kind: string; p_revision_id: string }
         Returns: Json
       }
       admin_read_club_review: { Args: { p_revision_id: string }; Returns: Json }
       admin_read_site_settings: { Args: never; Returns: Json }
+      admin_record_achievement_review: {
+        Args: {
+          p_expected_version: number
+          p_permission_status: string
+          p_reference: string
+          p_revision_id: string
+          p_source_summary: string
+          p_verification_status: string
+        }
+        Returns: undefined
+      }
       admin_record_activity_verification: {
         Args: {
           p_expected_version: number
@@ -905,6 +939,14 @@ export type Database = {
           p_source_summary: string
         }
         Returns: undefined
+      }
+      admin_reject_achievement_revision: {
+        Args: {
+          p_expected_version: number
+          p_reason: string
+          p_revision_id: string
+        }
+        Returns: number
       }
       admin_reject_activity_revision: {
         Args: {
@@ -945,6 +987,14 @@ export type Database = {
         }
         Returns: number
       }
+      admin_set_achievement_visibility: {
+        Args: {
+          p_entity_id: string
+          p_expected_public_version: number
+          p_operation: string
+        }
+        Returns: number
+      }
       admin_set_activity_visibility: {
         Args: {
           p_entity_id: string
@@ -970,6 +1020,23 @@ export type Database = {
         }
         Returns: number
       }
+      editor_attach_achievement_evidence: {
+        Args: {
+          p_expected_version: number
+          p_reference: string
+          p_revision_id: string
+          p_source_summary: string
+        }
+        Returns: string
+      }
+      editor_create_achievement_draft: {
+        Args: {
+          p_entity_id: string
+          p_expected_public_version: number
+          p_payload: Json
+        }
+        Returns: Json
+      }
       editor_create_activity_draft: {
         Args: {
           p_entity_id: string
@@ -988,6 +1055,7 @@ export type Database = {
         }
         Returns: Json
       }
+      editor_list_achievement_revisions: { Args: never; Returns: Json }
       editor_list_activity_revisions: {
         Args: { p_kind: string }
         Returns: Json
@@ -997,6 +1065,10 @@ export type Database = {
         Returns: Json
       }
       editor_list_club_revisions: { Args: never; Returns: Json }
+      editor_read_achievement_revision: {
+        Args: { p_revision_id: string }
+        Returns: Json
+      }
       editor_read_activity_revision: {
         Args: { p_kind: string; p_revision_id: string }
         Returns: Json
@@ -1009,6 +1081,10 @@ export type Database = {
         Args: { p_revision_id: string }
         Returns: Json
       }
+      editor_reopen_achievement_revision: {
+        Args: { p_expected_version: number; p_revision_id: string }
+        Returns: number
+      }
       editor_reopen_activity_revision: {
         Args: {
           p_expected_version: number
@@ -1019,6 +1095,14 @@ export type Database = {
       }
       editor_reopen_club_revision: {
         Args: { p_expected_version: number; p_revision_id: string }
+        Returns: number
+      }
+      editor_save_achievement_draft: {
+        Args: {
+          p_expected_version: number
+          p_payload: Json
+          p_revision_id: string
+        }
         Returns: number
       }
       editor_save_activity_draft: {
@@ -1037,6 +1121,10 @@ export type Database = {
           p_payload: Json
           p_revision_id: string
         }
+        Returns: number
+      }
+      editor_submit_achievement_revision: {
+        Args: { p_expected_version: number; p_revision_id: string }
         Returns: number
       }
       editor_submit_activity_revision: {
@@ -1063,6 +1151,10 @@ export type Database = {
         }[]
       }
       public_activity_now: { Args: never; Returns: string }
+      search_public_achievements: {
+        Args: { p_category?: string; p_page?: number; p_page_size?: number }
+        Returns: Json
+      }
       search_public_clubs: {
         Args: {
           p_locality_slug?: string

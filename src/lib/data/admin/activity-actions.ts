@@ -7,6 +7,7 @@ import { requireStaffCapability } from "@/lib/auth/staff-context";
 import { validateEventPayload, validateNoticePayload, type EventPayload, type NoticePayload } from "@/lib/domain/events-notices";
 import type { ActivityKind } from "@/lib/data/admin/activities";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { invalidatePublicContentCache } from "@/lib/data/public/cache";
 
 type RpcClient = { rpc(name: string, args?: Record<string, unknown>): Promise<{ data: unknown; error: { code?: string; message?: string } | null }> };
 const read = (form: FormData, key: string) => { const value = form.get(key); return typeof value === "string" ? value.trim() : ""; };
@@ -18,6 +19,7 @@ function payload(form: FormData, kind: ActivityKind): EventPayload | NoticePaylo
 async function getRpcClient() { const client = await getSupabaseServerClient(); return client ? client as unknown as RpcClient : null; }
 function path(kind: ActivityKind) { return kind === "event" ? "/admin/events" : "/admin/notices"; }
 function publicPaths(kind: ActivityKind, slug = "") {
+  invalidatePublicContentCache();
   const base = kind === "event" ? "/events" : "/notices";
   revalidatePath("/"); revalidatePath(base); revalidatePath(`${base}/[slug]`, "page"); revalidatePath("/sitemap.xml");
   if (slug) revalidatePath(`${base}/${encodeURIComponent(slug)}`);

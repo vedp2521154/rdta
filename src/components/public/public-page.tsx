@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BackLink } from "@/components/ui/back-link";
 import type { CollectionResult, PublicSummary } from "@/lib/data/public/public-content";
 
 const COLLECTION_LABELS: Record<string, { title: string; href: string }> = {
@@ -13,7 +14,7 @@ export function Breadcrumb({ current }: { current: string }) {
   return (
     <nav aria-label="Breadcrumb" className="breadcrumb">
       <ol>
-        <li><Link href="/">Home</Link></li>
+        <li><BackLink href="/">Back to home</BackLink></li>
         <li aria-current="page">{current}</li>
       </ol>
     </nav>

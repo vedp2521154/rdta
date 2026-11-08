@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { parseThemePreference } from "@/lib/theme/preference";
+import { isPublicIndexingEnabled } from "@/lib/seo/metadata";
 import { getSiteOrigin } from "@/lib/auth/return-path";
 import "./globals.css";
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   description:
     "Public information about Ranchi District Taekwondo Association, with verified local training and association updates.",
   metadataBase: getSiteOrigin() ? new URL(getSiteOrigin()!) : undefined,
-  robots: { index: false, follow: true },
+  robots: { index: isPublicIndexingEnabled(), follow: true },
 };
 
 export const viewport: Viewport = {

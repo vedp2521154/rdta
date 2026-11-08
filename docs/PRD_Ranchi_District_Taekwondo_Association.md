@@ -254,7 +254,7 @@ Publication state is independent of operational state (`scheduled`, `postponed`,
 - Staff role/activity is checked for each protected operation, not only at login.
 - Deactivation prevents the next protected operation even if an old session token remains.
 - Editors cannot grant roles, publish, change official settings, read private consent evidence, or hard-delete records/media.
-- MVP invitations use the provider's administrative console plus documented account provisioning. A custom in-dashboard invitation screen is not required.
+- The first administrator uses an audited provider invitation and bootstrap. Later staff invitations are available only to AAL2 administrators through the protected staff screen and require a dedicated server-side Auth Admin key.
 - Administrators can manage activation/roles through protected operations; last-administrator protection and a recovery runbook are required.
 - Official settings include approved name, public contact, social links, About text, privacy text/version and branding references; changes use the same preview/approval mechanism.
 
@@ -311,7 +311,7 @@ Rich content uses a constrained formatting editor: paragraphs, headings, lists a
 | Verification freshness | Share of active clubs verified within 90 calendar days | Admin audit; review monthly |
 | Discovery task success | Can an unfamiliar person find a suitable club and its contact? | At least one association reviewer and one parent/prospective-user reviewer; both complete without blocking help |
 | Publish usability | Can authorized staff update a club and publish a notice? | One trained administrator passes staging task without developer intervention |
-| Discovery/contact intent | Directory/detail visits and outbound action clicks | Optional P1 analytics; no fabricated traffic targets |
+| Discovery/contact intent | Directory/detail visits and outbound action clicks | Optional analytics; current opt-in implementation records public page views only and strips query strings/fragments |
 | Reliability | Availability, runtime failures and recovery test result | Technical operations logs and monitoring |
 
 Clicks measure intent, not successful conversations or attendance. Baseline traffic after launch before setting growth targets. Do not send exact search queries, names, phone numbers, messages, staff IDs or private media paths to analytics.

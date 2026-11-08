@@ -6,6 +6,7 @@ import { getPublicEventList, getPublicNoticeList } from "@/lib/data/public/activ
 import { eventStateLabel } from "@/lib/data/public/activities";
 import { getSupabasePublicClient } from "@/lib/supabase/public";
 import { SiteContentSchema } from "@/lib/domain/site-settings";
+import { cachePublicRead } from "@/lib/data/public/cache";
 
 export type PublicCollection = "clubs" | "events" | "notices" | "achievements" | "gallery";
 
@@ -123,7 +124,7 @@ async function getAchievements(): Promise<CollectionResult> {
       : formatAssociationDate(text(row.event_date, 20));
     if (!title || !slug || !eventName || !category || !result) return [];
     const detail = [approvedName, eventName, category, result].filter(Boolean).join(" · ");
-    return [{ key: slug, title, detail, meta: date ?? "", isSample: markedAsSample(title, eventName, category, result) }];
+    return [{ key: slug, title, detail, meta: date ?? "", isSample: markedAsSample(title, eventName, category, result), href: `/achievements/${slug}` }];
   });
   return available(items);
 }
@@ -155,7 +156,7 @@ async function getGallery(): Promise<CollectionResult> {
   return available(items);
 }
 
-export async function getPublicCollection(collection: PublicCollection): Promise<CollectionResult> {
+export const getPublicCollection = cachePublicRead("public-collection-v1", async (collection: PublicCollection): Promise<CollectionResult> => {
   switch (collection) {
     case "clubs": return getClubs();
     case "events": return getEvents();
@@ -163,9 +164,9 @@ export async function getPublicCollection(collection: PublicCollection): Promise
     case "achievements": return getAchievements();
     case "gallery": return getGallery();
   }
-}
+}, 30);
 
-export async function getPublicSiteProfile(): Promise<ProfileResult> {
+export const getPublicSiteProfile = cachePublicRead("public-site-profile-v1", async (): Promise<ProfileResult> => {
   const client = getSupabasePublicClient();
   if (!client) return { status: "unavailable" };
   const { data, error } = await client
@@ -201,4 +202,4 @@ export async function getPublicSiteProfile(): Promise<ProfileResult> {
       logoAssetId: content.data.brand_references.logo_asset_id,
     },
   };
-}
+}, 30);

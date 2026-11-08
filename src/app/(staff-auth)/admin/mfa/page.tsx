@@ -14,9 +14,9 @@ export default async function AdminMfaPage({ searchParams }: { searchParams: Pro
   const staff = identity ? await getOwnStaffAccess() : null;
 
   return (
-    <AuthPage title="Authenticator verification">
-      {!identity && <p className="form-message" data-kind="warning" role="status">Sign in with an invited staff account first. <Link href="/admin/login">Go to sign in</Link>.</p>}
-      {identity && !staff?.is_active && <p className="form-message" data-kind="error" role="alert">This account does not have active staff access. <Link href="/admin/login">Return to sign in</Link>.</p>}
+    <AuthPage backHref="/admin/login" backLabel="Back to staff sign in" title="Authenticator verification">
+      {!identity && <p className="form-message" data-kind="warning" role="status">Sign in with an invited staff account first. Use the link above to return to staff sign in.</p>}
+      {identity && !staff?.is_active && <p className="form-message" data-kind="error" role="alert">This account does not have active staff access. Use the link above to return to staff sign in.</p>}
       {identity && staff?.is_active && identity.currentLevel === "aal2" && <p className="form-message" data-kind="success" role="status">Your authenticator is verified. <Link href={safeReturnPath(params.returnTo)}>Continue</Link>.</p>}
       {identity && staff?.is_active && identity.currentLevel !== "aal2" && <MfaFlow returnTo={safeReturnPath(params.returnTo)} />}
       {identity && <form action={signOutAction}><button className="button-secondary" type="submit">Sign out</button></form>}

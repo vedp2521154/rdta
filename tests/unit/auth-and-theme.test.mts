@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { roleCan } from "../../src/lib/auth/capabilities.ts";
-import { authCallbackUrl, getSiteOrigin, safeReturnPath } from "../../src/lib/auth/return-path.ts";
+import { authCallbackUrl, getSiteOrigin, safeReturnPath, safeVisitorReturnPath, visitorAuthCallbackUrl } from "../../src/lib/auth/return-path.ts";
 import { parseThemePreference, serializeThemeCookie } from "../../src/lib/theme/preference.ts";
 
 test("callback destinations are internal and allowlisted", () => {
@@ -12,6 +12,25 @@ test("callback destinations are internal and allowlisted", () => {
   assert.equal(safeReturnPath("//evil.example/admin"), "/admin");
   assert.equal(safeReturnPath("/\\evil.example"), "/admin");
   assert.equal(safeReturnPath("/admin/%2f%2fevil.example"), "/admin");
+});
+
+test("visitor callbacks can return only to the registered visitor area", () => {
+  assert.equal(safeVisitorReturnPath("/member"), "/member");
+  assert.equal(safeVisitorReturnPath("https://evil.example/member"), "/member");
+  assert.equal(safeVisitorReturnPath("//evil.example/member"), "/member");
+  assert.equal(safeVisitorReturnPath("/admin"), "/member");
+  assert.equal(safeVisitorReturnPath("/member/athlete/123"), "/member");
+
+  const oldSiteUrl = process.env.SITE_URL;
+  const oldNodeEnv = process.env.NODE_ENV;
+  process.env.NODE_ENV = "production";
+  process.env.SITE_URL = "https://rdta.example";
+  assert.equal(visitorAuthCallbackUrl("/member"), "https://rdta.example/auth/callback?flow=visitor&next=%2Fmember");
+  assert.equal(visitorAuthCallbackUrl("https://evil.example"), "https://rdta.example/auth/callback?flow=visitor&next=%2Fmember");
+  if (oldSiteUrl === undefined) delete process.env.SITE_URL;
+  else process.env.SITE_URL = oldSiteUrl;
+  if (oldNodeEnv === undefined) delete process.env.NODE_ENV;
+  else process.env.NODE_ENV = oldNodeEnv;
 });
 
 test("callback origin is configured and never inferred from an untrusted request", () => {

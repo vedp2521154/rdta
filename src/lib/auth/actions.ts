@@ -36,7 +36,15 @@ export async function requestRecoveryAction(_state: FormState, formData: FormDat
   if (!client || !redirectTo) return { error: "Password recovery is not configured. Contact the site maintainer." };
 
   const { error } = await client.auth.resetPasswordForEmail(email.data, { redirectTo });
-  if (error) return { error: "The recovery request could not be sent. Contact the site administrator." };
+  if (error) {
+    if (error.status === 429 || error.code === "over_email_send_rate_limit" || error.code === "over_request_rate_limit") {
+      return { error: "Supabase is temporarily limiting recovery emails. Wait at least 60 minutes before trying again." };
+    }
+
+    // Keep account identifiers and provider error text out of application logs.
+    console.warn("Staff password recovery email request failed", { status: error.status, code: error.code });
+    return { error: "The email service could not send recovery instructions. Check the Supabase Auth email settings or try again later." };
+  }
   return { notice: "If this account is eligible, recovery instructions have been sent." };
 }
 

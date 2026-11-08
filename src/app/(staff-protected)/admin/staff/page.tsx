@@ -3,6 +3,8 @@ import Link from "next/link";
 import { changeStaffAccessAction } from "@/lib/auth/actions";
 import { requireStaffCapability } from "@/lib/auth/staff-context";
 import { listStaffAccess } from "@/lib/data/admin/staff-access";
+import { StaffInvitationForm } from "@/components/admin/staff-invitation-form";
+import { isSupabaseAuthAdminConfigured } from "@/lib/supabase/auth-admin";
 
 export const metadata: Metadata = { title: "Staff access" };
 
@@ -28,10 +30,11 @@ export default async function StaffManagementPage({ searchParams }: { searchPara
       <p className="eyebrow">Administrator capability</p>
       <h1 id="staff-title">Staff access</h1>
       <p className="link-list"><Link href="/admin">Return to dashboard</Link></p>
-      <p className="intro-copy">Manage role and activation for accounts already provisioned by an association administrator. Invitations remain console-assisted.</p>
+      <p className="intro-copy">Invite approved staff, choose their access level, and deactivate or change access for existing staff accounts.</p>
       {resultMessage && <p className="form-message" data-kind={params.result === "updated" ? "success" : "error"} role="status">{resultMessage}</p>}
       {failed && <p className="form-message" data-kind="error" role="alert">The staff list could not be loaded. Refresh the page or contact the technical maintainer.</p>}
-      {!failed && staffList.length === 0 && <p>No provisioned staff accounts are available.</p>}
+      {!failed && staffList.length === 0 && <p>No provisioned staff accounts are available yet.</p>}
+      <StaffInvitationForm enabled={isSupabaseAuthAdminConfigured()} />
       <ul aria-label="Provisioned staff accounts" className="staff-list">
         {staffList.map((member) => (
           <li className="staff-row" key={member.user_id}>

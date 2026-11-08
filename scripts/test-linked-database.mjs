@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import nextEnv from '@next/env';
 import { sqlStatements, withoutLeadingComments } from './lib/sql-statements.mjs';
 
@@ -66,6 +66,7 @@ rollback;`;
     console.error(safeError.slice(-14000));
   } else { parse(outcome.stdout); }
 }
-mkdirSync('docs/verification', { recursive: true });
-writeFileSync('docs/verification/DATABASE_WORKFLOWS_2026-10-22.json', JSON.stringify({ date: '2026-10-22', environment: 'verified development project', rollbackOnly: true, providerLoginVerified: false, results }, null, 2) + '\n');
+const reportPath = resolve(process.env.RDTA_DATABASE_TEST_REPORT || 'docs/verification/DATABASE_WORKFLOWS_2026-10-22.json');
+mkdirSync(dirname(reportPath), { recursive: true });
+writeFileSync(reportPath, JSON.stringify({ date: new Date().toISOString().slice(0, 10), environment: 'verified development project', rollbackOnly: true, providerLoginVerified: false, results }, null, 2) + '\n');
 process.exitCode = results.every(r => r.passed) ? 0 : 1;

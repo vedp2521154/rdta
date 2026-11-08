@@ -2,8 +2,19 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ThemeSelector } from "@/components/theme/theme-selector";
 import { AssociationLogo } from "@/components/ui/association-logo";
+import { BackLink } from "@/components/ui/back-link";
 
-export function AuthPage({ children, title }: { children: ReactNode; title: string }) {
+export function AuthPage({
+  children,
+  title,
+  backHref = "/",
+  backLabel = "Back to website",
+}: {
+  children: ReactNode;
+  title: string;
+  backHref?: string;
+  backLabel?: string;
+}) {
   return (
     <div className="admin-shell auth-shell">
       <a className="skip-link" href="#main-content">Skip to main content</a>
@@ -17,6 +28,7 @@ export function AuthPage({ children, title }: { children: ReactNode; title: stri
         </div>
       </header>
       <main className="admin-main" id="main-content">
+        <BackLink className="auth-back-link" href={backHref}>{backLabel}</BackLink>
         <section aria-labelledby="auth-title" className="panel">
           <p className="eyebrow">Staff access</p>
           <h1 id="auth-title">{title}</h1>

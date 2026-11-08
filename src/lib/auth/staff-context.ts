@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { safeReturnPath } from "@/lib/auth/return-path";
@@ -24,7 +25,7 @@ export type VerifiedIdentity = {
   nextLevel: string;
 };
 
-export async function getVerifiedIdentity(): Promise<VerifiedIdentity | null> {
+export const getVerifiedIdentity = cache(async function getVerifiedIdentity(): Promise<VerifiedIdentity | null> {
   const client = await getSupabaseServerClient();
   if (!client) return null;
 
@@ -44,21 +45,23 @@ export async function getVerifiedIdentity(): Promise<VerifiedIdentity | null> {
     currentLevel: assuranceData?.currentLevel ?? "aal1",
     nextLevel: assuranceData?.nextLevel ?? "aal1",
   };
-}
+});
 
-export async function getOwnStaffAccess(): Promise<StaffAccess | null> {
-  const identity = await getVerifiedIdentity();
-  if (!identity) return null;
-
+const getStaffAccessForIdentity = cache(async function getStaffAccessForIdentity(verifiedIdentity: VerifiedIdentity): Promise<StaffAccess | null> {
   const client = await getSupabaseServerClient();
   if (!client) return null;
   const { data, error } = await (client as unknown as RpcClient).rpc("get_my_staff_access", {});
   if (error || !Array.isArray(data) || data.length === 0) return null;
 
   const parsed = StaffAccessSchema.safeParse(data[0]);
-  if (!parsed.success || parsed.data.user_id !== identity.userId) return null;
+  if (!parsed.success || parsed.data.user_id !== verifiedIdentity.userId) return null;
   return parsed.data;
-}
+});
+
+export const getOwnStaffAccess = cache(async function getOwnStaffAccess(): Promise<StaffAccess | null> {
+  const identity = await getVerifiedIdentity();
+  return identity ? getStaffAccessForIdentity(identity) : null;
+});
 
 export async function requireStaffCapability(capability: StaffCapability) {
   const identity = await getVerifiedIdentity();
@@ -67,7 +70,7 @@ export async function requireStaffCapability(capability: StaffCapability) {
     redirect(`/admin/mfa?returnTo=${encodeURIComponent(safeReturnPath("/admin"))}`);
   }
 
-  const staff = await getOwnStaffAccess();
+  const staff = await getStaffAccessForIdentity(identity);
   if (!staff?.is_active) redirect("/admin/login?notice=access");
   if (!roleCan(staff.role, capability)) redirect("/admin/login?notice=access");
 

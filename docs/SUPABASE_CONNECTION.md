@@ -6,7 +6,7 @@ The development project is connected. Real anonymous SELECT queries against all 
 
 The six original migrations were applied on 18 October after fixing pending SQL pagination and function-ownership setup errors. Two forward migrations then corrected hosted Auth-helper access and the validators' schema-version argument type. Database types were generated from the linked schema and wired into the public, server and browser clients. `npm run db:types:linked` regenerates them while requiring the linked project to match the local configuration.
 
-On 22 October the 27 anonymous checks, four read-only non-staff role checks, nine read-only validator checks, and production build passed. Real-user invitation/MFA, editor/admin publishing, recovery, the full pgTAP suite and concurrency acceptance remain pending. No application account was provisioned, no content was published, and the database was not reset or seeded during this setup. The prior 18 October report capture was incomplete; use [the 22 October verification record](verification/SUPABASE_2026-10-22.json) for current results. The historical records below describe the earlier setup stages.
+This guide describes safe verification steps for an existing Supabase project. The current development-project database and launch status is maintained in [AGENCY_READINESS.md](AGENCY_READINESS.md); dated records below document earlier setup stages and should not be treated as the latest acceptance result.
 
 ## Recorded result — 18 October 2026
 
@@ -68,7 +68,7 @@ Exit codes when running the Node script directly: `0` means all limited anonymou
 
 The application publishable key cannot read authoritative migration history or deploy schema changes. A project owner must provide an authorized operator session for the **same** development/staging project. Do not infer migration completion from a successful SELECT or bypass RLS with the media secret.
 
-1. Review the six existing SQL files in `supabase/migrations/` in timestamp order and verify the intended target/project backup.
+1. Review every checked-in SQL file in `supabase/migrations/` in timestamp order and verify the intended target/project backup.
 2. Authenticate the Supabase CLI locally and link the intended project using its project reference. Keep CLI/operator credentials in its secure local storage, outside the application and source control.
 3. Inspect `npx supabase migration list --linked` and the read-only `supabase/verification/connection-audit.sql` in that project's SQL editor. The SQL reads migration versions, public/private grants, public RLS policies and RPC execution permissions; it does not read private content.
 4. Compare remote and local versions, investigate drift/conflicts, and inspect `npx supabase db push --linked --dry-run` before applying anything. Apply only reviewed pending migrations using `npx supabase db push --linked` once the target and compatibility are established. Do not manually replay already-applied migrations or repair migration history without investigating the mismatch.
@@ -85,7 +85,7 @@ Required actual journeys: ordinary signed-in non-staff denied; inactive staff de
 
 Application checks: `npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run build`. Unit transport simulations check diagnostic behavior; they are explicitly not live database evidence.
 
-The 18 October application checks passed (37 unit tests, lint, strict typecheck and production build). A temporary production server returned HTTP 200 for Home/Contact/Clubs/Events/Notices/login in the unconfigured state; `/admin` and `/admin/settings` returned 307 to `/admin/login` with private/no-store headers. This does not establish authenticated or populated-content acceptance. `npm audit` also reported five high-severity findings in the existing ESLint tooling dependency chain; no forced dependency downgrade was applied. They require separate dependency review and are not evidence of a Supabase connection failure.
+The dated application checks above describe the original connection-audit run. For the latest database, application and launch acceptance status, use [AGENCY_READINESS.md](AGENCY_READINESS.md). A local HTTP check or unit test does not establish authenticated or populated-content acceptance.
 
 ## Official references
 
@@ -96,6 +96,6 @@ The 18 October application checks passed (37 unit tests, lint, strict typecheck 
 - Next.js environment loading is documented in the installed `node_modules/next/dist/docs/01-app/02-guides/environment-variables.md`.
 
 
-## Milestone 8 audit update — 22 October 2026
+## Current database status
 
-See [milestone-8-completion.md](milestone-8-completion.md) for the latest evidence, which supersedes earlier unconfigured/test-not-run statements. Eleven migration versions are applied, generated types refreshed and 248 hosted rollback-only assertions pass. No fictional snapshots/accounts or pgTAP extension remain after testing. Real provider invitation/MFA and authenticated browser acceptance, supplied settings publication, fresh local replay and simultaneous transactions remain blocked as described there.
+The latest linked development-project verification is summarized in [AGENCY_READINESS.md](AGENCY_READINESS.md). Compare migration history before applying updates; do not reset a linked database or use seed data on hosted environments.

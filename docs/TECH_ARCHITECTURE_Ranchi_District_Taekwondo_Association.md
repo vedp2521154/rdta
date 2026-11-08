@@ -264,7 +264,7 @@ Names are suggested contracts, not mandatory exact SQL identifiers. Each contrac
 
 An association-authorized provider project owner invites the first user through the administrative console, provisions the initial admin role through a documented privileged setup procedure, and records the action. The invited user verifies email and enrolls MFA before accessing editorial content.
 
-The application does not use Auth-admin APIs for P0 invitations. Role/activity changes use the protected DB contract; account invitations remain console-assisted. The media subsystem does hold a provider secret with broad provider privileges, so application code must explicitly forbid its use for account management or routine editorial queries. Never let a signup/profile trigger assign admin from user metadata.
+The first administrator still needs an operator-reviewed bootstrap. Later staff invitations are implemented in `/admin/staff` using a dedicated server-only Auth Admin key and an AAL2-protected database operation. Role/activity changes use the protected DB contract. The media subsystem's separate provider secret must never be used for account management or routine editorial queries. Never let a signup/profile trigger assign admin from user metadata.
 
 Serialize access-management changes and prevent disabling/demoting the last active administrator. Deactivation blocks the next database/storage protected operation even if a token remains valid; completed in-flight operations are audited. Recover lost access using association-controlled provider accounts and a documented verification procedure.
 

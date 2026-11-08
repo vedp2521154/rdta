@@ -1,4 +1,4 @@
-export const DESKTOP_NAV_QUERY = "(min-width: 1280px)";
+export const DESKTOP_NAV_QUERY = "(min-width: 901px)";
 
 /** Section matching respects path boundaries; the home route is exact only. */
 export function isNavigationSection(pathname: string, href: string) {

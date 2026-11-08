@@ -1,6 +1,6 @@
 # Database foundation
 
-This database is the Milestone 2 foundation, extended through Milestone 8 with restricted staff authorization, club and activity publication workflows, public search, and site administration. It follows the project architecture. Migrations and local fixtures are versioned in `supabase/`; no hosted project is configured by this repository.
+This database foundation has grown to cover public clubs, events, notices and achievements; private editorial revisions and evidence; staff authorization and invitations; and approved site settings. Migrations and local fixtures are versioned in `supabase/`. The latest runtime evidence and remaining blockers are recorded in [AGENCY_READINESS.md](AGENCY_READINESS.md); older milestone notes below describe the original implementation plan.
 
 ## Local prerequisites
 
@@ -130,9 +130,6 @@ Event search derives upcoming/ongoing/past from the database clock and Asia/Kolk
 
 ## Current verification state
 
-The SQL tests and type-generation commands are prepared, but local database verification is pending until a Docker-compatible runtime is available. `npm run db:start`, `npm run db:reset`, `npm run db:test`, and `npm run db:types` must all complete successfully against a fresh local database before database-backed milestones can be marked complete. M5 directory, M6 editorial RPC/RLS, M7 administration, and M8 activity assertions remain unverified until then. Do not claim these database contracts are runtime-verified until that run succeeds.
+On 1 November 2026, the development database migration history matched all 16 local migration versions, public/private access probes passed, and all seven linked pgTAP suites passed in rollback-only transactions. These results are for the configured development project only. They do not verify production configuration, real staff invitation/MFA sessions, authenticated browser publishing, simultaneous transaction behavior, or backup restoration. See [AGENCY_READINESS.md](AGENCY_READINESS.md) for the current acceptance checklist. Use a fresh disposable local database for replay and concurrency testing; never reset a linked database.
 
-
-## Milestone 8 audit update — 22 October 2026
-
-See [milestone-8-completion.md](milestone-8-completion.md) for the latest evidence, which supersedes earlier unconfigured/test-not-run statements. Eleven migration versions are applied, generated types refreshed and 248 hosted rollback-only assertions pass. No fictional snapshots/accounts or pgTAP extension remain after testing. Real provider invitation/MFA and authenticated browser acceptance, supplied settings publication, fresh local replay and simultaneous transactions remain blocked as described there.
+Recent additions include achievements and evidence review (`20261023000100` through `20261023000400`) and protected staff invitations (`20261024000100`). Their database assertions are in `supabase/tests/database/achievements_test.sql` and the updated staff authorization suite.

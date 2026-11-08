@@ -1,6 +1,7 @@
 import { formatPublicPhone } from "@/lib/domain/site-settings";
 import Link from "next/link";
 import Image from "next/image";
+import { Suspense } from "react";
 import { ContentState, PageSection, SummaryList } from "@/components/public/public-page";
 import { getPublicCollection, getPublicSiteProfile } from "@/lib/data/public/public-content";
 import { publicMetadata } from "@/lib/seo/metadata";
@@ -11,7 +12,63 @@ export const metadata = publicMetadata(
   "Find public training-club information and verified association updates from Ranchi District Taekwondo Association.",
 );
 
-export default async function HomePage() {
+export default function HomePage() {
+  return (
+    <div className="home-page">
+      <HomeHero />
+      <Suspense fallback={<HomeSectionsLoading />}>
+        <HomeDataSections />
+      </Suspense>
+    </div>
+  );
+}
+
+function HomeHero() {
+  return (
+    <section aria-labelledby="home-title" className="home-hero">
+      <div aria-hidden="true" className="home-hero__media">
+        <Image
+          alt=""
+          className="home-hero__image"
+          fill
+          preload
+          sizes="(max-width: 600px) 82vw, (max-width: 1100px) 28rem, (min-width: 2134px) 60rem, 45vw"
+          src="/images/taekwondo-gear.webp"
+        />
+        <span className="home-hero__wash home-hero__wash--copy" />
+        <span className="home-hero__wash home-hero__wash--top" />
+        <span className="home-hero__wash home-hero__wash--edge" />
+        <span className="home-hero__wash home-hero__wash--bottom" />
+      </div>
+      <div className="home-hero__inner">
+        <div className="home-hero__copy">
+          <p className="eyebrow home-hero__eyebrow"><span aria-hidden="true" /> Ranchi, Jharkhand <span className="eyebrow-divider">/</span> Taekwondo</p>
+          <h1 id="home-title">Find your next step in taekwondo.</h1>
+          <p className="home-hero__description">A public starting point for verified training information and association updates in Ranchi.</p>
+          <div className="home-hero__actions">
+            <Link className="button-primary button-primary--large" href="/clubs">Find a training club <span aria-hidden="true">→</span></Link>
+            <Link className="button-hero-secondary" href="/events">View events and notices <span aria-hidden="true">↗</span></Link>
+          </div>
+        </div>
+      </div>
+      <div aria-hidden="true" className="home-hero__bottom">
+        <div className="home-hero__bottom-inner"><span>LOCAL INFORMATION</span><span>FOR THE RANCHI COMMUNITY</span></div>
+      </div>
+    </section>
+  );
+}
+
+function HomeSectionsLoading() {
+  return (
+    <div aria-busy="true" aria-live="polite" className="home-sections-loading">
+      <span className="eyebrow">Ranchi District Taekwondo Association</span>
+      <p>Loading approved public information…</p>
+      <span aria-hidden="true" className="home-sections-loading__rule" />
+    </div>
+  );
+}
+
+async function HomeDataSections() {
   const [clubs, events, notices, achievements, profile] = await Promise.all([
     getPublicCollection("clubs"),
     getPublicCollection("events"),
@@ -32,38 +89,7 @@ export default async function HomePage() {
   ].filter((entry) => entry.result.status === "available" && entry.result.items.length > 0);
 
   return (
-    <div className="home-page">
-      <section aria-labelledby="home-title" className="home-hero">
-        <div aria-hidden="true" className="home-hero__media">
-          <Image
-            alt=""
-            className="home-hero__image"
-            fill
-            preload
-            sizes="(max-width: 600px) 82vw, (max-width: 1100px) 28rem, (min-width: 2134px) 60rem, 45vw"
-            src="/images/taekwondo-gear.webp"
-          />
-          <span className="home-hero__wash home-hero__wash--copy" />
-          <span className="home-hero__wash home-hero__wash--top" />
-          <span className="home-hero__wash home-hero__wash--edge" />
-          <span className="home-hero__wash home-hero__wash--bottom" />
-        </div>
-        <div className="home-hero__inner">
-          <div className="home-hero__copy">
-            <p className="eyebrow home-hero__eyebrow"><span aria-hidden="true" /> Ranchi, Jharkhand <span className="eyebrow-divider">/</span> Taekwondo</p>
-            <h1 id="home-title">Find your next step in taekwondo.</h1>
-            <p className="home-hero__description">A public starting point for verified training information and association updates in Ranchi.</p>
-            <div className="home-hero__actions">
-              <Link className="button-primary button-primary--large" href="/clubs">Find a training club <span aria-hidden="true">→</span></Link>
-              <Link className="button-hero-secondary" href="/events">View events and notices <span aria-hidden="true">↗</span></Link>
-            </div>
-          </div>
-        </div>
-        <div aria-hidden="true" className="home-hero__bottom">
-          <div className="home-hero__bottom-inner"><span>LOCAL INFORMATION</span><span>FOR THE RANCHI COMMUNITY</span></div>
-        </div>
-      </section>
-
+    <>
       <PageSection className="home-discovery section-band" label="Start with the directory" number="01" title="Find a place to train">
         <div className="discovery-grid">
           <div>
@@ -102,6 +128,15 @@ export default async function HomePage() {
         </PageSection>
       ) : null}
 
+      <section aria-labelledby="home-member-title" className="home-member-band">
+        <div>
+          <p className="eyebrow">Registered visitor area</p>
+          <h2 id="home-member-title">Already have a visitor account?</h2>
+          <p>Sign in to see information RDTA may approve for registered visitors. Public club and event information stays open to everyone.</p>
+        </div>
+        <Link className="button-secondary" href="/member/sign-in">Visitor sign in <span aria-hidden="true">→</span></Link>
+      </section>
+
       <section className={`home-contact-band${hasAssociationContact ? "" : " home-contact-band--simple"}`}>
         <div><p className="eyebrow">Need a starting point?</p><h2>Choose the right place to ask.</h2><p>Find training locations or use the association’s approved contact details.</p></div>
         {hasAssociationContact && <div className="home-contact-band__details" role="group" aria-label="Association contact information">
@@ -114,6 +149,6 @@ export default async function HomePage() {
         </div>}
         <div className="home-contact-band__actions"><Link className="button-secondary" href="/clubs">Browse club information</Link><Link className="text-link" href="/contact">Contact options <span aria-hidden="true">→</span></Link></div>
       </section>
-    </div>
+    </>
   );
 }

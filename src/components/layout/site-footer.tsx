@@ -31,6 +31,7 @@ export function SiteFooter({ profile = null }: { profile?: PublicSiteProfile | n
           <Link href="/about">About</Link>
           <Link href="/contact">Contact</Link>
           <Link href="/privacy">Privacy</Link>
+          <Link href="/member/sign-in">Visitor sign in</Link>
           {profile?.privacyContact && <a href={`mailto:${profile.privacyContact}`}>Privacy/corrections</a>}
           {socialLinks.map(({ label, url }) => <a aria-label={`${label} association page (opens in a new tab)`} href={url} key={label} rel="noopener noreferrer" target="_blank">{label}<span className="sr-only"> (opens in a new tab)</span></a>)}
         </nav>

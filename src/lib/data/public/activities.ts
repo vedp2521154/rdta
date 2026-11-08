@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { getSupabasePublicClient } from "@/lib/supabase/public";
+import { cachePublicRead } from "@/lib/data/public/cache";
 import { classifyEvent, noticeDeadlinePassed as isNoticeDeadlinePassed, noticeView, registrationIsOpen, safeOfficialLinks, type EventGroup, type EventPayload, type NoticeView } from "@/lib/domain/events-notices";
 
 const EventRowSchema = z.object({
@@ -23,7 +24,7 @@ function parseResult<T>(data: unknown, schema: z.ZodType<T>): T[] | null {
   return parsed.success ? parsed.data : null;
 }
 
-export async function getPublicEventList(group: EventGroup, page: number, pageSize = 12): Promise<PageResult<PublicEvent>> {
+export const getPublicEventList = cachePublicRead("public-event-list-v1", async (group: EventGroup, page: number, pageSize = 12): Promise<PageResult<PublicEvent>> => {
   const client = getSupabasePublicClient();
   if (!client) return { status: "unavailable" };
   const result = await (client as unknown as { rpc(name: string, args: Record<string, unknown>): Promise<{ data: unknown; error: { message?: string } | null }> })
@@ -33,9 +34,9 @@ export async function getPublicEventList(group: EventGroup, page: number, pageSi
   const items = parseResult(raw.items, EventRowSchema);
   if (!items || typeof raw.totalCount !== "number" || typeof raw.page !== "number" || typeof raw.pageSize !== "number" || typeof raw.asOf !== "string" || Number.isNaN(Date.parse(raw.asOf))) return { status: "unavailable" };
   return { status: "available", items, totalCount: raw.totalCount, page: raw.page, pageSize: raw.pageSize, now: Date.parse(raw.asOf) };
-}
+}, 15);
 
-export async function getPublicNoticeList(view: NoticeView, page: number, pageSize = 12): Promise<PageResult<PublicNotice>> {
+export const getPublicNoticeList = cachePublicRead("public-notice-list-v1", async (view: NoticeView, page: number, pageSize = 12): Promise<PageResult<PublicNotice>> => {
   const client = getSupabasePublicClient();
   if (!client) return { status: "unavailable" };
   const result = await (client as unknown as { rpc(name: string, args: Record<string, unknown>): Promise<{ data: unknown; error: { message?: string } | null }> })
@@ -45,9 +46,9 @@ export async function getPublicNoticeList(view: NoticeView, page: number, pageSi
   const items = parseResult(raw.items, NoticeRowSchema);
   if (!items || typeof raw.totalCount !== "number" || typeof raw.page !== "number" || typeof raw.pageSize !== "number" || typeof raw.asOf !== "string" || Number.isNaN(Date.parse(raw.asOf))) return { status: "unavailable" };
   return { status: "available", items, totalCount: raw.totalCount, page: raw.page, pageSize: raw.pageSize, now: Date.parse(raw.asOf) };
-}
+}, 30);
 
-export async function getPublicEvent(slug: string): Promise<DetailResult<PublicEvent>> {
+export const getPublicEvent = cachePublicRead("public-event-detail-v1", async (slug: string): Promise<DetailResult<PublicEvent>> => {
   const client = getSupabasePublicClient();
   if (!client) return { status: "unavailable" };
   const { data, error } = await client.from("events").select("id,title,slug,summary,body,event_type,date_mode,starts_at,ends_at,start_on,end_on,timezone,venue,address,directions_url,eligibility_text,public_contact,event_state,status_note,registration_enabled,registration_url,registration_instructions,registration_deadline_at,cover_media_id,is_archived,publication_state,updated_at")
@@ -58,9 +59,9 @@ export async function getPublicEvent(slug: string): Promise<DetailResult<PublicE
   if (!parsed.success) return { status: "unavailable" };
   const clock = await publicActivityClock(client as unknown as {rpc(name:string):Promise<{data:unknown;error:{message?:string}|null}>});
   return clock === null ? {status:"unavailable"} : { status: "found", item: parsed.data, now:clock };
-}
+}, 15);
 
-export async function getPublicNotice(slug: string): Promise<DetailResult<PublicNotice>> {
+export const getPublicNotice = cachePublicRead("public-notice-detail-v1", async (slug: string): Promise<DetailResult<PublicNotice>> => {
   const client = getSupabasePublicClient();
   if (!client) return { status: "unavailable" };
   const { data, error } = await client.from("notices").select("id,title,slug,category,summary,body,issued_on,response_deadline_at,visibility_expires_at,official_links,is_archived,updated_at")
@@ -71,7 +72,7 @@ export async function getPublicNotice(slug: string): Promise<DetailResult<Public
   if (!parsed.success) return { status: "unavailable" };
   const clock = await publicActivityClock(client as unknown as {rpc(name:string):Promise<{data:unknown;error:{message?:string}|null}>});
   return clock === null ? {status:"unavailable"} : { status: "found", item: { ...parsed.data, official_links: safeOfficialLinks(parsed.data.official_links) }, now:clock };
-}
+}, 30);
 
 async function publicActivityClock(client:{rpc(name:string):Promise<{data:unknown;error:{message?:string}|null}>}) {
   const {data,error}=await client.rpc("public_activity_now");

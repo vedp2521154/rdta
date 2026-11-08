@@ -29,6 +29,12 @@ export default async function AdminLoginPage({ searchParams }: { searchParams: P
       {identity && !staff && <p className="form-message" data-kind="warning" role="status">This signed-in account is not provisioned for staff access. Sign out or use an invited staff account.</p>}
       {configured && <LoginForm returnTo={returnTo} />}
       <p className="staff-subtle">Staff accounts are invitation-only. Public registration is not available.</p>
+      {process.env.NODE_ENV === "development" && (
+        <p className="staff-subtle">
+          Need to preview the staff interface while account setup is pending?{" "}
+          <Link href="/admin/preview">Open the read-only admin preview</Link>.
+        </p>
+      )}
     </AuthPage>
   );
 }

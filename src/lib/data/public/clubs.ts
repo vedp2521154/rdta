@@ -2,6 +2,8 @@ import "server-only";
 
 import { CLUB_DIRECTORY_PAGE_SIZE, clubContactActions, isClubVerificationOverdue } from "@/lib/domain/clubs";
 import { getSupabasePublicClient } from "@/lib/supabase/public";
+import { getPublicSiteProfile } from "@/lib/data/public/public-content";
+import { cachePublicRead } from "@/lib/data/public/cache";
 
 export type ClubLocalityOption = { slug: string; label: string };
 
@@ -71,9 +73,9 @@ function looksLikeSample(...parts: (string | null)[]): boolean {
   return parts.some((part) => part && /\b(sample|synthetic|fixture|local test data)\b/i.test(part));
 }
 
-export async function getEnabledClubLocalities(): Promise<
+export const getEnabledClubLocalities = cachePublicRead("public-enabled-club-localities-v1", async (): Promise<
   { status: "available"; localities: ClubLocalityOption[] } | { status: "unavailable" }
-> {
+> => {
   const client = getSupabasePublicClient();
   if (!client) return { status: "unavailable" };
   try {
@@ -92,9 +94,9 @@ export async function getEnabledClubLocalities(): Promise<
   } catch {
     return { status: "unavailable" };
   }
-}
+}, 60);
 
-export async function getPublicClubDirectory(options: {
+async function loadPublicClubDirectory(options: {
   query: string;
   locality: string;
   page: number;
@@ -147,7 +149,19 @@ export async function getPublicClubDirectory(options: {
   }
 }
 
-export async function getPublicClubDetail(slug: string, now = new Date()): Promise<ClubDetailResult> {
+const cachedPublicClubDirectory = cachePublicRead("public-club-directory-v1", loadPublicClubDirectory, 30);
+
+export async function getPublicClubDirectory(options: {
+  query: string;
+  locality: string;
+  page: number;
+  pageSize?: number;
+}): Promise<ClubDirectoryResult> {
+  // Do not persist visitor-entered search text in the server data cache.
+  return options.query.trim() ? loadPublicClubDirectory(options) : cachedPublicClubDirectory(options);
+}
+
+export const getPublicClubDetail = cachePublicRead("public-club-detail-v1", async (slug: string, now: Date = new Date()): Promise<ClubDetailResult> => {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return { status: "missing" };
   const client = getSupabasePublicClient();
   if (!client) return { status: "unavailable" };
@@ -162,25 +176,18 @@ export async function getPublicClubDetail(slug: string, now = new Date()): Promi
     if (error) return { status: "unavailable" };
     if (!data) return { status: "missing" };
 
-    const { data: localityData, error: localityError } = await client
-      .from("localities")
-      .select("label")
-      .eq("id", data.locality_id)
-      .eq("enabled", true)
-      .maybeSingle();
-    if (localityError) return { status: "unavailable" };
-
-    const { data: profileData } = await client
-      .from("site_content")
-      .select("content")
-      .eq("publication_state", "published")
-      .eq("is_archived", false)
-      .maybeSingle();
-    const content = record(record(profileData)?.content);
-    const associationContact = cleanText(content?.public_contact, 240)
-      ?? cleanText(content?.phone_e164, 20)
-      ?? cleanText(content?.public_email, 254)
-      ?? cleanText(content?.whatsapp_e164, 20);
+    const [localityResult, profileResult] = await Promise.all([
+      client.from("localities").select("label").eq("id", data.locality_id).eq("enabled", true).maybeSingle(),
+      getPublicSiteProfile(),
+    ]);
+    if (localityResult.error) return { status: "unavailable" };
+    const localityData = localityResult.data;
+    const profile = profileResult.status === "available" ? profileResult.profile : null;
+    const associationContact = profile?.publicContact
+      ?? profile?.phone
+      ?? profile?.email
+      ?? profile?.whatsapp
+      ?? null;
     const state = data.club_state === "inactive" ? "inactive" : "active";
     const clubInputs = {
       name: cleanText(data.name, 160) ?? "",
@@ -217,4 +224,4 @@ export async function getPublicClubDetail(slug: string, now = new Date()): Promi
   } catch {
     return { status: "unavailable" };
   }
-}
+}, 30);

@@ -1,6 +1,6 @@
 # Staff authentication and access setup
 
-This guide covers the invitation-only staff foundation. There is no public signup, in-app invitation endpoint, or production Supabase project configured in this repository. Local full-stack verification needs Docker Desktop or another supported Docker-compatible runtime. Hosted rollback-only database tests are also available; see the dated acceptance note below.
+This guide covers invitation-only staff access, first-admin provisioning, in-app invitations for later staff, MFA, recovery and role capabilities. There is no production Supabase credential or provider configuration in source control. Local full-stack verification needs Docker Desktop or another supported Docker-compatible runtime; see [the readiness audit](AGENCY_READINESS.md) for current verification status.
 
 ## Required environment values
 
@@ -11,6 +11,7 @@ Copy `.env.example` to `.env.local` and fill only the values required for the en
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase API URL used by the SSR/browser clients and anonymous public client | Public; required for auth/data clients |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key used by those clients | Public; database grants/RLS/RPC checks remain the authorization boundary |
 | `SITE_URL` | Canonical origin used to construct invitation and recovery callbacks | Server-only; must be an HTTPS origin in production |
+| `SUPABASE_AUTH_ADMIN_KEY` | Auth Admin key used only for protected staff invitations | Server-only secret; never expose in browser code, logs or source control |
 | `SUPABASE_SECRET_KEY` | Reserved for the separate server-only media subsystem in a later milestone | Secret; unused by this milestone and never exposed or reused for account management |
 
 Keep `.env.local` private. The website's public foundation runs without Supabase values; staff sign-in displays a setup message until URL/key values exist.
@@ -28,7 +29,7 @@ Keep `.env.local` private. The website's public foundation runs without Supabase
 
 ## Invite and provision staff
 
-Invitations are console-assisted for this MVP. Never create a public signup form or expose a bootstrap-admin HTTP endpoint.
+Public signup remains disabled. The first administrator must be invited through Supabase and provisioned through the reviewed operator bootstrap because no in-app administrator exists yet. After that, an active AAL2 administrator can invite staff from `/admin/staff`; the server action checks `staff:manage` and uses `SUPABASE_AUTH_ADMIN_KEY`. Never expose a public signup form or bootstrap endpoint.
 
 ### First administrator
 
@@ -78,9 +79,9 @@ Do not use `SUPABASE_SECRET_KEY`, a browser client, user metadata or a signup tr
 
 ### Later staff accounts
 
-1. An association administrator/project owner invites the named person through Supabase's Auth console. Provide only the approved callback URL.
-2. A trusted operator verifies the invitee and provisions their Auth UUID/display name as `editor` or `admin` in `private.staff_accounts`, then records a `staff_change` audit row. For account creation, use an operator-reviewed SQL-console transaction following the bootstrap pattern above, with the approved role and an operator record. The `/admin/staff` application screen intentionally changes only already-provisioned staff; it does not invite/create users.
-3. The new staff member sets their password and verifies a TOTP factor before using the dashboard. Editors receive the dashboard and future drafting capability; only admins receive staff access management and publishing/settings/evidence capabilities.
+1. An active administrator with AAL2 opens `/admin/staff`, enters the approved email, display name and role, and sends the invitation. The server validates an allowlisted callback and performs the provider operation through the dedicated Auth Admin client.
+2. The invited person follows the provider link, sets their password, and enrolls/verifies a TOTP factor before accessing the dashboard. The invitation operation provisions the matching Auth user and records the staff change.
+3. Editors can access the dashboard and draft content. Administrators additionally manage staff, publish content, manage settings and read evidence.
 
 Use the smallest operator privilege available, use parameterized SQL or the Supabase console's query editor with reviewed values, and do not copy credentials, factors, invitation tokens, or recovery links into tickets or logs.
 
@@ -90,7 +91,7 @@ Use the smallest operator privilege available, use parameterized SQL or the Supa
 - Server operations use a fresh cookie-bound SSR client and `auth.getClaims()` for signed identity. `getUser()` is used for a fresh provider lookup; `getSession()` data is never treated as verified identity.
 - `private.staff_accounts` is authoritative for role/activity. The own-account RPC reveals only the caller's own minimal access row. No route reads staff role from Auth metadata.
 - The protected layout and each protected operation check verified identity, active membership, AAL2 and role capability. The database RPCs repeat active-admin/AAL2 checks, so calling them directly cannot elevate a user.
-- Editors have `dashboard:access` and `content:draft` capability. Administrators additionally have `content:publish`, `staff:manage`, `settings:manage` and `evidence:read`. Club, settings, event and notice revision operations are implemented through Milestone 8.
+- Editors have `dashboard:access` and `content:draft` capability. Administrators additionally have `content:publish`, `staff:manage`, `settings:manage` and `evidence:read`. These capabilities cover club, site-content, event, notice and achievement revisions.
 - Staff/auth/proxy responses are `private, no-store`; public anonymous clients are separate from cookie-bound staff clients.
 - Role changes/deactivation use `public.admin_change_staff_access`, which denies self changes, serializes the last-admin check and appends only bounded role/activity audit metadata.
 
@@ -125,26 +126,13 @@ npm run build
 The local DB/auth tests require the Docker-compatible runtime. Hosted invitation emails, the production callback allowlist and actual account recovery remain operator/provider checks; they are not represented as locally verified until exercised.
 
 
-## 22 October 2026: hosted development setup and remaining invitation step
+## Current status
 
-The development URL/key, live database connection, eleven migrations, role-checked workflows and generated types are verified. Public signup has been disabled on the hosted development project and the two exact local callback URLs are configured. No administrator has been provisioned and no invitation has been sent by the agent. The user has supplied and approved the first administrator identity; a prefilled operator-only bootstrap transaction is stored locally in ignored `supabase/.temp/first-admin-bootstrap.sql`. It refuses missing/unverified invitations, conflicting memberships, or a bootstrap after staff already exist, and is idempotent for the exact existing approved administrator. Never commit that personalized file. The operator must also retain the human approval and responsible operator in the protected operations log.
-
-The Next.js callback supports PKCE codes and allowlisted `invite`/`recovery` token hashes. Console-assisted invitation/recovery emails need server-compatible links:
+The Next.js callback supports PKCE codes and allowlisted `invite`/`recovery` token hashes. Invitation and recovery emails need server-compatible links:
 
 - [Invite template](../supabase/templates/invite.html)
 - [Recovery template](../supabase/templates/recovery.html)
 
 These use `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=invite&next=/admin/recovery` (or `type=recovery`). Do not paste actual token hashes, invitation links, passwords or authenticator secrets into chat/logs. The callback strips these parameters from the final redirect and verifies the provider token before creating a session. See [Supabase email template documentation](https://supabase.com/docs/guides/auth/auth-email-templates).
 
-**Provider blocker observed:** the template update returned HTTP 400: “Email template modification is not available for free tier projects using the default email provider.” No template was applied. The separate, reviewed signup/redirect update did succeed. Unrelated Auth email confirmation, OTP length/frequency, pooler and Storage settings were preserved. Do not push the whole local development config indiscriminately.
-
-Minimum operator sequence:
-
-1. In the development project, configure **Authentication → Email → SMTP settings / Custom SMTP** with a verified sender using provider-controlled credentials. Keep SMTP credentials in Supabase; do not add them to `.env.local` or send them here. If the dashboard uses different labels, use its Email/SMTP configuration section. No paid plan change has been made or authorized.
-2. Apply the prepared invitation/recovery templates, keep signup disabled and TOTP enabled, and retain only the two exact approved local callback destinations. Run the local site at port 3000 with the same origin as `SITE_URL`.
-3. Through **Authentication → Users → Invite user**, invite the user-approved administrator. The invitee must accept and set their own password privately. A genuine confirmed invitation is required before the personalized bootstrap can be applied. Do not create a fake confirmed user or bypass Auth.
-4. A trusted operator runs the reviewed local bootstrap file using the authenticated CLI/SQL console, then confirms the single membership/audit entry. The website media secret is not used.
-5. The administrator signs in and personally enrolls/verifies TOTP at `/admin/mfa`. Verify dashboard, editor/admin actions, logout, a fresh AAL2 sign-in and recovery without exposing factor material.
-6. At `/admin/settings`, reuse an existing open revision, load the supplied contact profile from the ignored local preparation file, preserve any approved address, and enter the association-approved privacy version. Save, submit, review and publish with that actual AAL2 session. The contact file omits the unconfirmed street address and does not claim privacy policy approval. Verify Contact, footer and Home through the anonymous client afterward.
-
-Credentials or provider account actions cannot be replaced by SQL claim simulations. Settings remain **not published** until the real administrative publication is verified.
+The development provider previously rejected custom email templates while using its default free-tier sender. Configure and verify a custom SMTP sender in Supabase before relying on invitation/recovery delivery; keep SMTP credentials in the provider and out of application environment files. The first administrator still requires a genuine provider invitation, audited bootstrap, enrolled MFA and real AAL2 acceptance. Later invitations use `/admin/staff`. See [the launch readiness audit](AGENCY_READINESS.md) for current provider, database and publication blockers.
