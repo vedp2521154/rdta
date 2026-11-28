@@ -14,7 +14,7 @@ const socialLabels = [["website", "Website"], ["facebook", "Facebook"], ["instag
 
 export default async function ContactPage() {
   const result = await getPublicSiteProfile();
-  const profile = result.status === "available" ? result.profile : null;
+  const profile = result.profile;
   const socials = socialLabels.flatMap(([key, label]) => {
     const href = profile?.socialLinks[key];
     return href ? [{ label, href }] : [];
@@ -26,7 +26,8 @@ export default async function ContactPage() {
       <PageIntro eyebrow="Get in touch" title="Contact the right place" description={hasContact ? "Use the approved association contact details below. Club questions are best directed to the listed training location." : "Choose the route that best matches your question. Association contact details will appear after they are confirmed for public use."} />
       <div className="contact-grid">
         <PageSection className="contact-card" number="01" label="Association enquiries" title="Contact the association">
-          {result.status === "unavailable" ? <ContentState headingLevel={3} kind="unavailable" title="Contact information could not be loaded"><p>Please reload this page to retry.</p></ContentState> : !hasContact ? <><ContentState headingLevel={3} kind="pending" title="Public contact details are being confirmed"><p>Approved association contact details will appear here when they are available.</p></ContentState><p>For training questions, use the club directory to find the relevant location.</p></> : <div className="approved-contact-list">
+          {result.status === "unavailable" ? <p className="form-message" data-kind="warning" role="status">Other association information is temporarily unavailable. Confirmed public contact details are shown below.</p> : null}
+          {!hasContact ? <><ContentState headingLevel={3} kind="pending" title="Public contact details are being confirmed"><p>Approved association contact details will appear here when they are available.</p></ContentState><p>For training questions, use the club directory to find the relevant location.</p></> : <div className="approved-contact-list">
             {profile?.phoneNumbers.map((phone, index) => (
               <p className="association-phone" key={phone}>
                 <strong>{index === 0 ? "Primary phone" : "Additional phone"}</strong><br />

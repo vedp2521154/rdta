@@ -17,5 +17,5 @@ export const GalleryRegistrationSchema = z.object({
   byteSize: z.number().int().positive().max(MAX_GALLERY_ORIGINAL_BYTES),
 }).strict();
 
-export const GalleryUploadTicketSchema = z.object({ assetId: z.uuid(), path: z.string() })
+export const GalleryUploadTicketSchema = z.object({ assetId: z.uuid(), path: z.string(), uploadUrl: z.url() })
   .refine(({ assetId, path }) => path === `${assetId}/original`);

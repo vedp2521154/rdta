@@ -28,8 +28,12 @@ export default async function AboutPage() {
       {result.status === "available" && !hasApprovedProfile ? (
         <ContentState kind="pending" title="The public overview is being prepared"><p>The association overview, mission, geographic scope and any history or affiliation details will appear here once they have been confirmed for publication.</p></ContentState>
       ) : null}
-      {profile?.mission ? <PageSection className="about-mission" label="Purpose" title="Our mission"><ApprovedText title="Mission" value={profile.mission} /></PageSection> : null}
-      {profile?.about ? <PageSection className="about-overview" label="Overview" title="About RDTA"><ApprovedText title="Association overview" value={profile.about} /></PageSection> : null}
+      {profile?.mission || profile?.about ? (
+        <div className="about-overview-grid">
+          {profile.mission ? <PageSection className="about-mission" label="Purpose" title="Our mission"><ApprovedText title="Mission" value={profile.mission} /></PageSection> : null}
+          {profile.about ? <PageSection className="about-overview" label="Overview" title="About RDTA"><ApprovedText title="Association overview" value={profile.about} /></PageSection> : null}
+        </div>
+      ) : null}
       {profile?.history || profile?.affiliationWording ? (
         <PageSection className="about-details" label="Confirmed details" title="More about the association">
           {profile.history ? <ApprovedText title="History" value={profile.history} /> : null}

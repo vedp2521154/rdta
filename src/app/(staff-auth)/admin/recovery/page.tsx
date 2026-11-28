@@ -1,18 +1,10 @@
 import type { Metadata } from "next";
 import { AuthPage } from "@/components/auth/auth-page";
-import { RecoveryRequestForm, SetPasswordForm } from "@/components/auth/recovery-forms";
-import { getVerifiedIdentity } from "@/lib/auth/staff-context";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
 
-export const metadata: Metadata = { title: "Password recovery", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Passkey account access", robots: { index: false, follow: false } };
 
-export default async function AdminRecoveryPage() {
-  const [identity, configured] = await Promise.all([getVerifiedIdentity(), Promise.resolve(isSupabaseConfigured())]);
-  return (
-    <AuthPage backHref="/admin/login" backLabel="Back to staff sign in" title={identity ? "Set or update your password" : "Recover account access"}>
-      {!configured && <p className="form-message" data-kind="warning" role="status">Password recovery is not configured. Add local Supabase values and approved redirect URLs before using staff recovery.</p>}
-      {identity && <p className="staff-subtle">This signed-in account can set a new password. After saving, complete authenticator verification before opening the dashboard.</p>}
-      {configured && (identity ? <SetPasswordForm /> : <RecoveryRequestForm />)}
-    </AuthPage>
-  );
+export default function AdminRecoveryPage() {
+  return <AuthPage backHref="/admin/login" backLabel="Back to staff sign in" title="Passkey account access">
+    <p className="staff-subtle">Convex sign-in does not use passwords or recovery emails. If you still have another device with your passkey, sign in there and register a replacement passkey. If you lost all passkeys, contact a backup administrator through a separately verified channel. They must verify your identity before approving another account; otherwise, ask the site maintainer to restore access through a reviewed Convex process.</p>
+  </AuthPage>;
 }

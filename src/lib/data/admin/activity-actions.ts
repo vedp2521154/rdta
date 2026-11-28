@@ -6,7 +6,8 @@ import { redirect } from "next/navigation";
 import { requireStaffCapability } from "@/lib/auth/staff-context";
 import { validateEventPayload, validateNoticePayload, type EventPayload, type NoticePayload } from "@/lib/domain/events-notices";
 import type { ActivityKind } from "@/lib/data/admin/activities";
-import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { getAuthenticatedConvexServerClient } from "@/lib/convex/server";
+import { api } from "../../../../convex/_generated/api";
 import { invalidatePublicContentCache } from "@/lib/data/public/cache";
 
 type RpcClient = { rpc(name: string, args?: Record<string, unknown>): Promise<{ data: unknown; error: { code?: string; message?: string } | null }> };
@@ -16,7 +17,31 @@ function payload(form: FormData, kind: ActivityKind): EventPayload | NoticePaylo
   const parsed = parseActivityForm(form, kind);
   return parsed.success ? parsed.data : null;
 }
-async function getRpcClient() { const client = await getSupabaseServerClient(); return client ? client as unknown as RpcClient : null; }
+async function getRpcClient() {
+  const convex = await getAuthenticatedConvexServerClient();
+  if (convex) return {
+    async rpc(name: string, args: Record<string, unknown> = {}) {
+      try {
+        let data: unknown = null;
+        const kind = args.p_kind as "event" | "notice";
+        if (name === "editor_create_activity_draft") data = await convex.mutation(api.activityWrites.createDraft, { kind, entityId: args.p_entity_id as string | null, expectedPublicVersion: args.p_expected_public_version as number | null, payload: args.p_payload });
+        else if (name === "editor_save_activity_draft") data = await convex.mutation(api.activityWrites.saveDraft, { kind, revisionId: args.p_revision_id as string, expectedVersion: args.p_expected_version as number, payload: args.p_payload });
+        else if (name === "editor_submit_activity_revision") data = await convex.mutation(api.activityWrites.submitDraft, { kind, revisionId: args.p_revision_id as string, expectedVersion: args.p_expected_version as number });
+        else if (name === "editor_reopen_activity_revision") await convex.mutation(api.activityWrites.revisionOperation, { kind, revisionId: args.p_revision_id as string, expectedVersion: args.p_expected_version as number, operation: "reopen" });
+        else if (name === "admin_record_activity_verification") await convex.mutation(api.activityWrites.revisionOperation, { kind, revisionId: args.p_revision_id as string, expectedVersion: args.p_expected_version as number, operation: "verify", sourceSummary: args.p_source_summary as string, reference: args.p_reference as string | null, status: args.p_status as "pending" | "approved" | "denied" });
+        else if (name === "admin_reject_activity_revision") await convex.mutation(api.activityWrites.revisionOperation, { kind, revisionId: args.p_revision_id as string, expectedVersion: args.p_expected_version as number, operation: "reject", reason: args.p_reason as string });
+        else if (name === "admin_publish_activity_revision") data = await convex.mutation(api.activityWrites.publish, { kind, revisionId: args.p_revision_id as string, expectedVersion: args.p_expected_version as number, expectedPublicVersion: args.p_expected_public_version as number });
+        else if (name === "admin_set_activity_visibility") await convex.mutation(api.activityWrites.setVisibility, { kind, entityId: args.p_entity_id as string, expectedPublicVersion: args.p_expected_public_version as number, operation: args.p_operation as "unpublish" | "archive" | "unarchive" });
+        else return { data: null, error: { code: "42883", message: "Unsupported Convex action" } };
+        return { data, error: null };
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "";
+        return { data: null, error: { code: message.includes("conflict") || message.includes("changed_reload") ? "40001" : "23514", message } };
+      }
+    },
+  } satisfies RpcClient;
+  return null;
+}
 function path(kind: ActivityKind) { return kind === "event" ? "/admin/events" : "/admin/notices"; }
 function publicPaths(kind: ActivityKind, slug = "") {
   invalidatePublicContentCache();

@@ -1,10 +1,8 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { ThemeSelector } from "@/components/theme/theme-selector";
 import { BackLink } from "@/components/ui/back-link";
 import { canAccessResource } from "@/lib/auth/access-policy";
 import { getMemberIdentity } from "@/lib/auth/member-identity";
-import { signOutMemberAction } from "@/lib/auth/member-actions";
 
 export const metadata = { title: "Visitor area", robots: { index: false, follow: false } };
 
@@ -21,7 +19,7 @@ export default async function MemberHomePage() {
           <Link aria-label="Ranchi District Taekwondo Association home" className="brand admin-brand" href="/">
             <span className="brand-name">Ranchi District Taekwondo Association</span>
           </Link>
-          <div className="member-header__actions"><ThemeSelector /><form action={signOutMemberAction}><button className="button-secondary" type="submit">Sign out</button></form></div>
+          <div className="member-header__actions"><form action="/auth/signout" method="post"><input name="next" type="hidden" value="/member/sign-in?notice=signedout" /><button className="button-secondary" type="submit">Sign out</button></form></div>
         </div>
       </header>
       <main className="member-main" id="member-content" tabIndex={-1}>

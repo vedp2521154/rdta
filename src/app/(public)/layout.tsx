@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 async function ProfileHeader() {
   const result = await getPublicSiteProfile();
-  const profile = result.status === "available" ? result.profile : null;
+  const profile = result.profile;
   const logoSrc = await getPublicLogoSource(profile?.logoAssetId);
   return <SiteHeader associationName={profile?.associationName ?? associationName} logoSrc={logoSrc} />;
 }
@@ -25,13 +25,13 @@ async function ProfileHeader() {
 async function ProfileDataWarning() {
   const result = await getPublicSiteProfile();
   return result.status === "unavailable"
-    ? <p className="form-message public-data-warning" data-kind="error" role="alert">Approved association information could not be loaded. Please reload to retry; contact details and association text may be unavailable.</p>
+    ? <p className="form-message public-data-warning" data-kind="error" role="alert">Other approved association information could not be loaded. Confirmed phone, email and social links remain available on the Contact page.</p>
     : null;
 }
 
 async function ProfileFooter() {
   const result = await getPublicSiteProfile();
-  const profile = result.status === "available" ? result.profile : null;
+  const profile = result.profile;
   const logoSrc = await getPublicLogoSource(profile?.logoAssetId);
   return <SiteFooter profile={profile} logoSrc={logoSrc} />;
 }

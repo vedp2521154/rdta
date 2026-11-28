@@ -4,8 +4,8 @@
 
 | Document control | Value |
 |---|---|
-| Version | 1.2 — approved appearance modes added |
-| Revised | 12 October 2026 |
+| Version | 1.3 — fixed institutional visual system |
+| Revised | 28 November 2026 |
 | Status | Implementation baseline; association facts and launch decisions still require confirmation |
 | Companion | [Technical Architecture](TECH_ARCHITECTURE_Ranchi_District_Taekwondo_Association.md) |
 | Working identity | Ranchi District Taekwondo Association (RDTA); confirm the exact official name before publication |
@@ -272,15 +272,14 @@ Publication state is independent of operational state (`scheduled`, `postponed`,
 
 **Acceptance:** Private evidence is absent from public HTML, APIs, metadata, images and analytics; an administrator can perform a documented correction/withdrawal.
 
-### FR-11 — Application appearance preference
+### FR-11 — Consistent institutional visual design
 
-- Public and staff screens offer Light, Dark and System appearance choices through an accessible, keyboard-operable selector.
-- The default is System until a visitor or staff member saves an explicit preference. System follows the operating-system color preference; Light and Dark remain fixed.
-- Explicit choices persist across reloads and navigation without a first-paint theme flash or hydration mismatch.
-- Shared semantic color tokens cover page/surface, text, borders, fields, controls, focus, and status messages. Do not invert photographs or logos.
-- Both appearances retain the provisional navy/red/gold identity, readable contrast, visible focus and reduced-motion behavior.
+- Public pages, authentication screens, visitor pages and staff tools use one consistent light palette and shared semantic color tokens.
+- The RDTA palette uses navy and blue with restrained saffron and green accents. The design may take cues from public information portals but must not imply government ownership or endorsement.
+- Do not provide a theme selector, save an appearance preference cookie, or change colors based on the operating-system appearance setting.
+- Preserve readable contrast, visible keyboard focus, reduced-motion behavior and the original appearance of photographs and logos.
 
-**Acceptance:** Theme choice is keyboard operable, persists, follows OS changes in System mode, and has no hydration error or horizontal overflow on public and staff screens at representative mobile and desktop sizes.
+**Acceptance:** The fixed palette is consistent across public and staff routes, remains legible at representative mobile and desktop sizes, and does not change with operating-system appearance settings.
 
 ## 8. Non-functional requirements
 

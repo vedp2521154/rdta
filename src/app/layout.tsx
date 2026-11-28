@@ -1,10 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import type { ReactNode } from "react";
-import { cookies } from "next/headers";
-import { ThemeProvider } from "@/components/theme/theme-provider";
-import { parseThemePreference } from "@/lib/theme/preference";
+import { Suspense, type ReactNode } from "react";
 import { isPublicIndexingEnabled } from "@/lib/seo/metadata";
 import { getSiteOrigin } from "@/lib/auth/return-path";
+import { ConvexAuthNextjsServerProvider } from "@/lib/convexAuth";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -24,13 +22,14 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const cookieStore = await cookies();
-  const theme = parseThemePreference(cookieStore.get("rdta-theme")?.value);
-
   return (
-    <html data-scroll-behavior="smooth" data-theme={theme} lang="en">
+    <html data-scroll-behavior="smooth" lang="en">
       <body>
-        <ThemeProvider initialTheme={theme}>{children}</ThemeProvider>
+        <Suspense>
+          <ConvexAuthNextjsServerProvider>
+            {children}
+          </ConvexAuthNextjsServerProvider>
+        </Suspense>
       </body>
     </html>
   );

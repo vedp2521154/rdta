@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { getSupabaseMediaClient } from "@/lib/supabase/media-server";
+import { api } from "../../../../../convex/_generated/api";
+import { safeConvexQuery } from "@/lib/convex/server";
 
 const ParamsSchema = z.object({ assetId: z.uuid(), variant: z.enum(["small", "medium", "large"]) });
 const responseHeaders = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
@@ -12,21 +13,13 @@ export async function GET(_request: Request, context: RouteContext<"/media/[asse
   const params = ParamsSchema.safeParse(await context.params);
   if (!params.success) return notFound();
 
-  const client = getSupabaseMediaClient();
-  if (!client) return notFound();
-
   const { assetId, variant } = params.data;
-  const media = await client.rpc("resolve_published_media_variant", { p_asset_id: assetId, p_variant: variant }).maybeSingle();
-  if (media.error || !media.data) return notFound();
-
-  const { object_path: path, byte_size: size } = media.data;
+  const url = await safeConvexQuery((client) => client.query(api.public.mediaUrl, { id: assetId, variant }));
+  if (!url) return notFound();
   try {
-    const result = await client.storage.from("rdta-media").download(path).asStream();
-    if (result.error || !result.data) return notFound();
-
-    return new Response(result.data, {
-      headers: { ...responseHeaders, "Content-Type": "image/webp", "Content-Length": String(size) },
-    });
+    const result = await fetch(url, { cache: "no-store", redirect: "error" });
+    if (!result.ok || !result.body) return notFound();
+    return new Response(result.body, { headers: { ...responseHeaders, "Content-Type": "image/webp" } });
   } catch {
     return notFound();
   }

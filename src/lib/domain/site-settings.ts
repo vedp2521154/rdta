@@ -22,6 +22,8 @@ const social = z.object({
 
 export const SiteContentSchema = z.object({
   association_name: optionalText(180),
+  home_hero_title: optionalText(100),
+  home_hero_description: optionalText(360),
   mission: optionalText(3000),
   about: optionalText(6000),
   history: optionalText(6000),

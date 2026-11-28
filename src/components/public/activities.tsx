@@ -89,18 +89,27 @@ export function EventDetail({ event, now, cover }: { event: PublicEvent; now: nu
   const boundary = nextEventBoundary(event,now);
   return <article className="activity-detail">
     <ActivityFreshness refreshAt={boundary} serverNow={now} />
-    <p className="eyebrow">{event.event_type} · {eventStateLabel(event, now)}</p>
-    <h1>{event.title}</h1><p className="activity-detail__summary">{event.summary}</p>
-    {cover && <PublishedPhotoFigure photo={cover} />}
-    <dl className="activity-facts"><div><dt>{event.event_state === "postponed" ? "Previous schedule" : "Date and time"}</dt><dd>{eventDateLabel(event)}</dd></div><div><dt>Venue</dt><dd>{event.venue}{event.address ? ` · ${event.address}` : ""}{event.directions_url ? <> · <a href={event.directions_url} rel="noopener noreferrer" target="_blank">Directions <span className="sr-only">(opens in a new tab)</span></a></> : null}</dd></div>{event.eligibility_text && <div><dt>Eligibility</dt><dd>{event.eligibility_text}</dd></div>}{event.public_contact && <div><dt>Contact</dt><dd>{event.public_contact}</dd></div>}</dl>
-    {event.event_state !== "scheduled" ? <p className={`event-state-note event-state-note--${event.event_state}`} role="status">{eventStateLabel(event, now)}{event.status_note ? `: ${event.status_note}` : event.event_state === "postponed" ? ". New date to be confirmed." : "."}</p> : null}
-    {event.is_archived && <p className="event-state-note" role="status">This event is archived. Its approved details remain available; registration is unavailable.</p>}
-    <div className="activity-body">{paragraphs(event.body)}</div>
-    {event.registration_enabled && event.event_state === "scheduled" ? <section aria-label="Registration" className="registration-panel">
-      <h2>Registration</h2><RegistrationAction key={`${event.id}-${now}`} slug={event.slug} open={registrationOpen} serverNow={now} closesAt={event.starts_at || event.start_on ? Math.min(event.date_mode === "timed" ? Date.parse(event.starts_at!) : Date.parse(`${event.start_on}T00:00:00+05:30`), event.registration_deadline_at ? Date.parse(event.registration_deadline_at) : Infinity) : null} />
-      {event.event_state === "scheduled" && event.registration_instructions && <p>{event.registration_instructions}</p>}{event.event_state === "scheduled" && event.registration_deadline_at && <p>Deadline: {fmtDate(event.registration_deadline_at, true)} India time.</p>}{registrationOpen && <p className="editorial-subtle">Registration is completed on the linked external site, not on this website.</p>}
-    </section> : null}
-    <p><Link className="text-link" href="/events">← All events</Link></p>
+    <header className="activity-detail__header">
+      <p className="eyebrow">{event.event_type} · {eventStateLabel(event, now)}</p>
+      <h1>{event.title}</h1>
+      <p className="activity-detail__summary">{event.summary}</p>
+    </header>
+    <div className="activity-detail__layout">
+      <div className="activity-detail__content">
+        {cover && <PublishedPhotoFigure photo={cover} />}
+        <div className="activity-body">{paragraphs(event.body)}</div>
+        <p><Link className="text-link" href="/events">← All events</Link></p>
+      </div>
+      <aside aria-label="Event details" className="activity-detail__aside">
+        <dl className="activity-facts"><div><dt>{event.event_state === "postponed" ? "Previous schedule" : "Date and time"}</dt><dd>{eventDateLabel(event)}</dd></div><div><dt>Venue</dt><dd>{event.venue}{event.address ? ` · ${event.address}` : ""}{event.directions_url ? <> · <a href={event.directions_url} rel="noopener noreferrer" target="_blank">Directions <span className="sr-only">(opens in a new tab)</span></a></> : null}</dd></div>{event.eligibility_text && <div><dt>Eligibility</dt><dd>{event.eligibility_text}</dd></div>}{event.public_contact && <div><dt>Contact</dt><dd>{event.public_contact}</dd></div>}</dl>
+        {event.event_state !== "scheduled" ? <p className={`event-state-note event-state-note--${event.event_state}`} role="status">{eventStateLabel(event, now)}{event.status_note ? `: ${event.status_note}` : event.event_state === "postponed" ? ". New date to be confirmed." : "."}</p> : null}
+        {event.is_archived && <p className="event-state-note" role="status">This event is archived. Its approved details remain available; registration is unavailable.</p>}
+        {event.registration_enabled && event.event_state === "scheduled" ? <section aria-label="Registration" className="registration-panel">
+          <h2>Registration</h2><RegistrationAction key={`${event.id}-${now}`} slug={event.slug} open={registrationOpen} serverNow={now} closesAt={event.starts_at || event.start_on ? Math.min(event.date_mode === "timed" ? Date.parse(event.starts_at!) : Date.parse(`${event.start_on}T00:00:00+05:30`), event.registration_deadline_at ? Date.parse(event.registration_deadline_at) : Infinity) : null} />
+          {event.registration_instructions && <p>{event.registration_instructions}</p>}{event.registration_deadline_at && <p>Deadline: {fmtDate(event.registration_deadline_at, true)} India time.</p>}{registrationOpen && <p className="editorial-subtle">Registration is completed on the linked external site, not on this website.</p>}
+        </section> : null}
+      </aside>
+    </div>
   </article>;
 }
 
@@ -109,13 +118,23 @@ export function NoticeDetail({ notice, now }: { notice: PublicNotice; now:number
   const refreshAt = [notice.visibility_expires_at,notice.response_deadline_at].filter((date):date is string => Boolean(date && Date.parse(date)>now)).sort((a,b)=>Date.parse(a)-Date.parse(b))[0] ?? null;
   return <article className="activity-detail">
     <ActivityFreshness refreshAt={refreshAt} serverNow={now} />
-    <p className="eyebrow">{notice.category}{archived ? " · Archive" : ""}</p><h1>{notice.title}</h1><p className="activity-detail__date">Issued {fmtDay(notice.issued_on)}</p>{notice.summary && <p className="activity-detail__summary">{notice.summary}</p>}
-    {deadlinePassed && <p className="event-state-note" role="status">Deadline passed{notice.response_deadline_at ? ` · ${fmtDate(notice.response_deadline_at, true)} India time` : ""}</p>}
-    {archived && <p className="event-state-note" role="status">This notice is in the archive. Its published details remain available.</p>}
-    <div className="activity-body">{paragraphs(notice.body)}</div>
-    {notice.official_links.length > 0 && <section className="registration-panel"><h2>Official documents and links</h2><ul>{notice.official_links.map((link,index)=><li key={`${link.url}-${index}`}><a href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<span className="sr-only"> (opens in a new tab)</span></a></li>)}</ul></section>}
-    {notice.response_deadline_at && <p className="activity-detail__date">Response deadline: {fmtDate(notice.response_deadline_at, true)} India time.</p>}
-    <p><Link className="text-link" href={`/notices?view=${archived ? "archive" : "current"}`}>← {archived ? "Notice archive" : "Current notices"}</Link></p>
+    <header className="activity-detail__header">
+      <p className="eyebrow">{notice.category}{archived ? " · Archive" : ""}</p>
+      <h1>{notice.title}</h1>
+      {notice.summary && <p className="activity-detail__summary">{notice.summary}</p>}
+    </header>
+    <div className="activity-detail__layout">
+      <div className="activity-detail__content">
+        <div className="activity-body">{paragraphs(notice.body)}</div>
+        <p><Link className="text-link" href={`/notices?view=${archived ? "archive" : "current"}`}>← {archived ? "Notice archive" : "Current notices"}</Link></p>
+      </div>
+      <aside aria-label="Notice details" className="activity-detail__aside">
+        <dl className="activity-facts"><div><dt>Issued</dt><dd>{fmtDay(notice.issued_on)}</dd></div>{notice.response_deadline_at && <div><dt>Response deadline</dt><dd>{fmtDate(notice.response_deadline_at, true)} India time</dd></div>}</dl>
+        {deadlinePassed && <p className="event-state-note" role="status">Deadline passed{notice.response_deadline_at ? ` · ${fmtDate(notice.response_deadline_at, true)} India time` : ""}</p>}
+        {archived && <p className="event-state-note" role="status">This notice is in the archive. Its published details remain available.</p>}
+        {notice.official_links.length > 0 && <section className="registration-panel"><h2>Official documents and links</h2><ul>{notice.official_links.map((link,index)=><li key={`${link.url}-${index}`}><a href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<span className="sr-only"> (opens in a new tab)</span></a></li>)}</ul></section>}
+      </aside>
+    </div>
   </article>;
 }
 

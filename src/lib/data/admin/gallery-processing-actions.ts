@@ -3,83 +3,54 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireStaffCapability } from "@/lib/auth/staff-context";
-import { GALLERY_DERIVATIVE_BUCKET, GALLERY_IMAGE_TYPES, GALLERY_ORIGINAL_BUCKET, MAX_GALLERY_ORIGINAL_BYTES } from "@/lib/domain/gallery-upload";
-import { GalleryImageRejected, GALLERY_VARIANT_DIMENSIONS, prepareGalleryImage } from "@/lib/media/prepare-gallery-image";
-import { getSupabaseMediaClient } from "@/lib/supabase/media-server";
-
-const claimSchema = z.discriminatedUnion("state", [
-  z.object({ state: z.literal("claimed"), processingId: z.uuid(), originalPath: z.string(), mimeType: z.enum(GALLERY_IMAGE_TYPES),
-    byteSize: z.number().int().positive().max(MAX_GALLERY_ORIGINAL_BYTES) }),
-  z.object({ state: z.enum(["ready", "rejected", "busy"]) }),
-]);
-
-async function readOriginal(stream: ReadableStream<Uint8Array>, expectedSize: number) {
-  const reader = stream.getReader();
-  const buffer = Buffer.allocUnsafe(expectedSize);
-  let offset = 0;
-  try {
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      if (offset + value.byteLength > expectedSize) throw new GalleryImageRejected("Original differs from the registered file size.");
-      buffer.set(value, offset);
-      offset += value.byteLength;
-    }
-    if (offset !== expectedSize) throw new GalleryImageRejected("Original differs from the registered file size.");
-    return buffer;
-  } finally {
-    await reader.cancel().catch(() => undefined);
-    reader.releaseLock();
-  }
-}
-
-async function process(assetId: string, uploaderId: string) {
-  const client = getSupabaseMediaClient();
-  if (!client) return "unavailable";
-  const claim = await client.rpc("claim_gallery_processing", { p_asset_id: assetId, p_uploader_id: uploaderId });
-  if (claim.error) return "unavailable";
-
-  const parsed = claimSchema.safeParse(claim.data);
-  if (!parsed.success) return "missing";
-  const ticket = parsed.data;
-  if (ticket.state !== "claimed") return ticket.state;
-  if (ticket.originalPath !== `${assetId}/original`) return "unavailable";
-
-  const attempt = { p_asset_id: assetId, p_processing_id: ticket.processingId };
-  const derivatives = client.storage.from(GALLERY_DERIVATIVE_BUCKET);
-  const pathPrefix = `${assetId}/processed/${ticket.processingId}/`;
-  try {
-    const original = await client.storage.from(GALLERY_ORIGINAL_BUCKET).download(ticket.originalPath).asStream();
-    if (original.error || !original.data) throw new Error("Private original could not be read.");
-    const image = await prepareGalleryImage(await readOriginal(original.data, ticket.byteSize), ticket.mimeType);
-    for (const variant of image.variants) {
-      const stored = await derivatives.upload(`${pathPrefix}${variant.name}.webp`, variant.data, { contentType: "image/webp", upsert: false });
-      if (stored.error) throw new Error("Could not store a private variant.");
-    }
-    const finished = await client.rpc("finish_gallery_processing", {
-      ...attempt, p_original_sha256: image.original.sha256, p_width: image.original.width, p_height: image.original.height,
-      p_variants: Object.fromEntries(image.variants.map(variant => [variant.name, variant.details])),
-    });
-    if (finished.error || !finished.data) throw new Error("Could not record the processed variants.");
-    return "ready";
-  } catch (error) {
-    const rejected = error instanceof GalleryImageRejected;
-    const state = await client.rpc("fail_gallery_processing", { ...attempt, p_rejected: rejected });
-    // Only remove files after the DB confirms this attempt failed. A successful finalization can outlive its response.
-    if (state.data === true && !state.error) {
-      await derivatives.remove(Object.keys(GALLERY_VARIANT_DIMENSIONS).map(name => `${pathPrefix}${name}.webp`)).catch(() => undefined);
-      return rejected ? "rejected" : "failed";
-    }
-    return "unknown";
-  }
-}
+import { getAuthenticatedConvexServerClient } from "@/lib/convex/server";
+import { api } from "../../../../convex/_generated/api";
+import { GalleryImageRejected, prepareGalleryImage } from "@/lib/media/prepare-gallery-image";
+import { MAX_GALLERY_ORIGINAL_BYTES } from "@/lib/domain/gallery-upload";
 
 export async function processGalleryUpload(formData: FormData) {
-  const { identity } = await requireStaffCapability("content:draft");
+  await requireStaffCapability("content:draft");
   const assetId = z.uuid().safeParse(formData.get("assetId"));
   let result = "missing";
   if (assetId.success) {
-    try { result = await process(assetId.data.toLowerCase(), identity.userId); } catch { result = "unknown"; }
+    const client = await getAuthenticatedConvexServerClient();
+    if (client) {
+      let processingId: string | null = null;
+      try {
+        const claim = await client.mutation(api.gallery.beginProcessing, { assetId: assetId.data });
+        result = claim.state;
+        if (claim.state === "claimed" && claim.processingId && claim.originalUrl && claim.mimeType && claim.byteSize) {
+          processingId = claim.processingId;
+          const response = await fetch(claim.originalUrl, { cache: "no-store", redirect: "error" });
+          if (!response.ok) throw new Error("original_missing");
+          const bytes = Buffer.from(await response.arrayBuffer());
+          if (bytes.byteLength > MAX_GALLERY_ORIGINAL_BYTES || bytes.byteLength !== claim.byteSize) throw new GalleryImageRejected("Original size differs from its reservation.");
+          const image = await prepareGalleryImage(bytes, claim.mimeType);
+          const tickets = await client.mutation(api.gallery.derivativeUploadTickets, { assetId: assetId.data, processingId });
+          const variants = [];
+          for (const variant of image.variants) {
+            const ticket = tickets.find((item) => item.name === variant.name);
+            if (!ticket) throw new Error("variant_ticket_missing");
+            const uploaded = await fetch(ticket.uploadUrl, { method: "POST", headers: { "Content-Type": "image/webp" }, body: Buffer.from(variant.data) });
+            if (!uploaded.ok) throw new Error("variant_upload_failed");
+            const body: unknown = await uploaded.json();
+            const storageId = body && typeof body === "object" && "storageId" in body && typeof body.storageId === "string" ? body.storageId : null;
+            if (!storageId) throw new Error("variant_storage_id_missing");
+            variants.push({ name: variant.name, storageId, sha256: variant.details.sha256, width: variant.details.width, height: variant.details.height, size: variant.details.size });
+          }
+          const saved = await client.mutation(api.gallery.finishProcessing, { assetId: assetId.data, processingId, original: image.original, variants: variants as never });
+          result = saved ? "ready" : "unknown";
+        }
+      } catch (error) {
+        if (processingId) {
+          try {
+            const rejected = error instanceof GalleryImageRejected;
+            const saved = await client.mutation(api.gallery.failProcessing, { assetId: assetId.data, processingId, rejected });
+            result = saved ? rejected ? "rejected" : "failed" : "unknown";
+          } catch { result = "unknown"; }
+        } else result = "unknown";
+      }
+    } else result = "unavailable";
   }
-  redirect(`/admin/media?result=${result}`);
+  redirect(`/admin/media?result=${encodeURIComponent(result)}`);
 }

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ThemeSelector } from "@/components/theme/theme-selector";
 import { BackLink } from "@/components/ui/back-link";
 
 export function MemberAuthPage({
@@ -22,7 +21,6 @@ export function MemberAuthPage({
           <Link aria-label="Ranchi District Taekwondo Association home" className="brand admin-brand" href="/">
             <span className="brand-name">Ranchi District Taekwondo Association</span>
           </Link>
-          <ThemeSelector />
         </div>
       </header>
       <main className="admin-main" id="main-content">

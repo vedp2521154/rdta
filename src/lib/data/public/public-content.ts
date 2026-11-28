@@ -4,7 +4,8 @@ import { classifyCollection, formatAssociationDate, type CollectionState } from 
 import { getPublicClubDirectory } from "@/lib/data/public/clubs";
 import { getPublicEventList, getPublicNoticeList } from "@/lib/data/public/activities";
 import { eventStateLabel } from "@/lib/data/public/activities";
-import { getSupabasePublicClient } from "@/lib/supabase/public";
+import { api } from "../../../../convex/_generated/api";
+import { safeConvexQuery } from "@/lib/convex/server";
 import { SiteContentSchema } from "@/lib/domain/site-settings";
 import { cachePublicRead } from "@/lib/data/public/cache";
 
@@ -24,6 +25,8 @@ export type CollectionResult = CollectionState<PublicSummary>;
 
 export type PublicSiteProfile = {
   associationName: string | null;
+  homeHeroTitle: string | null;
+  homeHeroDescription: string | null;
   about: string | null;
   mission: string | null;
   history: string | null;
@@ -41,9 +44,41 @@ export type PublicSiteProfile = {
   logoAssetId: string | null;
 };
 
+const approvedAssociationContactDefaults = {
+  phoneNumbers: ["+917870989487"],
+  email: "rdta2001@gmail.com",
+  socialLinks: {
+    website: null,
+    facebook: "https://www.facebook.com/2347475142242492",
+    instagram: "https://www.instagram.com/rdta_official/",
+    youtube: "https://www.youtube.com/@rdta",
+  },
+} satisfies Pick<PublicSiteProfile, "phoneNumbers" | "email" | "socialLinks">;
+
 export type ProfileResult =
   | { status: "available"; profile: PublicSiteProfile | null }
-  | { status: "unavailable" };
+  | { status: "unavailable"; profile: PublicSiteProfile };
+
+function fallbackPublicProfile(): PublicSiteProfile {
+  return {
+    associationName: null,
+    homeHeroTitle: null,
+    homeHeroDescription: null,
+    about: null,
+    mission: null,
+    history: null,
+    affiliationWording: null,
+    privacyText: null,
+    publicContact: null,
+    whatsapp: null,
+    directionsUrl: null,
+    address: null,
+    privacyContact: null,
+    privacyVersion: null,
+    logoAssetId: null,
+    ...approvedAssociationContactDefaults,
+  };
+}
 
 function text(value: unknown, max = 2000): string | null {
   if (typeof value !== "string") return null;
@@ -101,16 +136,9 @@ type AchievementRow = {
 };
 
 async function getAchievements(): Promise<CollectionResult> {
-  const client = getSupabasePublicClient();
-  if (!client) return unavailable();
-  const { data, error } = await client
-    .from("achievements")
-    .select("slug,title,event_name,event_date,event_year,date_precision,category,result,subject_type,approved_subject_name")
-    .eq("publication_state", "published")
-    .eq("is_archived", false)
-    .order("event_date", { ascending: false, nullsFirst: false })
-    .limit(24);
-  if (error || !data) return unavailable();
+  const result = await safeConvexQuery((client) => client.query(api.public.achievements, { page: 1, pageSize: 24 }));
+  if (!result || !Array.isArray(result.items)) return unavailable();
+  const data = result.items;
 
   const items = (data as unknown as AchievementRow[]).flatMap((row) => {
     const title = text(row.title, 180);
@@ -132,20 +160,9 @@ async function getAchievements(): Promise<CollectionResult> {
 const GALLERY_PAGE_SIZE = 24;
 
 export const getPublicGallery = cachePublicRead("public-gallery-v1", async (page: number): Promise<CollectionResult & { hasNext: boolean }> => {
-  const client = getSupabasePublicClient();
-  if (!client) return { ...unavailable(), hasNext: false };
-  const first = (page - 1) * GALLERY_PAGE_SIZE;
-  const { data, error } = await client
-    .from("media_assets")
-    .select("id,slug,title,caption,alt_text,is_decorative,category,image_date")
-    .eq("publication_state", "published")
-    .eq("is_archived", false)
-    .contains("available_variants", ["medium"])
-    .order("image_date", { ascending: false, nullsFirst: false })
-    .order("published_at", { ascending: false })
-    .order("id")
-    .range(first, first + GALLERY_PAGE_SIZE);
-  if (error || !data) return { ...unavailable(), hasNext: false };
+  const result = await safeConvexQuery((client) => client.query(api.public.gallery, { page, pageSize: GALLERY_PAGE_SIZE }));
+  if (!result || !Array.isArray(result.items)) return { ...unavailable(), hasNext: false };
+  const { items: data, hasNext } = result;
 
   const items = data.slice(0, GALLERY_PAGE_SIZE).flatMap((row) => {
     const title = text(row.title, 180);
@@ -165,7 +182,7 @@ export const getPublicGallery = cachePublicRead("public-gallery-v1", async (page
       photo: alt !== null && !isSample ? { src: `/media/${row.id}/medium`, alt } : undefined,
     }];
   });
-  return { ...available(items), hasNext: data.length > GALLERY_PAGE_SIZE };
+  return { ...available(items), hasNext };
 }, 30);
 
 export const getPublicCollection = cachePublicRead("public-collection-v2", async (collection: PublicCollection): Promise<CollectionResult> => {
@@ -178,26 +195,22 @@ export const getPublicCollection = cachePublicRead("public-collection-v2", async
   }
 }, 30);
 
-export const getPublicSiteProfile = cachePublicRead("public-site-profile-v1", async (): Promise<ProfileResult> => {
-  const client = getSupabasePublicClient();
-  if (!client) return { status: "unavailable" };
-  const { data, error } = await client
-    .from("site_content")
-    .select("content")
-    .eq("publication_state", "published")
-    .eq("is_archived", false)
-    .maybeSingle();
-  if (error) return { status: "unavailable" };
-  if (!data) return { status: "available", profile: null };
+export const getPublicSiteProfile = cachePublicRead("public-site-profile-v2", async (): Promise<ProfileResult> => {
+  const data = await safeConvexQuery((client) => client.query(api.public.siteProfile, {}));
+  if (data === undefined) return { status: "unavailable", profile: fallbackPublicProfile() };
+  if (!data) return { status: "available", profile: fallbackPublicProfile() };
 
-  const content = SiteContentSchema.safeParse((data as unknown as { content?: unknown }).content);
-  if (!content.success) return { status: "unavailable" };
+  const content = SiteContentSchema.safeParse(data);
+  if (!content.success) return { status: "unavailable", profile: fallbackPublicProfile() };
   const { phone_e164: primaryPhone, public_phone_numbers: additionalPhones } = content.data;
-  const phoneNumbers = [...new Set(primaryPhone ? [primaryPhone, ...additionalPhones] : additionalPhones)];
+  const configuredPhoneNumbers = [...new Set(primaryPhone ? [primaryPhone, ...additionalPhones] : additionalPhones)];
+  const phoneNumbers = configuredPhoneNumbers.length ? configuredPhoneNumbers : approvedAssociationContactDefaults.phoneNumbers;
   return {
     status: "available",
     profile: {
       associationName: text(content.data.association_name, 180),
+      homeHeroTitle: text(content.data.home_hero_title, 100),
+      homeHeroDescription: text(content.data.home_hero_description, 360),
       about: text(content.data.about, 6000),
       mission: text(content.data.mission, 3000),
       history: text(content.data.history, 6000),
@@ -207,11 +220,16 @@ export const getPublicSiteProfile = cachePublicRead("public-site-profile-v1", as
       whatsapp: text(content.data.whatsapp_e164, 20),
       phoneNumbers,
       directionsUrl: content.data.directions_url,
-      email: text(content.data.public_email, 254),
+      email: text(content.data.public_email, 254) ?? approvedAssociationContactDefaults.email,
       address: text(content.data.public_address, 500),
       privacyContact: text(content.data.privacy_contact, 254),
       privacyVersion: text(content.data.privacy_version, 40),
-      socialLinks: content.data.social_links,
+      socialLinks: {
+        ...content.data.social_links,
+        facebook: content.data.social_links.facebook ?? approvedAssociationContactDefaults.socialLinks.facebook,
+        instagram: content.data.social_links.instagram ?? approvedAssociationContactDefaults.socialLinks.instagram,
+        youtube: content.data.social_links.youtube ?? approvedAssociationContactDefaults.socialLinks.youtube,
+      },
       logoAssetId: content.data.brand_references.logo_asset_id,
     },
   };

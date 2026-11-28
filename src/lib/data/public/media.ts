@@ -1,7 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { z } from "zod";
-import { getSupabasePublicClient } from "@/lib/supabase/public";
+import { api } from "../../../../convex/_generated/api";
+import { safeConvexQuery } from "@/lib/convex/server";
 
 export type PublishedPhoto = { title: string; src: string; alt: string; caption: string | null };
 
@@ -9,17 +10,10 @@ export async function getPublishedPhoto(id: string | null, { category, variant =
   category?: "achievement";
   variant?: "small" | "medium";
 } = {}): Promise<PublishedPhoto | null> {
-  const client = getSupabasePublicClient();
   const assetId = z.uuid().safeParse(id);
-  if (!client || !assetId.success) return null;
-
-  const query = client.from("media_assets").select("id,title,alt_text,is_decorative,caption")
-    .eq("id", assetId.data).eq("publication_state", "published").eq("is_archived", false)
-    .contains("available_variants", [variant]);
-  if (category) query.eq("category", category);
-
-  const { data, error } = await query.maybeSingle();
-  if (error || !data || (!data.is_decorative && !data.alt_text?.trim())) return null;
+  if (!assetId.success) return null;
+  const data = await safeConvexQuery((client) => client.query(api.public.photo, { id: assetId.data, variant, category }));
+  if (!data) return null;
 
   return {
     title: data.title,

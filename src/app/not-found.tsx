@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default async function NotFound() {
   const result = await getPublicSiteProfile();
-  const profile = result.status === "available" ? result.profile : null;
+  const profile = result.profile;
   const logoSrc = await getPublicLogoSource(profile?.logoAssetId);
   return (
     <div className="site-shell public-shell">

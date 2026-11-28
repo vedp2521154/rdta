@@ -1,5 +1,7 @@
 # Technical Architecture and Implementation Specification
 
+> **Historical architecture:** this specification describes the original Supabase backend. The active website backend is Convex; see [the current migration record](CONVEX_MIGRATION.md) and [Convex setup](AUTH_SETUP.md).
+
 ## Ranchi District Taekwondo Association Website
 
 | Document control | Value |
@@ -425,6 +427,8 @@ SUPABASE_SECRET_KEY=
 | Production | Association-controlled production project | Approved public records and restricted editorial records |
 
 ### Approved Milestone 3 appearance support
+
+> Historical note: the shared appearance selector described below was removed in the 28 November 2026 redesign. The active implementation uses the fixed visual system described in PRD FR-11 and `docs/THEMING.md`; it does not read or write an appearance cookie.
 
 The shared light/dark/system appearance preference is an approved scope addition. Store the explicit preference in a same-site `rdta-theme` cookie so the server can render the matching root theme before hydration. Absence or an invalid value means `system`. CSS media queries resolve System mode and react to operating-system changes without a client bootstrap script. The shared `ThemeProvider` and `ThemeSelector` are the only preference controls; future UI consumes the semantic variables documented in `docs/THEMING.md`. Keep this inside the existing 12 project milestones and apply it to public, authentication and protected staff routes.
 

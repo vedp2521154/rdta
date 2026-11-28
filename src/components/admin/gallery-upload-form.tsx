@@ -2,9 +2,8 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { GALLERY_CATEGORIES, GALLERY_IMAGE_TYPES, GALLERY_ORIGINAL_BUCKET, MAX_GALLERY_ORIGINAL_BYTES } from "@/lib/domain/gallery-upload";
-import { registerGalleryUpload } from "@/lib/data/admin/gallery-upload-actions";
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { GALLERY_CATEGORIES, GALLERY_IMAGE_TYPES, MAX_GALLERY_ORIGINAL_BYTES } from "@/lib/domain/gallery-upload";
+import { confirmGalleryUpload, registerGalleryUpload } from "@/lib/data/admin/gallery-upload-actions";
 
 export function GalleryUploadForm() {
   const router = useRouter();
@@ -24,12 +23,6 @@ export function GalleryUploadForm() {
       return;
     }
 
-    const client = getSupabaseBrowserClient();
-    if (!client) {
-      setFeedback({ kind: "error", text: "Gallery storage is unavailable." });
-      return;
-    }
-
     submitting.current = true;
     setPending(true);
     setFeedback(null);
@@ -45,10 +38,15 @@ export function GalleryUploadForm() {
         return;
       }
 
-      const { error } = await client.storage.from(GALLERY_ORIGINAL_BUCKET).upload(result.ticket.path, file, {
-        contentType: file.type, upsert: false,
-      });
-      if (error) {
+      const uploaded = await fetch(result.ticket.uploadUrl, { method: "POST", headers: { "Content-Type": file.type }, body: file });
+      if (!uploaded.ok) {
+        setFeedback({ kind: "error", text: "The upload could not be confirmed. Check your recent uploads before retrying." });
+        router.refresh();
+        return;
+      }
+      const response: unknown = await uploaded.json();
+      const storageId = response && typeof response === "object" && "storageId" in response && typeof response.storageId === "string" ? response.storageId : null;
+      if (!storageId || !(await confirmGalleryUpload(result.ticket.assetId, storageId)).ok) {
         setFeedback({ kind: "error", text: "The upload could not be confirmed. Check your recent uploads before retrying." });
         router.refresh();
         return;
