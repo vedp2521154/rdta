@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ClubDetails } from "@/components/public/club-directory";
 import { PageIntro, PageMain } from "@/components/public/public-page";
 import { getPublicClubDetail } from "@/lib/data/public/clubs";
+import { getPublishedPhoto } from "@/lib/data/public/media";
 import { publicMetadata } from "@/lib/seo/metadata";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: { params: ClubRouteParams }):
       : `Training location and public contact details for ${club.name}${club.locality ? ` in ${club.locality}` : " in Ranchi"}.`;
     return publicMetadata(`/clubs/${club.slug}`, club.name, description);
   }
-  return publicMetadata(`/clubs/${encodeURIComponent(slug)}`, "Club details", "Public club training details from Ranchi District Taekwondo Association.");
+  return { title: "Club details", robots: { index: false, follow: true } };
 }
 
 export default async function ClubDetailPage({ params }: { params: ClubRouteParams }) {
@@ -38,5 +39,6 @@ export default async function ClubDetailPage({ params }: { params: ClubRoutePara
       </PageMain>
     );
   }
-  return <ClubDetails club={result.club} />;
+  const cover = await getPublishedPhoto(result.club.coverMediaId);
+  return <ClubDetails club={result.club} cover={cover} />;
 }

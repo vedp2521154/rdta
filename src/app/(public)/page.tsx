@@ -33,7 +33,7 @@ function HomeHero() {
           fill
           preload
           sizes="(max-width: 600px) 82vw, (max-width: 1100px) 28rem, (min-width: 2134px) 60rem, 45vw"
-          src="/images/taekwondo-gear.webp"
+          src="/images/taekwondo-equipment-illustration.webp"
         />
         <span className="home-hero__wash home-hero__wash--copy" />
         <span className="home-hero__wash home-hero__wash--top" />
@@ -51,8 +51,8 @@ function HomeHero() {
           </div>
         </div>
       </div>
-      <div aria-hidden="true" className="home-hero__bottom">
-        <div className="home-hero__bottom-inner"><span>LOCAL INFORMATION</span><span>FOR THE RANCHI COMMUNITY</span></div>
+      <div className="home-hero__bottom">
+        <p className="home-hero__bottom-inner">Taekwondo equipment illustration</p>
       </div>
     </section>
   );
@@ -81,7 +81,7 @@ async function HomeDataSections() {
     { label: "Instagram", url: association?.socialLinks.instagram },
     { label: "Facebook", url: association?.socialLinks.facebook },
   ].filter((item): item is { label: string; url: string } => typeof item.url === "string");
-  const hasAssociationContact = Boolean(association?.phoneNumbers.length || association?.email || association?.address || association?.directionsUrl || publicSocialLinks.length);
+  const hasAssociationContact = Boolean(association?.phoneNumbers.length || association?.whatsapp || association?.email || association?.address || association?.directionsUrl || publicSocialLinks.length);
   const highlights = [
     { label: "Events", href: "/events", result: events },
     { label: "Notices", href: "/notices", result: notices },
@@ -141,7 +141,8 @@ async function HomeDataSections() {
         <div><p className="eyebrow">Need a starting point?</p><h2>Choose the right place to ask.</h2><p>Find training locations or use the association’s approved contact details.</p></div>
         {hasAssociationContact && <div className="home-contact-band__details" role="group" aria-label="Association contact information">
           {association?.associationName && <strong>{association.associationName}</strong>}
-          {association?.phoneNumbers.map((phone, index) => <p key={phone}><strong>{index === 0 ? "Primary" : index === 1 ? "Alternative" : `Additional ${index}`}:</strong> <a aria-label={`Call ${phone}`} href={`tel:${phone}`}>Call</a> · <a aria-label={`WhatsApp ${phone} (opens in a new tab)`} href={`https://wa.me/${phone.slice(1)}`} rel="noopener noreferrer" target="_blank">WhatsApp<span className="sr-only"> (opens in a new tab)</span></a><span className="home-contact-band__number"> {formatPublicPhone(phone)}</span></p>)}
+          {association?.phoneNumbers.map((phone) => <p key={phone}><a href={`tel:${phone}`}>Call {formatPublicPhone(phone)}</a></p>)}
+          {association?.whatsapp && <p><a href={`https://wa.me/${association.whatsapp.slice(1)}`} rel="noopener noreferrer" target="_blank">Message on WhatsApp<span className="sr-only"> (opens in a new tab)</span></a></p>}
           {association?.email && <p><strong>Email:</strong> <a href={`mailto:${association.email}`}>{association.email}</a></p>}
           {association?.address && <p><strong>Address:</strong> {association.address}</p>}
           {association?.directionsUrl && <p><a className="button-secondary" href={association.directionsUrl} rel="noopener noreferrer" target="_blank">Get directions <span className="sr-only">(opens in a new tab)</span></a></p>}

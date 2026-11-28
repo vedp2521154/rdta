@@ -21,6 +21,8 @@ test("club revision schema accepts bounded optional draft fields and a strict sc
 test("strict submission needs approved contact facts and rejects future verification dates", () => {
   assert.equal(validateClubPayload({ ...validClub, phone_e164: null }, true).success, false);
   assert.equal(validateClubPayload({ ...validClub, last_verified_on: "2035-01-01" }, true).success, false);
-  assert.equal(validateClubPayload({ ...validClub, locality_id: "", address: "" }, true).success, false);
+  const missingFields = validateClubPayload({ ...validClub, locality_id: "", address: "" }, true);
+  assert.equal(missingFields.success, false);
+  if (!missingFields.success) assert.deepEqual(missingFields.error.issues.map(issue => issue.path), [["locality_id"], ["address"]]);
   assert.equal(validateClubPayload(validClub, true).success, true);
 });

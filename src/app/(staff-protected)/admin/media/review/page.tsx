@@ -1,0 +1,103 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { z } from "zod";
+import { PendingSubmitButton } from "@/components/admin/pending-submit-button";
+import { requireStaffCapability } from "@/lib/auth/staff-context";
+import { approveGalleryMedia, withdrawGalleryMedia } from "@/lib/data/admin/gallery-review-actions";
+import { GALLERY_CATEGORIES } from "@/lib/domain/gallery-upload";
+import { getSupabaseServerClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Gallery review", robots: { index: false, follow: false } };
+
+const reviewStatus = z.enum(["ready", "published"]);
+const reviewPage = z.string().regex(/^[1-9]\d{0,4}$/).transform(Number).pipe(z.number().max(10000));
+const reviewRows = z.array(z.object({
+  asset_id: z.uuid(),
+  processing_id: z.uuid(),
+  public_version: z.number().int().positive().nullable(),
+  title: z.string(),
+  caption: z.string().nullable(),
+  alt_text: z.string(),
+  category: z.enum(GALLERY_CATEGORIES),
+  source_note: z.string(),
+}));
+const reviewResult = z.enum(["published", "withdrawn", "invalid", "unavailable", "changed"]);
+const feedback = {
+  published: "Photo approved and published in the gallery.",
+  withdrawn: "Photo removed from the public gallery.",
+  invalid: "Enter a short note and try again.",
+  unavailable: "The update could not be confirmed. Check the photo’s status before retrying.",
+  changed: "This photo is no longer in the expected state. Check the current list.",
+};
+
+export default async function GalleryReviewPage({ searchParams }: PageProps<"/admin/media/review">) {
+  await requireStaffCapability("content:publish");
+  const query = await searchParams;
+  const status = reviewStatus.safeParse(query.status).data ?? "ready";
+  const page = reviewPage.safeParse(query.page).data ?? 1;
+  const notice = reviewResult.safeParse(query.result);
+  const client = await getSupabaseServerClient();
+  const result = await client?.rpc("admin_list_gallery_review", { p_status: status, p_page: page });
+  const photos = reviewRows.safeParse(result && !result.error ? result.data : null);
+
+  return (
+    <section className="editorial-page">
+      <Link className="text-link" href="/admin/media">Gallery uploads</Link>
+      <h1>Gallery review</h1>
+      <nav aria-label="Gallery review status" className="action-row">
+        <Link className="text-link" href="/admin/media/review" aria-current={status === "ready" ? "page" : undefined}>Ready to review</Link>
+        <Link className="text-link" href="/admin/media/review?status=published" aria-current={status === "published" ? "page" : undefined}>Published photos</Link>
+      </nav>
+      {notice.success && (
+        <p className="form-message" role="status" data-kind={["published", "withdrawn"].includes(notice.data) ? "success" : "warning"}>{feedback[notice.data]}</p>
+      )}
+      {!photos.success ? (
+        <p className="form-message" data-kind="warning" role="status">Gallery review is unavailable.</p>
+      ) : (
+        <>
+          {photos.data.length === 0 && <p>{status === "ready" ? "No photos are ready for review." : "No published photos on this page."}</p>}
+          {photos.data.slice(0, 25).map(photo => (
+            <article key={photo.asset_id} className="admin-review-panel">
+              <h2>{photo.title}</h2>
+              <a className="text-link" href={`/admin/media/${photo.asset_id}/preview`} target="_blank" rel="noopener noreferrer">Open private preview (new tab)</a>
+              <dl>
+                <dt>Category</dt><dd>{photo.category}</dd>
+                <dt>Alt text</dt><dd>{photo.alt_text}</dd>
+                {photo.caption && <><dt>Caption</dt><dd>{photo.caption}</dd></>}
+                <dt>Private source note</dt><dd>{photo.source_note}</dd>
+              </dl>
+              {photo.public_version === null ? (
+                <form action={approveGalleryMedia}>
+                  <input type="hidden" name="assetId" value={photo.asset_id} />
+                  <input type="hidden" name="processingId" value={photo.processing_id} />
+                  <label className="form-field">
+                    <span>Private permission record</span>
+                    <textarea className="form-control" name="note" rows={2} maxLength={1000} required />
+                    <small>Record who authorized public use and where it is documented. Include approval for any use as a logo or on club, event or achievement pages. For identifiable minors, include the guardian permission record.</small>
+                  </label>
+                  <PendingSubmitButton className="button-primary" pendingLabel="Publishing…">Approve and publish</PendingSubmitButton>
+                </form>
+              ) : (
+                <form action={withdrawGalleryMedia}>
+                  <input type="hidden" name="assetId" value={photo.asset_id} />
+                  <input type="hidden" name="publicVersion" value={photo.public_version} />
+                  <label className="form-field">
+                    <span>Private withdrawal reason</span>
+                    <textarea className="form-control" name="note" rows={2} maxLength={1000} required />
+                  </label>
+                  <PendingSubmitButton className="button-secondary" pendingLabel="Removing…">Remove from public gallery</PendingSubmitButton>
+                </form>
+              )}
+            </article>
+          ))}
+          {(page > 1 || (photos.data.length > 25 && page < 10000)) && (
+            <nav className="action-row" aria-label="Gallery review pages">
+              {page > 1 && <Link href={`/admin/media/review?status=${status}&page=${page - 1}`}>Previous page</Link>}
+              {photos.data.length > 25 && page < 10000 && <Link href={`/admin/media/review?status=${status}&page=${page + 1}`}>Next page</Link>}
+            </nav>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

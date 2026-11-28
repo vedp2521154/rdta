@@ -62,7 +62,13 @@ export async function setPasswordAction(_state: FormState, formData: FormData): 
   }
 
   const { error } = await client.auth.updateUser({ password: password.data });
-  if (error) return { error: "The password could not be updated. Request a new recovery link if this continues." };
+  if (error?.code === "insufficient_aal") {
+    redirect(`/admin/mfa?returnTo=${encodeURIComponent("/admin/recovery")}`);
+  }
+  if (error) {
+    console.warn("Staff password update failed", { status: error.status, code: error.code });
+    return { error: "The password could not be updated. Request a new recovery link if this continues." };
+  }
   redirect("/admin/mfa");
 }
 

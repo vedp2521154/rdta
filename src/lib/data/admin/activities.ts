@@ -54,7 +54,8 @@ export async function listApprovedActivityMedia() {
   const client = await getSupabaseServerClient();
   if (!client) throw new Error(unavailable);
   const { data, error } = await client.from("media_assets").select("id,title,category")
-    .eq("publication_state", "published").eq("is_archived", false).order("title").order("id").limit(100);
+    .eq("publication_state", "published").eq("is_archived", false).contains("available_variants", ["medium"])
+    .order("title").order("id").limit(100);
   if (error || !data) throw new Error(unavailable);
   return data;
 }

@@ -10,7 +10,7 @@ export const metadata = publicMetadata(
 );
 
 function ApprovedText({ title, value }: { title: string; value: string }) {
-  return <section className="approved-copy"><h3>{title}</h3>{value.split(/\n{2,}/).map((part, index) => <p key={`${title}-${index}`}>{part.trim()}</p>)}</section>;
+  return <section className="approved-copy"><h3>{title}</h3>{value.split(/(?:\r?\n){2,}/).map((part, index) => <p key={`${title}-${index}`}>{part.trim()}</p>)}</section>;
 }
 
 export default async function AboutPage() {

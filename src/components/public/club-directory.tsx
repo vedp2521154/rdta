@@ -3,6 +3,10 @@ import { associationContactAction } from "@/lib/domain/clubs";
 import type { ClubDirectoryResult, ClubLocalityOption, PublicClubDetail } from "@/lib/data/public/clubs";
 import { formatAssociationDate } from "@/lib/data/public/collection-state";
 import { Breadcrumb, ContentState, PageIntro, PageMain } from "@/components/public/public-page";
+import { PublishedPhotoFigure } from "@/components/public/published-photo";
+import type { PublishedPhoto } from "@/lib/data/public/media";
+
+const ASSOCIATION_PROFILE_SLUG = "ranchi-district-taekwondo-association";
 
 export function ClubDirectory({
   result,
@@ -103,7 +107,7 @@ export function ClubDirectory({
                     <p className="club-card__address">{club.address}</p>
                     {club.description ? <p className="club-card__description">{club.description}</p> : null}
                     {club.isSample ? <span className="sample-label">Local sample</span> : null}
-                    <Link className="text-link club-card__link" href={`/clubs/${club.slug}`}>View club <span aria-hidden="true">→</span></Link>
+                    <Link className="text-link club-card__link" href={`/clubs/${club.slug}`}>{club.slug === ASSOCIATION_PROFILE_SLUG ? "View association profile" : "View club"} <span aria-hidden="true">→</span></Link>
                   </div>
                 </li>
               ))}
@@ -167,35 +171,39 @@ function scheduleLines(value: unknown): { lines: ScheduleLine[]; note: string | 
   return { lines, note: typeof schedule.note === "string" && schedule.note.trim() ? schedule.note.trim().slice(0, 500) : null };
 }
 
-export function ClubDetails({ club, privatePreview = false }: { club: PublicClubDetail; privatePreview?: boolean }) {
+export function ClubDetails({ club, cover, privatePreview = false }: { club: PublicClubDetail; cover: PublishedPhoto | null; privatePreview?: boolean }) {
   const associationAction = associationContactAction(club.associationContact);
   const schedule = scheduleLines(club.schedule);
   const verifiedDate = formatAssociationDate(club.lastVerifiedOn) ?? club.lastVerifiedOn;
+  const isAssociation = club.slug === ASSOCIATION_PROFILE_SLUG;
+  const contactLabel = isAssociation ? "association" : "club";
 
   return (
     <PageMain wide>
       {privatePreview ? <div className="private-preview-banner" role="note"><strong>Private preview</strong><span>Only authorized staff can see this draft. It is not published.</span></div> : <Breadcrumb current={club.name} />}
-      <PageIntro eyebrow={`Club details · ${club.locality ?? "Ranchi"}`} title={club.name} description={club.locality ? `Training information in ${club.locality}, Ranchi.` : "Public training information from Ranchi."} />
+      <PageIntro eyebrow={`${isAssociation ? "Association profile" : "Club details"} · ${club.locality ?? "Ranchi"}`} title={club.name} description={isAssociation ? "Association contact details and training enquiries in Ranchi." : club.locality ? `Training information in ${club.locality}, Ranchi.` : "Public training information from Ranchi."} />
 
       {club.state === "inactive" ? <div className="club-detail__inactive" role="status"><span aria-hidden="true">i</span><p>Training currently inactive.</p></div> : null}
       {club.verificationOverdue ? <div className="club-detail__verification" role="status"><span aria-hidden="true">↻</span><p>Please confirm current club details before making plans.</p></div> : null}
 
       <div className="club-detail-grid">
         <div className="club-detail__main">
+          {cover && <PublishedPhotoFigure photo={cover} />}
+          {privatePreview && club.coverMediaId && !cover && <p className="form-message" data-kind="warning" role="status">The selected cover photo is unavailable.</p>}
           <section aria-labelledby="club-address-title" className="club-detail-panel">
-            <p className="eyebrow">Training location</p>
+            <p className="eyebrow">{isAssociation ? "Association contact address" : "Training location"}</p>
             <h2 id="club-address-title">Address</h2>
             <address>{club.address}</address>
             {club.locality ? <p className="club-detail__locality">{club.locality}, Ranchi</p> : <p className="club-detail__locality">Locality information is not available.</p>}
           </section>
 
-          {club.description ? <section className="club-detail-panel"><p className="eyebrow">About this club</p><h2>Club information</h2><p className="club-detail__copy">{club.description}</p></section> : null}
+          {club.description ? <section className="club-detail-panel"><h2>{isAssociation ? "About the association" : "Club information"}</h2><p className="club-detail__copy">{club.description}</p></section> : null}
           {club.joiningInstructions && club.state === "active" ? <section className="club-detail-panel"><p className="eyebrow">Getting started</p><h2>Joining information</h2><p className="club-detail__copy">{club.joiningInstructions}</p></section> : null}
 
-          <section className="club-detail-panel"><p className="eyebrow">Training details</p><h2>Schedule</h2>
-            {schedule.lines.length ? <dl className="club-schedule">{schedule.lines.map((line) => <div key={line.day}><dt>{line.day}</dt><dd>{line.times.join(", ")}</dd></div>)}</dl> : <p className="club-detail__copy">Contact the club to confirm training times.</p>}
+          {(!isAssociation || schedule.lines.length > 0 || schedule.note) && <section className="club-detail-panel"><p className="eyebrow">Training details</p><h2>Schedule</h2>
+            {schedule.lines.length ? <dl className="club-schedule">{schedule.lines.map((line) => <div key={line.day}><dt>{line.day}</dt><dd>{line.times.join(", ")}</dd></div>)}</dl> : <p className="club-detail__copy">Contact the {contactLabel} to confirm training times.</p>}
             {schedule.note ? <p className="club-detail__copy club-schedule__note">{schedule.note}</p> : null}
-          </section>
+          </section>}
 
           {club.eligibility ? <section className="club-detail-panel"><p className="eyebrow">Eligibility</p><h2>Who can enquire</h2><p className="club-detail__copy">{club.eligibility}</p></section> : null}
           {club.coachSummary ? <section className="club-detail-panel"><p className="eyebrow">Coaching</p><h2>Coach information</h2><p className="club-detail__copy">{club.coachSummary}</p></section> : null}
@@ -214,9 +222,9 @@ export function ClubDetails({ club, privatePreview = false }: { club: PublicClub
               </div>
             ) : club.state === "active" ? (
               <div className="club-contact-actions">
-                {club.contacts.phone ? <a className="button-primary" href={club.contacts.phone}>Call club</a> : null}
-                {club.contacts.whatsapp ? <a className="button-secondary" href={club.contacts.whatsapp} rel="noopener noreferrer" target="_blank">WhatsApp club<span className="sr-only"> (opens in a new tab)</span></a> : null}
-                {club.contacts.email ? <a className="button-secondary" href={club.contacts.email}>Email club</a> : null}
+                {club.contacts.phone ? <a className="button-primary" href={club.contacts.phone}>Call {contactLabel}</a> : null}
+                {club.contacts.whatsapp ? <a className="button-secondary" href={club.contacts.whatsapp} rel="noopener noreferrer" target="_blank">WhatsApp {contactLabel}<span className="sr-only"> (opens in a new tab)</span></a> : null}
+                {club.contacts.email ? <a className="button-secondary" href={club.contacts.email}>{isAssociation ? "Email association" : "Email about this club"}</a> : null}
                 {club.contacts.directions ? <a className="text-link" href={club.contacts.directions} rel="noopener noreferrer" target="_blank">Get directions <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a> : null}
               </div>
             ) : null}

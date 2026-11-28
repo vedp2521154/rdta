@@ -1,12 +1,14 @@
 # Supabase connection verification
 
-## Current verified status — 22 October 2026
+## Current verified status — 27 November 2026
 
-The development project is connected. Real anonymous SELECT queries against all seven application tables succeed, and all eight local migration versions match remote migration history. The public search RPCs and database clock respond, while anonymous private-schema/staff RPC reads are denied. No published records were returned: connected empty states are not proof of published-content rendering or a completed publishing workflow.
+The original linked project `zsbdylvhylwzzowpllia` is back online. On 26 November the CLI initially reported `INACTIVE` and its API hostname did not resolve. The Dashboard later showed `Healthy`, DNS resolved, and Auth health returned HTTP 200. The Supabase plugin connection had no access to this project. The linked CLI and signed-in Dashboard verified it.
 
-The six original migrations were applied on 18 October after fixing pending SQL pagination and function-ownership setup errors. Two forward migrations then corrected hosted Auth-helper access and the validators' schema-version argument type. Database types were generated from the linked schema and wired into the public, server and browser clients. `npm run db:types:linked` regenerates them while requiring the linked project to match the local configuration.
+The read-only connection check passed its public reads and anonymous denial probes again on 27 November. The linked development website shows one published site settings profile, three active club profiles, fifteen achievements and eight completed events. A signed-in administrator used the review workflow to publish the Press Club profile, the 2025 B. K. Birla overall title and the 2026 Srinagar team result. These checks cover the development environment. Repeat the staff permission checks for the release environment.
 
-This guide describes safe verification steps for an existing Supabase project. The current development-project database and launch status is maintained in [AGENCY_READINESS.md](AGENCY_READINESS.md); dated records below document earlier setup stages and should not be treated as the latest acceptance result.
+On 26 November, the migration list matched all 27 local versions in the handover worktree. The latest applied migration is `20261126124000_review_gallery_publication.sql`. The last recorded advisor results are dated 8 November. Recheck advisors and the staff permission matrix before release.
+
+See the readiness audit for the current launch requirements. [Readiness audit](AGENCY_READINESS.md)
 
 ## Recorded result — 18 October 2026
 
@@ -16,19 +18,19 @@ At inspection, only `.env.example` existed; neither the shell nor a local enviro
 
 ### Follow-up after local configuration was saved
 
-The user subsequently created and populated `.env.local`. The read-only check now reports valid URL/key configuration and a present `SITE_URL`. Requests reach the project's Data API, but all seven application tables return `PGRST205` (404) and required public/staff RPCs return `PGRST202` (404). This indicates missing/unavailable schema or API cache entries, rather than a network timeout or an observed permission error. No application-table SELECT succeeded, so live application database connectivity remains **not verified**. The project's earlier dashboard screenshot also showed no migrations; authoritative migration history still needs an operator session.
+The user subsequently created and populated `.env.local`. At that earlier point, requests reached the project's Data API but all seven application tables returned `PGRST205` (404) and required public/staff RPCs returned `PGRST202` (404). This was resolved by later schema setup and migrations; the 8 November status above is authoritative.
 
-Private-schema requests returned `PGRST106` (schema not exposed). This is only a schema-exposure check, not proof that private tables exist or that staff/draft policies work. There is no linked CLI project, Supabase MCP tool, process operator token or database password available to this task. No migrations were applied and no database was reset or seeded. Next step: the project owner authenticates the local CLI, then the intended project can be linked, migration history inspected, and only reviewed missing migrations applied before rerunning the live read checks.
+Private-schema requests returned `PGRST106` (schema not exposed). This was only a schema-exposure check, not proof that private tables exist or that staff/draft policies work. The linked project is now available to the CLI and Supabase tools; no database reset or hosted seed was performed during the current content work.
 
 ## Configure an existing development/staging project
 
 1. Copy `.env.example` to `.env.local` at the repository root; preserve an existing local file if one has since been created.
 2. Set `NEXT_PUBLIC_SUPABASE_URL` to that project's API origin and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to its publishable key. A local/legacy `anon` key is also supported. Neither field may contain a secret/service-role key or a user's session token.
 3. Set `SITE_URL=http://localhost:3000` for local development. Use the approved HTTPS website origin for production. This value configures canonical/callback origins; it is not the database URL.
-4. Leave `SUPABASE_SECRET_KEY` empty. It remains server-only and reserved for the later isolated media subsystem; it is never a substitute for a user session or missing public grants.
+4. Leave `SUPABASE_SECRET_KEY` empty until enabling the media workflow. Configure its dedicated server-only key alongside the media migrations for processing, private previews and public derivative delivery.
 5. Restart `npm run dev`. For a production build, set the correct environment before building: Next.js embeds `NEXT_PUBLIC_*` values into browser code at build time.
 
-Local env files are ignored by `.gitignore`; `.env.example` retains empty placeholders. Do not paste credentials, database passwords, staff tokens or private drafts into logs/chat. The checkout currently has no Git metadata; initialize/source-control ownership separately when authorized.
+Git ignores local environment files. The committed `.env.example` contains placeholders. Keep credentials, database passwords and staff tokens in the environment that uses them.
 
 All clients share URL/key validation. `next.config.ts` rejects invalid or privileged public configuration before a build/dev startup can embed it into browser bundles; its error contains only fixed issue codes. Missing values still permit the foundation's unavailable/setup states. This key-type check is not provider authentication and does not prove connectivity.
 
@@ -74,6 +76,16 @@ The application publishable key cannot read authoritative migration history or d
 4. Compare remote and local versions, investigate drift/conflicts, and inspect `npx supabase db push --linked --dry-run` before applying anything. Apply only reviewed pending migrations using `npx supabase db push --linked` once the target and compatibility are established. Do not manually replay already-applied migrations or repair migration history without investigating the mismatch.
 5. Do **not** reset the existing database, run `seed.sql` on hosted data, enable broad grants, expose `private`, disable RLS, or use `--include-seed` to make pages look populated.
 6. Rerun the read-only check and compare migration history afterward. Regenerate database types with `npm run db:types:linked` for the matching linked development project or `npm run db:types` for local Supabase. The type file is now generated from the reviewed hosted schema; do not hand-edit it.
+
+## Hand over the published database
+
+The migrations install the schema and publishing workflow. The verified profiles, events, achievements and their private review history are stored in the linked Supabase database. Use the local handoff inventory and `RDTA_PUBLIC_CONTENT.json` as the baseline for comparing public facts or re-entering them through the admin workflow. The JSON contains public fields and portable slugs. A project transfer or approved backup separately carries private review history, and Storage files require the handling described below. Refresh the public baseline from the live source immediately before cutover.
+
+1. Confirm the RDTA-owned Supabase organization, the source project, and the target environment with the owner. Record the approved cutover window, database backup or restore point, and separately backed-up Storage files. Keep backups and credentials in association-controlled storage.
+2. If RDTA will take over the same project, use the [Supabase Dashboard transfer](https://supabase.com/docs/guides/platform/project-transfer). Review the target organization's billing, plan restrictions, access and integration changes before the source owner confirms the transfer. The project ref, database, Auth accounts and Storage files stay with the project. Verify the new organization and re-authorize organization-scoped tools after the move. [Transfer effects](https://supabase.com/docs/guides/platform/project-transfer/what-changes)
+3. If RDTA needs a separate project, first determine which Auth records and private review history it should receive. Rehearse the approved [database migration](https://supabase.com/docs/guides/platform/migrating-within-supabase) in an isolated project. A physical restore copies the whole database and can start jobs or outbound integrations immediately. Inspect those dependencies first and use a reviewed logical restore if they must be filtered or disabled before use. Move approved Storage objects separately, then configure destination keys, Auth redirects, sender and integrations. [Restore scope and limitations](https://supabase.com/docs/guides/platform/clone-project)
+4. Run `npm run db:check` against the chosen target and compare its applied migration history to the release checkout. On the target preview, compare the source and destination public slugs and representative facts, including the association contact and maps, both club listings, all Past Events and both pages of Achievements. Review draft and evidence access with actual staff roles. Reconcile any differences before pointing the official website at the target or enabling indexing.
+5. Verify login, TOTP and recovery with RDTA's nominated primary and backup accounts before retiring temporary access. If the target is a separate project, retain the source until RDTA accepts the release. If the same project moves organizations, confirm the rollback plan with both owners because Supabase requires a new transfer to move it back.
 
 ## Remaining authenticated and content acceptance
 

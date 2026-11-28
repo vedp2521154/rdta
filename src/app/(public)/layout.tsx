@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { PublicAnalytics } from "@/components/analytics/public-analytics";
 import { getPublicSiteProfile } from "@/lib/data/public/public-content";
+import { getPublicLogoSource } from "@/lib/data/public/media";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,9 @@ export const metadata: Metadata = {
 
 async function ProfileHeader() {
   const result = await getPublicSiteProfile();
-  return <SiteHeader associationName={result.status === "available" ? result.profile?.associationName ?? associationName : associationName} />;
+  const profile = result.status === "available" ? result.profile : null;
+  const logoSrc = await getPublicLogoSource(profile?.logoAssetId);
+  return <SiteHeader associationName={profile?.associationName ?? associationName} logoSrc={logoSrc} />;
 }
 
 async function ProfileDataWarning() {
@@ -28,14 +31,16 @@ async function ProfileDataWarning() {
 
 async function ProfileFooter() {
   const result = await getPublicSiteProfile();
-  return <SiteFooter profile={result.status === "available" ? result.profile : null} />;
+  const profile = result.status === "available" ? result.profile : null;
+  const logoSrc = await getPublicLogoSource(profile?.logoAssetId);
+  return <SiteFooter profile={profile} logoSrc={logoSrc} />;
 }
 
 export default function PublicLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <div className="site-shell public-shell">
       <a className="skip-link" href="#main-content">Skip to main content</a>
-      <Suspense fallback={<SiteHeader associationName={associationName} />}>
+      <Suspense fallback={<SiteHeader associationName={associationName} logoSrc={null} />}>
         <ProfileHeader />
       </Suspense>
       <main className="main-content public-main" id="main-content" tabIndex={-1}>
@@ -44,7 +49,7 @@ export default function PublicLayout({ children }: Readonly<{ children: ReactNod
         </Suspense>
         {children}
       </main>
-      <Suspense fallback={<SiteFooter />}>
+      <Suspense fallback={<SiteFooter logoSrc={null} />}>
         <ProfileFooter />
       </Suspense>
       <PublicAnalytics />

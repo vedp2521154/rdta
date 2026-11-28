@@ -105,7 +105,7 @@ insert into private.content_revisions (
   ('80000000-0000-4000-8000-000000000002', '40000000-0000-4000-8000-000000000001', 'event',
    '{"kind":"event","schema_version":1,"title":"Synthetic submitted revision"}', 1, 1, 'submitted', timestamptz '2026-10-12 00:00:00+05:30'),
   ('80000000-0000-4000-8000-000000000003', '70000000-0000-4000-8000-000000000001', 'site_content',
-   '{"kind":"site_content","schema_version":1,"content":{"association_name":"Ranchi District Taekwondo Association","public_phone_numbers":["+917870989487","+919709011760"],"public_email":"rdta2001@gmail.com","social_links":{"facebook":"https://www.facebook.com/RDTARANCHI/","instagram":"https://www.instagram.com/rdta_official/"},"directions_url":"https://maps.app.goo.gl/ZDTSUocxoFe1CRX29"}}',
+   '{"kind":"site_content","schema_version":1,"content":{"association_name":"Sample Association (local test data)","public_phone_numbers":["+12025550101","+12025550102"],"public_email":"site@example.invalid","social_links":{},"directions_url":null}}',
    1, 1, 'draft', null);
 
 insert into private.content_evidence (entity_id, revision_id, evidence_kind, source_summary, permission_status, evidence_reference)
@@ -114,9 +114,9 @@ values ('30000000-0000-4000-8000-000000000001', '80000000-0000-4000-8000-0000000
 
 insert into private.content_evidence(entity_id,revision_id,evidence_kind,evidence_scope,source_summary,permission_status,evidence_reference,review_notes)
 values ('70000000-0000-4000-8000-000000000001','80000000-0000-4000-8000-000000000003','source','site_settings',
-  'User-supplied association contact profile. Phone numbers, social accounts, email candidate, and directions destination remain unverified and unpublished.',
-  'pending','Email candidate was reported by the user as found on an indexed Facebook About page; no independent verification performed. Social and directions destinations were supplied by the user.',
-  'No street address is included. Administrator must verify ownership, contact permission, accuracy and public use before submitting/publishing. This fixture belongs only to local Supabase seed data.');
+  'Synthetic local-only association contact draft; not an association source or approval.',
+  'not_applicable','local-fixture-only',
+  'Do not submit or publish this fixture. Replace it with approved association data through the administrator workflow.');
 
 insert into private.media_objects (
   asset_id, object_path, object_kind, content_sha256, mime_type, byte_size, width, height, processing_state

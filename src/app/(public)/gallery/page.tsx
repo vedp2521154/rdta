@@ -1,20 +1,108 @@
 import { ModuleLanding } from "@/components/public/module-landing";
+import { getPublicEvent } from "@/lib/data/public/activities";
+import { getPublicClubDetail } from "@/lib/data/public/clubs";
+import { getPublicGallery, getPublicSiteProfile } from "@/lib/data/public/public-content";
 import { publicMetadata } from "@/lib/seo/metadata";
 
-export const metadata = publicMetadata("/gallery", "Gallery", "Browse association photos approved for public display.");
+export const metadata = publicMetadata("/gallery", "Gallery", "Browse approved photos and videos from the Ranchi District Taekwondo Association channel.");
 
-export default function GalleryPage() {
-  return <ModuleLanding collection="gallery" copy={{
+const openNationalSlug = "3rd-bhagwan-birsa-munda-open-national-taekwondo-2024";
+const pressClubEventSlug = "1st-bhagwan-birsa-munda-ranchi-district-taekwondo-championship-2023";
+const archiveDetails: Record<string, { meta: string; href?: string }> = {
+  "9th B.K. Birla trophy presentation": { meta: "November 2026 · RDTA photo archive", href: "/events/9th-bk-birla-ranchi-district-inter-school-taekwondo-2026" },
+  "9th B.K. Birla championship closing group": { meta: "November 2026 · RDTA photo archive", href: "/events/9th-bk-birla-ranchi-district-inter-school-taekwondo-2026" },
+  "9th B.K. Birla championship opening": { meta: "31 October 2026 · RDTA photo archive", href: "/events/9th-bk-birla-ranchi-district-inter-school-taekwondo-2026" },
+  "RDTA belt and certificate distribution": { meta: "4 October 2026 · RDTA photo archive" },
+  "Ranchi team at the Srinagar India Open": { meta: "30 May–2 June 2026 · RDTA photo archive", href: "/achievements/ranchi-medals-ptf-india-open-srinagar-2026" },
+  "International Yoga Day at Press Club Centre": { meta: "21 June 2026 · RDTA photo archive", href: "/clubs/ranchi-press-club-taekwondo-centre" },
+  "National referee seminar in Lohardaga": { meta: "7–9 November 2025 · RDTA photo archive" },
+  "RDTA training group": { meta: "18 October 2025 · RDTA photo archive" },
+  "8th B.K. Birla inter-school championship": { meta: "October 2025 · RDTA photo archive", href: "/achievements/sbps-overall-champion-8th-bk-birla-taekwondo-2025" },
+  "Khelo Jharkhand school taekwondo championship": { meta: "October 2025 · RDTA photo archive" },
+  "DAV State Level Taekwondo Competition": { meta: "August 2025 · Photo posted · RDTA photo archive" },
+};
+
+export default async function GalleryPage({ searchParams }: PageProps<"/gallery">) {
+  const { page } = await searchParams;
+  const pageNumber = typeof page === "string" && /^[1-9]\d{0,5}$/.test(page) ? Number(page) : 1;
+  const [gallery, site, kanke, pressClub, championship, pressClubEvent] = await Promise.all([
+    getPublicGallery(pageNumber),
+    getPublicSiteProfile(),
+    getPublicClubDetail("kanke-road-taekwondo-club"),
+    getPublicClubDetail("ranchi-press-club-taekwondo-centre"),
+    getPublicEvent(openNationalSlug),
+    getPublicEvent(pressClubEventSlug),
+  ]);
+  const archiveOrder = Object.keys(archiveDetails);
+  const enrichedGallery = gallery.status === "available" ? {
+    ...gallery,
+    items: gallery.items
+      .map(item => ({ ...item, ...archiveDetails[item.title] }))
+      .sort((first, second) => archiveOrder.indexOf(first.title) - archiveOrder.indexOf(second.title)),
+  } : gallery;
+  const profile = site.status === "available" ? site.profile : null;
+  const club = kanke.status === "found" && kanke.club.state === "active" ? kanke.club : null;
+  const locationLinks: { label: string; href: string }[] = [];
+  if (profile?.directionsUrl) locationLinks.push({ label: "View the association location", href: profile.directionsUrl });
+  if (club?.contacts.directions && club.contacts.directions !== profile?.directionsUrl) {
+    locationLinks.push({ label: `View ${club.name} on the map`, href: club.contacts.directions });
+  }
+  if (pressClub.status === "found" && pressClub.club.state === "active" && pressClub.club.contacts.directions) {
+    locationLinks.push({ label: "View the Ranchi Press Club Centre on the map", href: pressClub.club.contacts.directions });
+  }
+  return <ModuleLanding gallery={enrichedGallery} page={pageNumber} copy={{
     current: "Gallery",
-    eyebrow: "Gallery · Approved photographs",
+    eyebrow: "Ranchi District Taekwondo Association",
     title: "Gallery",
-    description: "Only photographs approved for public display belong here. Each published entry includes its confirmed caption and context.",
+    description: "Browse photos shared by RDTA and watch videos from the association’s YouTube channel.",
     emptyTitle: "No approved photographs are available yet",
     emptyCopy: "Approved photographs will appear here when they are ready to share.",
-    photoSources: [
-      { label: "Ranchi District Taekwondo Association photos", href: "https://share.google/tFUXzvCs0hCIpAEnD" },
-      { label: "Kanke Road Taekwondo Club photos", href: "https://share.google/JGLYAdMcexgmG3YR0" },
-      { label: "Press Club, Ranchi photos", href: "https://share.google/j9iEQB0C3ys9vLHuj" },
+    sources: [
+      {
+        title: "RDTA photo sources",
+        links: [
+          { label: "8th B.K. Birla inter-school championship on RDTA Instagram", href: "https://www.instagram.com/rdta_official/p/DQEyKxSCY09/" },
+          { label: "Khelo Jharkhand school taekwondo championship on RDTA Instagram", href: "https://www.instagram.com/rdta_official/p/DPozgAlEvBG/" },
+          { label: "DAV State Level Taekwondo Competition on RDTA Instagram", href: "https://www.instagram.com/rdta_official/p/DNzWd1jUgDk/" },
+          { label: "Trophy presentation on RDTA Facebook", href: "https://www.facebook.com/photo/?fbid=1760208702772006" },
+          { label: "Srinagar India Open on RDTA Instagram", href: "https://www.instagram.com/rdta_official/p/Dax_4RciX_o/" },
+          { label: "Lohardaga referee seminar on RDTA Instagram", href: "https://www.instagram.com/rdta_official/p/DQ1sMNNCcVR/" },
+          { label: "Training group on RDTA Instagram", href: "https://www.instagram.com/rdta_official/p/DP9LVfhCSnm/" },
+          { label: "9th B.K. Birla championship closing group on RDTA Instagram", href: "https://www.instagram.com/rdta_official/p/DfjWNwtmgck/" },
+          { label: "9th B.K. Birla championship opening on RDTA Instagram", href: "https://www.instagram.com/rdta_official/p/DfKmh83ibfx/" },
+          { label: "Belt and certificate distribution on RDTA Instagram", href: "https://www.instagram.com/rdta_official/p/DeE4OCuphqV/" },
+          { label: "Press Club International Yoga Day session on RDTA Instagram", href: "https://www.instagram.com/rdta_official/p/DZ46FwyCfwf/" },
+        ],
+      },
+      {
+        title: "Press coverage",
+        links: [
+          { label: "9th B.K. Birla championship results · Munadi Live", href: "https://munadilive.com/sarala-birla-school-overall-champion-taekwondo-championship-ranchi-2026/" },
+          { label: "Ranchi athletes’ medals at the Srinagar India Open · Samridh Jharkhand", href: "https://samridhjharkhand.com/state/jharkhand/ranchi/ranchi-jharkhand-taekwondo-gold-srinagar-news/article-22774" },
+          { label: "Ranchi’s runner-up finish at the 26th Jharkhand State Championship · Social News Search", href: "https://socialnewssearch.com/ranchi-taekwondo-team-finished-as-runners-up-with-25-gold-medals/" },
+          { label: "8th B.K. Birla championship results · Dainik Bharat 24", href: "https://dainikbharat24.com/sarala-birla-public-school-became-the-overall-champion/" },
+          { label: "Khelo Jharkhand school taekwondo medals · Prabhat Khabar", href: "https://www.prabhatkhabar.com/state/jharkhand/jamshedpur/khelo-jharkhand-sgfi-taikwando-championship/amp" },
+          { label: "2024 Ranchi district championship · Lens Eye News", href: "https://www.lenseyenews.com/one-day-ranchi-district-taekwondo-competition-concludes-sarala-birla-school-becomes-overall-champion-with-13-gold-medals/" },
+          { label: "Ranchi Press Club Taekwondo Centre opening · Johar LIVE", href: "https://www.joharlive.com/news/sanjay-seth-will-give-mat-for-the-ranchi-press-club-taekwondo-center/" },
+        ],
+      },
+      {
+        title: "2024 Open National Championship",
+        links: [
+          { label: "Watch RDTA’s footage of the 3rd Bhagwan Birsa Munda Trophy", href: "https://www.youtube.com/watch?v=lPsgTTSzL8g" },
+          ...(championship.status === "found" ? [{ label: "View championship details", href: `/events/${openNationalSlug}`, internal: true }] : []),
+        ],
+      },
+      {
+        title: "Ranchi Press Club archive",
+        links: [
+          { label: "Watch a past taekwondo practice session", href: "https://www.youtube.com/watch?v=2JHJHqqZYUc" },
+          { label: "Watch the taekwondo centre opening", href: "https://www.youtube.com/watch?v=ncHCA7qP4VQ" },
+          ...(pressClubEvent.status === "found" ? [{ label: "View the May 2023 district championship at Ranchi Press Club", href: `/events/${pressClubEventSlug}`, internal: true }] : []),
+        ],
+      },
+      ...(profile?.socialLinks.youtube ? [{ title: "More RDTA videos", links: [{ label: "RDTA YouTube channel", href: profile.socialLinks.youtube }] }] : []),
+      ...(locationLinks.length ? [{ title: "Location listings", links: locationLinks }] : []),
     ],
   }} />;
 }

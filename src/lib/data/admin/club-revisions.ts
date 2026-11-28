@@ -71,7 +71,8 @@ export async function listApprovedClubMedia() {
   const client = await getSupabaseServerClient();
   if (!client) throw new Error(privateError);
   const { data, error } = await client.from("media_assets").select("id,title,category")
-    .eq("publication_state", "published").eq("is_archived", false).order("title").limit(100);
+    .eq("publication_state", "published").eq("is_archived", false).contains("available_variants", ["medium"])
+    .order("title").order("id").limit(100);
   if (error || !data) throw new Error(privateError);
   return data.filter((row) => z.string().uuid().safeParse(row.id).success && typeof row.title === "string")
     .map((row) => ({ id: row.id, title: row.title, category: row.category }));
