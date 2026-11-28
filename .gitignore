@@ -8,6 +8,7 @@ coverage/
 next-env.d.ts
 /supabase/.temp/
 /.npm-ci-verification/
+/docs/photo-archive/
 
 # Local environment files and credentials
 .env*

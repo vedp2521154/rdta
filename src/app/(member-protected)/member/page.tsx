@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { AssociationLogo } from "@/components/ui/association-logo";
 import { ThemeSelector } from "@/components/theme/theme-selector";
 import { BackLink } from "@/components/ui/back-link";
 import { canAccessResource } from "@/lib/auth/access-policy";
@@ -20,7 +19,6 @@ export default async function MemberHomePage() {
       <header className="site-header">
         <div className="member-header-inner">
           <Link aria-label="Ranchi District Taekwondo Association home" className="brand admin-brand" href="/">
-            <AssociationLogo />
             <span className="brand-name">Ranchi District Taekwondo Association</span>
           </Link>
           <div className="member-header__actions"><ThemeSelector /><form action={signOutMemberAction}><button className="button-secondary" type="submit">Sign out</button></form></div>

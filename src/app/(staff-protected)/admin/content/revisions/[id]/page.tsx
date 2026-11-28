@@ -38,16 +38,22 @@ export default async function ClubRevisionPage({ params, searchParams }: { param
   if (isAdmin && revision.base_public_version > 0) { try { liveClub = await getPublishedClubForRevision(revision.entity_id); } catch { /* the snapshot may be unpublished */ } }
   const editable = revision.state === "draft";
   const submitted = revision.state === "submitted";
-  const currentEvidence = (scope: string) => {
-    const latest = review?.evidence.find((item) => item.scope === scope);
-    return latest?.status === "approved" && latest.matches_current_revision;
+  const latestEvidence = (scope: string) => review?.evidence.find((item) => item.scope === scope);
+  const verification = latestEvidence("verification");
+  const factualApproval = verification?.matches_current_revision ? verification : undefined;
+  const permissionFor = (scope: string) => {
+    const decision = latestEvidence(scope);
+    if (decision?.matches_current_revision) return "approved";
+    return decision?.status === "denied" ? "denied" : "pending";
   };
+  const contactPermission = permissionFor("contact_permission");
+  const locationPermission = permissionFor("location_permission");
   const blockers = [
     ...(!validateClubPayload(revision.payload, true).success ? ["Required public fields are incomplete or invalid."] : []),
     ...(!review?.fact_owner ? ["Administrator has not recorded a private fact owner."] : []),
-    ...(!currentEvidence("verification") ? ["Current factual verification is required."] : []),
-    ...(!currentEvidence("contact_permission") ? ["Current public contact permission is required."] : []),
-    ...(!currentEvidence("location_permission") ? ["Current training-location permission is required."] : []),
+    ...(!factualApproval ? ["Verify the club details and record the source."] : []),
+    ...(contactPermission !== "approved" ? ["Confirm permission to publish the contact details."] : []),
+    ...(locationPermission !== "approved" ? ["Confirm permission to publish the training address."] : []),
     ...(revision.base_public_version !== revision.current_public_version ? ["The public version changed after this draft began."] : []),
   ];
   const canPublish = isAdmin && submitted && blockers.length === 0;
@@ -64,17 +70,26 @@ export default async function ClubRevisionPage({ params, searchParams }: { param
     <div className="action-row editorial-actions"><Link className="button-secondary" href={`/admin/content/preview/${id}`}>Private preview</Link>
       {(revision.state === "rejected" || submitted) && <form action={reopenClubRevisionAction}><input name="revisionId" type="hidden" value={id} /><input name="revisionVersion" type="hidden" value={revision.revision_version} /><PendingSubmitButton className="button-secondary" pendingLabel="Reopening…">Reopen for changes</PendingSubmitButton></form>}
     </div>
-    {isAdmin && submitted && <section className="editorial-review" aria-labelledby="review-title"><p className="eyebrow">Administrator review</p><h2 id="review-title">Proposed changes and approval blockers</h2>
+    {isAdmin && submitted && <section className="editorial-review" aria-labelledby="review-title"><p className="eyebrow">Administrator review</p><h2 id="review-title">Review club details</h2>
+      <p>You can review this submission as {staff.display_name}. Check the private preview against the club’s confirmation or official listing, then record the source and publication permissions below.</p>
       {liveClub && <ul className="editorial-change-summary">{changeFields.flatMap((field) => JSON.stringify(liveClub.payload[field] ?? null) === JSON.stringify(revision.payload[field] ?? null) ? [] : <li key={field}><strong>{String(field).replaceAll("_", " ")}:</strong> approved {displayValue(liveClub.payload[field])} → proposed {displayValue(revision.payload[field])}</li>)}</ul>}
       {review ? <><div className="approval-blockers" role="status"><strong>{canPublish ? "No current blockers." : "Publication blockers"}</strong>{blockers.length > 0 && <ul>{blockers.map((blocker) => <li key={blocker}>{blocker}</li>)}</ul>}</div>
         {review.evidence.length ? <ul className="editorial-evidence">{review.evidence.map((item, index) => <li key={`${item.scope}-${index}`}><strong>{item.scope.replaceAll("_", " ")} · {item.status ?? "unrecorded"} · {item.matches_current_revision ? "matches this revision" : "stale for this revision"}</strong><p>{item.summary}</p>{item.reference && <p>Private reference: {item.reference}</p>}{item.notes && <p>Private notes: {item.notes}</p>}{item.approved_at && <time dateTime={item.approved_at}>{new Date(item.approved_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })}</time>}</li>)}</ul> : <p>No verification or permission records are attached to this revision.</p>}
       </> : <p className="form-message" data-kind="error" role="alert">Administrator review details are unavailable. Review controls stay protected.</p>}
-      {review && <form action={verifyClubRevisionAction} className="form-stack editorial-review-form"><input name="revisionId" type="hidden" value={id} /><input name="revisionVersion" type="hidden" value={revision.revision_version} /><h3>Record facts and permissions</h3>
-        <label className="form-field"><span>Responsible fact owner <strong>Required</strong></span><input className="form-control" maxLength={160} name="factOwner" defaultValue={review.fact_owner ?? ""} required /></label>
-        <label className="form-field"><span>Verification source summary <strong>Required</strong></span><textarea className="form-control" maxLength={1000} name="sourceSummary" required rows={3} /></label>
-        <label className="form-field"><span>Private source/reference</span><input className="form-control" maxLength={1000} name="reference" /></label>
-        <div className="editorial-field-grid"><label className="form-field"><span>Public contact permission</span><select className="form-control" name="contactPermission" defaultValue="pending"><option value="pending">Pending</option><option value="approved">Approved for public use</option><option value="denied">Denied</option></select></label><label className="form-field"><span>Training location permission</span><select className="form-control" name="locationPermission" defaultValue="pending"><option value="pending">Pending</option><option value="approved">Approved for public use</option><option value="denied">Denied</option></select></label></div>
-        <label className="form-field"><span>Private review notes</span><textarea className="form-control" maxLength={2000} name="reviewNotes" rows={3} /></label>
+      {review && <form key={revision.revision_version} action={verifyClubRevisionAction} className="form-stack editorial-review-form"><input name="revisionId" type="hidden" value={id} /><input name="revisionVersion" type="hidden" value={revision.revision_version} /><h3>Record facts and permissions</h3>
+        <label className="form-field"><span>Staff member responsible <strong>Required</strong></span><input className="form-control" maxLength={160} name="factOwner" defaultValue={review.fact_owner ?? ""} required /><small>Enter your name if you checked the details and will keep them up to date.</small></label>
+        <label className="form-field"><span>How did you verify the details? <strong>Required</strong></span><textarea className="form-control" maxLength={1000} name="sourceSummary" defaultValue={factualApproval?.summary ?? ""} required rows={3} /><small>Summarize what you confirmed and where you checked it.</small></label>
+        <div className="editorial-field-grid">
+          <label className="form-field"><span>Public contact permission</span><select className="form-control" name="contactPermission" defaultValue={contactPermission}><option value="pending">Pending confirmation</option><option value="approved">Approved for public use</option><option value="denied">Denied</option></select><small>Confirm that the listed phone, WhatsApp or email can appear on the website.</small></label>
+          <label className="form-field"><span>Training location permission</span><select className="form-control" name="locationPermission" defaultValue={locationPermission}><option value="pending">Pending confirmation</option><option value="approved">Approved for public use</option><option value="denied">Denied</option></select><small>Confirm the training address and permission to publish it.</small></label>
+        </div>
+        <details className="club-form-section" open={Boolean(factualApproval?.reference || factualApproval?.notes)}>
+          <summary><span>Private reference and notes</span><small>Optional</small></summary>
+          <div className="form-stack">
+            <label className="form-field"><span>Source link or reference</span><input className="form-control" maxLength={1000} name="reference" defaultValue={factualApproval?.reference ?? ""} /></label>
+            <label className="form-field"><span>Review notes</span><textarea className="form-control" maxLength={2000} name="reviewNotes" defaultValue={factualApproval?.notes ?? ""} rows={3} /></label>
+          </div>
+        </details>
         <p className="editorial-subtle">Approval is bound to this exact submitted revision. Material contact, address or permission changes require fresh review. The administrator actor and decision are recorded.</p>
         <PendingSubmitButton className="button-secondary" pendingLabel="Recording review…">Record verification and permissions</PendingSubmitButton>
       </form>}

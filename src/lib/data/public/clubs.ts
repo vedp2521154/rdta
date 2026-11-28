@@ -41,6 +41,7 @@ export type PublicClubDetail = {
   schedule: unknown;
   eligibility: string | null;
   coachSummary: string | null;
+  coverMediaId: string | null;
   state: "active" | "inactive";
   lastVerifiedOn: string;
   verificationOverdue: boolean;
@@ -161,7 +162,7 @@ export async function getPublicClubDirectory(options: {
   return options.query.trim() ? loadPublicClubDirectory(options) : cachedPublicClubDirectory(options);
 }
 
-export const getPublicClubDetail = cachePublicRead("public-club-detail-v1", async (slug: string, now: Date = new Date()): Promise<ClubDetailResult> => {
+export const getPublicClubDetail = cachePublicRead("public-club-detail-v2", async (slug: string, now: Date = new Date()): Promise<ClubDetailResult> => {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return { status: "missing" };
   const client = getSupabasePublicClient();
   if (!client) return { status: "unavailable" };
@@ -169,7 +170,7 @@ export const getPublicClubDetail = cachePublicRead("public-club-detail-v1", asyn
   try {
     const { data, error } = await client
       .from("clubs")
-      .select("slug,name,locality_id,address,phone_e164,whatsapp_e164,email_public,directions_url,description,joining_instructions,schedule,eligibility_text,coach_summary,club_state,last_verified_on")
+      .select("slug,name,locality_id,address,phone_e164,whatsapp_e164,email_public,directions_url,description,joining_instructions,schedule,eligibility_text,coach_summary,cover_media_id,club_state,last_verified_on")
       .eq("slug", slug)
       .eq("publication_state", "published")
       .maybeSingle();
@@ -184,9 +185,8 @@ export const getPublicClubDetail = cachePublicRead("public-club-detail-v1", asyn
     const localityData = localityResult.data;
     const profile = profileResult.status === "available" ? profileResult.profile : null;
     const associationContact = profile?.publicContact
-      ?? profile?.phone
+      ?? profile?.phoneNumbers[0]
       ?? profile?.email
-      ?? profile?.whatsapp
       ?? null;
     const state = data.club_state === "inactive" ? "inactive" : "active";
     const clubInputs = {
@@ -214,6 +214,7 @@ export const getPublicClubDetail = cachePublicRead("public-club-detail-v1", asyn
         schedule: data.schedule,
         eligibility: cleanText(data.eligibility_text, 1000),
         coachSummary: cleanText(data.coach_summary, 1000),
+        coverMediaId: data.cover_media_id,
         state,
         lastVerifiedOn,
         verificationOverdue: isClubVerificationOverdue(lastVerifiedOn, now),

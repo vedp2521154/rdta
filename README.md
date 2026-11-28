@@ -11,11 +11,11 @@ The Ranchi District Taekwondo Association website is a public information site w
 
 | Package | Pinned version |
 |---|---:|
-| Next.js | 16.4.3 |
+| Next.js | 16.4.6 |
 | React / React DOM | 19.3.0 |
 | TypeScript | 5.9.3 |
 | Tailwind CSS / `@tailwindcss/postcss` | 4.3.3 |
-| ESLint / `eslint-config-next` | 10.12.0 / 16.4.3 |
+| ESLint / `eslint-config-next` | 10.15.0 / 16.4.6 |
 | `@supabase/ssr` | 0.12.7 |
 | `@supabase/supabase-js` | 2.117.3 |
 | Zod | 4.6.7 |
@@ -30,7 +30,9 @@ npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The public pages render without Supabase credentials. Public listings show an unavailable state until the anonymous Supabase configuration and read service are available; an actual empty published collection has a separate empty state. Staff sign-in displays a setup message until the Supabase Auth configuration exists.
+Open the [local website](http://localhost:3000) or the [staff sign-in page](http://localhost:3000/admin/login). Keep the development terminal running while using the site. Public pages render without Supabase configuration. Public listings display an unavailable state until the Supabase public configuration and read service are available, and staff sign-in displays a setup message until Auth is configured.
+
+For an auth-enabled preview, fill `.env.local` in the checkout you run and set `SITE_URL=http://localhost:3000`. Use that origin consistently for sign-in and recovery, including in the provider's callback allowlist. If the browser says the site cannot be reached, first confirm that `npm run dev` is still running and serving port 3000. If Next.js chose another port, restart on 3000 or update `SITE_URL` and the provider callback for the port you intend to use. See the [staff authentication setup](docs/AUTH_SETUP.md) for the callback path.
 
 ## Environment configuration
 
@@ -77,7 +79,7 @@ npm run db:stop      # Stop local Supabase services
 
 Run database tests against a fresh local database before treating database-backed milestones as complete. The editor/publish journeys require a configured Supabase project and active test staff accounts at AAL2. `npm run db:types` reads the local database; do not hand-edit `src/types/database.types.ts`. See [docs/DATABASE.md](docs/DATABASE.md) for the current schema and verification status.
 
-For an existing database, follow [Supabase connection verification](docs/SUPABASE_CONNECTION.md): configure `.env.local`, inspect deployed migration history, and run `npm run db:check`. Do not reset existing data. The current development database verification is summarized in [docs/AGENCY_READINESS.md](docs/AGENCY_READINESS.md). Public content, real staff/MFA acceptance and authenticated publishing remain pending. Public configuration validates the key type and URL before constructing a client; invalid/missing values retain the unavailable/setup states.
+For an existing database, use the connection guide to configure `.env.local`, inspect deployed migration history, and run `npm run db:check`. The linked development site has published content and a verified administrator session has published reviewed revisions. The release environment still needs invitation, recovery, MFA and role checks. The public client validates the key type and URL before connecting. [Supabase connection guide](docs/SUPABASE_CONNECTION.md) · [Release readiness](docs/AGENCY_READINESS.md)
 
 ## Organization
 
@@ -89,7 +91,7 @@ src/app/(member-auth)/         Visitor sign-in, separate from staff authenticati
 src/app/(member-protected)/    Server-verified registered visitor area
 src/app/auth/callback/         Allowlisted provider callback
 src/app/(public)/events/[slug]/register/  Fresh server registration gate
-src/app/sitemap.ts             Dynamic sitemap of published, unarchived club details
+src/app/sitemap.ts             Public page and published detail URLs, gated by production indexing opt-in
 src/components/layout/         Shared public navigation/footer and staff layout pieces
 src/components/public/         Breadcrumbs, public directories/details, activity freshness and page states
 src/components/admin/          Private club/event/notice/achievement revision, review, and site-settings forms
@@ -109,11 +111,15 @@ docs/                          Setup, database, design, architecture, product an
 
 Staff and visitor authentication use separate route groups; visitor sign-in is outside the protected visitor area and outside staff MFA. Visitor accounts do not create staff membership. Proxy refresh helps update Supabase sessions but is not an authorization boundary; protected records must be authorized by server data access and database RLS. Editorial reads and previews use private, no-store routes. Draft writes never change public snapshots; administrator publication RPCs validate and replace approved snapshots transactionally. The visitor area currently has no registered-only content.
 
-## Pending association decisions
+## Current content and launch decisions
 
-The association name, logo, two phone/WhatsApp numbers, email, social links, and directions URL have been supplied. The logo is stored locally; the supplied contact values are prepared locally; no hosted settings revision or public snapshot exists yet. Publication requires the approved administrator’s AAL2 session and a confirmed privacy version. Confirm the domain, affiliation wording, street address, verified clubs, approved photo/result evidence, public language, and privacy/retention policy. The first administrator identity has been approved by the user; invitation acceptance and MFA remain pending. Name a content owner, backup administrator, recovery contact and technical maintainer. Decide who owns the Supabase organization, production budget, email sender and operator credentials. Those people and addresses must not be fabricated in this project. Production launch also needs a real lost-device runbook, invitation/recovery email tests, database/security tests and verified backup/recovery ownership.
+As of 28 November 2026, the linked development site has published association profile, contact and privacy settings, three active club profiles, fifteen achievements, and eight completed events. The Past events list includes the May 2023 Ranchi Press Club championship and the 2025 and 2026 B. K. Birla inter-school championships. The Kanke schedule is listed as Wednesday and Friday, 4:30–6:00 pm, with a reminder to call before visiting. The Press Club listing is published with RDTA's general enquiry email; its current class times require confirmation before visiting. The Gallery includes eleven distinct RDTA Facebook and Instagram archive photos served from the repository; no admin-uploaded Gallery asset or upcoming event date is available yet.
 
-Visitor email access is implemented but not yet provider-verified. Public visitor sign-up is currently disabled in the development project's Supabase Auth settings; decide whether to allow visitor account creation and check database policies before changing that setting. Custom sender/templates are also needed for a reliable numeric-code email. No SMS provider is configured.
+**Latest connection check (26 November 2026):** the linked development project recovered and the local website displays its approved content. All 27 worktree migrations match hosted history. See [the current Supabase connection status](docs/SUPABASE_CONNECTION.md).
+
+The current development project's Auth settings were observed with new sign-ups, anonymous sign-ins and email confirmation enabled. Review whether visitor registration and anonymous access are needed, and verify their RLS/data boundaries before production. Visitor email delivery, recovery, templates and retention periods still need provider-backed verification. No SMS provider is configured.
+
+The temporary administrator has used the AAL2 staff dashboard to review and publish development-site content. Before handover, name the association content owner, primary and backup administrators, recovery contact and technical maintainer. Confirm association ownership of the Supabase organization, email sender, domain, hosting and operator credentials. Use the [administrator transfer steps](docs/AUTH_SETUP.md#transfer-the-existing-rdta-administrator-role) to verify replacement access before deactivating the temporary account.
 
 ## Specifications and milestones
 

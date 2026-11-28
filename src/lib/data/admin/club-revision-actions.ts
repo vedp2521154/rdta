@@ -71,8 +71,8 @@ function refreshPublic(slug: string, oldSlug?: string | null) {
 
 function refreshSiteContent() {
   invalidatePublicContentCache();
-  revalidatePath("/"); revalidatePath("/about"); revalidatePath("/contact"); revalidatePath("/privacy");
-  revalidatePath("/clubs/[slug]", "page"); revalidatePath("/sitemap.xml");
+  revalidatePath("/(public)", "layout");
+  revalidatePath("/sitemap.xml");
 }
 
 export async function createClubDraftAction(form: FormData): Promise<never> {

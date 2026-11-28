@@ -16,11 +16,16 @@ const primaryLinks = [
   { href: "/contact", label: "Contact" },
 ] as const;
 
+const activityLinks = [
+  { href: "/events", label: "Events" },
+  { href: "/notices", label: "Notices" },
+] as const;
+
 function current(pathname: string, href: string) {
   return pathname === href ? "page" : undefined;
 }
 
-export function SiteHeader({ associationName = "Ranchi District Taekwondo Association" }: { associationName?: string }) {
+export function SiteHeader({ associationName = "Ranchi District Taekwondo Association", logoSrc }: { associationName?: string; logoSrc?: string | null }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -76,13 +81,6 @@ export function SiteHeader({ associationName = "Ranchi District Taekwondo Associ
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, [menuOpen, closeMenu]);
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const closeOnScroll = () => closeMenu();
-    document.addEventListener("scroll", closeOnScroll, { capture: true, passive: true });
-    return () => document.removeEventListener("scroll", closeOnScroll, true);
-  }, [menuOpen, closeMenu]);
-
   const linkClick = (event: MouseEvent<HTMLAnchorElement>) => {
     closeMenu();
     if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.currentTarget.pathname === pathname) {
@@ -94,7 +92,7 @@ export function SiteHeader({ associationName = "Ranchi District Taekwondo Associ
     <header className="site-header public-header" ref={headerRef}>
       <div className="public-header__inner">
         <Link aria-label={`${associationName} home`} className="brand public-brand" href="/" onClick={linkClick}>
-          <AssociationLogo />
+          <AssociationLogo src={logoSrc} alt="" />
           <span className="public-brand__text">
             <span className="brand-name">{associationName}</span>
             <span className="public-brand__place">Ranchi, Jharkhand</span>
@@ -146,10 +144,14 @@ export function SiteHeader({ associationName = "Ranchi District Taekwondo Associ
               <svg aria-hidden="true" className="nav-group__chevron" fill="none" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" /></svg>
             </summary>
             <ul className="nav-group__menu">
-              <li><Link aria-current={current(pathname, "/events")} data-active={isNavigationSection(pathname, "/events")} href="/events" onClick={linkClick}>Events</Link></li>
-              <li><Link aria-current={current(pathname, "/notices")} data-active={isNavigationSection(pathname, "/notices")} href="/notices" onClick={linkClick}>Notices</Link></li>
+              {activityLinks.map(({ href, label }) => (
+                <li key={href}><Link aria-current={current(pathname, href)} data-active={isNavigationSection(pathname, href)} href={href} onClick={linkClick}>{label}</Link></li>
+              ))}
             </ul>
           </details>
+          {activityLinks.map(({ href, label }) => (
+            <Link aria-current={current(pathname, href)} data-active={isNavigationSection(pathname, href)} className="nav-link nav-link--mobile" href={href} key={href} onClick={linkClick}>{label}</Link>
+          ))}
           {primaryLinks.slice(3).map((link) => (
             <Link aria-current={current(pathname, link.href)} data-active={isNavigationSection(pathname, link.href)} className="nav-link" href={link.href} key={link.href} onClick={linkClick}>
               {link.label}

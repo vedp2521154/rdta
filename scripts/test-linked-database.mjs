@@ -25,6 +25,8 @@ if (!files.length) throw new Error('No matching database tests');
 mkdirSync('supabase/.temp', { recursive: true });
 const results = [];
 for (const file of files) {
+  // The staff suite creates its own fixtures and can run alongside published site settings.
+  const seedStatements = file === 'staff_authorization_test.sql' ? '' : `${seed};`;
   const test = sqlStatements(readFileSync(`supabase/tests/database/${file}`, 'utf8'));
   const body = [];
   for (const sql of test) {
@@ -41,7 +43,7 @@ create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions;
 create temporary table rdta_test_output(result text);
 grant insert,select on pg_temp.rdta_test_output to anon,authenticated;
-${seed};
+${seedStatements}
 select set_config('rdta.seed_mode','off',true);
 ${body.join('\n')}
 reset role;

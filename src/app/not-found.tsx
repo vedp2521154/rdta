@@ -3,6 +3,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { NotFoundContent } from "@/components/public/not-found-content";
 import { getPublicSiteProfile } from "@/lib/data/public/public-content";
+import { getPublicLogoSource } from "@/lib/data/public/media";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -13,14 +14,15 @@ export const metadata: Metadata = {
 export default async function NotFound() {
   const result = await getPublicSiteProfile();
   const profile = result.status === "available" ? result.profile : null;
+  const logoSrc = await getPublicLogoSource(profile?.logoAssetId);
   return (
     <div className="site-shell public-shell">
       <a className="skip-link" href="#main-content">Skip to main content</a>
-      <SiteHeader associationName={profile?.associationName ?? undefined} />
+      <SiteHeader associationName={profile?.associationName ?? undefined} logoSrc={logoSrc} />
       <main className="main-content public-main" id="main-content" tabIndex={-1}>
         <NotFoundContent />
       </main>
-      <SiteFooter profile={profile} />
+      <SiteFooter profile={profile} logoSrc={logoSrc} />
     </div>
   );
 }

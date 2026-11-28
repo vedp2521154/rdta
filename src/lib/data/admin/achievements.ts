@@ -42,12 +42,23 @@ export async function readPublishedAchievementForAdmin(id: string) {
   await requireStaffCapability("content:draft");
   const client = await getSupabaseServerClient();
   if (!client) throw fail();
-  const { data, error } = await client.from("achievements").select("id,title,slug,subject_type,approved_subject_name,event_name,date_precision,event_date,event_year,venue,category,result,description,media_id,publication_state,is_archived,public_version")
+  const { data, error } = await client.from("achievements").select("id,title,slug,subject_type,approved_subject_name,event_name,date_precision,event_date,event_year,venue,category,result,description,media_id,public_version")
     .eq("id", id).eq("publication_state", "published").maybeSingle();
   if (error) throw fail();
   if (!data) return null;
-  const payload = validateAchievement({ kind: "achievement", schema_version: 1, ...data });
-  return payload.success ? { entityId: data.id, publicVersion: data.public_version, payload: payload.data } : null;
+  const { id: entityId, public_version: publicVersion, ...fields } = data;
+  const payload = validateAchievement({ kind: "achievement", schema_version: 1, ...fields });
+  return payload.success ? { entityId, publicVersion, payload: payload.data } : null;
+}
+
+export async function listAchievementPhotos() {
+  await requireStaffCapability("content:draft");
+  const client = await getSupabaseServerClient();
+  if (!client) return null;
+  const { data, error } = await client.from("media_assets").select("id,title")
+    .eq("category", "achievement").eq("publication_state", "published").eq("is_archived", false)
+    .contains("available_variants", ["medium"]).order("title").order("id");
+  return error ? null : data;
 }
 
 export async function getAchievementReview(id: string) {

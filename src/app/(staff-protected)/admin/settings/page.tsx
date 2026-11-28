@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PendingSubmitButton } from "@/components/admin/pending-submit-button";
 import { SiteSettingsForm } from "@/components/admin/site-settings-form";
+import { AssociationLogo } from "@/components/ui/association-logo";
 import { requireStaffCapability } from "@/lib/auth/staff-context";
 import { getSiteSettingsState, listApprovedBrandAssets } from "@/lib/data/admin/site-administration";
 import { createSiteSettingsDraftAction, publishSiteSettingsAction, reopenSiteSettingsAction } from "@/lib/data/admin/club-revision-actions";
+import { getPublicLogoSource } from "@/lib/data/public/media";
 import type { SiteContent } from "@/lib/domain/site-settings";
 
 export const dynamic = "force-dynamic";
@@ -25,13 +27,15 @@ const sections: [keyof SiteContent, string][] = [
   ["privacy_contact", "Privacy/correction contact"], ["privacy_text", "Privacy text"], ["privacy_version", "Privacy version"],
 ];
 
-function ReadonlySettings({ content, title }: { content: SiteContent; title: string }) {
+async function ReadonlySettings({ content, title }: { content: SiteContent; title: string }) {
   const values = sections.filter(([key]) => Boolean(content[key]));
   const social = Object.entries(content.social_links).filter(([, url]) => Boolean(url));
+  const logo = await getPublicLogoSource(content.brand_references.logo_asset_id);
   return <section className="settings-preview" aria-label={title}><h2>{title}</h2>
     {values.length ? <dl>{values.map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{String(content[key])}</dd></div>)}</dl> : <p>No optional public content has been supplied.</p>}
     {social.length > 0 && <><h3>Approved links</h3><ul>{social.map(([label, url]) => <li key={label}><a href={url ?? undefined} rel="noreferrer" target="_blank">{label}</a></li>)}</ul></>}
-    {content.brand_references.logo_asset_id && <p>Approved logo asset reference: {content.brand_references.logo_asset_id}</p>}
+    {logo && <AssociationLogo src={logo} alt="Selected association logo" />}
+    {logo === null && <p>The selected logo is unavailable. The public site displays the association name.</p>}
   </section>;
 }
 

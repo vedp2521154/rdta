@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { BackLink } from "@/components/ui/back-link";
 import type { CollectionResult, PublicSummary } from "@/lib/data/public/public-content";
@@ -98,18 +99,17 @@ export function SummaryList({ items, headingLevel = 2 }: { items: PublicSummary[
   const Heading = headingLevel === 3 ? "h3" : "h2";
   return (
     <ul className="summary-list">
-      {items.map((item, index) => (
+      {items.map((item) => (
         <li className="summary-item" key={item.key}>
-          <span aria-hidden="true" className="summary-item__index">{String(index + 1).padStart(2, "0")}</span>
           <div className="summary-item__body">
             <div className="summary-item__title-line">
               <Heading>{item.href ? <Link href={item.href}>{item.title}</Link> : item.title}</Heading>
               {item.isSample ? <span className="sample-label">Local sample</span> : null}
             </div>
-            <p>{item.detail}</p>
+            {item.photo ? <Image alt={item.photo.alt} className="summary-item__photo" height={640} src={item.photo.src} unoptimized width={960} /> : null}
+            {item.detail ? <p>{item.detail}</p> : null}
             {item.meta ? <p className="summary-item__meta">{item.meta}</p> : null}
           </div>
-          <span aria-hidden="true" className="summary-item__rule" />
         </li>
       ))}
     </ul>

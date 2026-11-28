@@ -1,12 +1,18 @@
 import Image from "next/image";
 
-export function AssociationLogo({ className = "" }: { className?: string }) {
+export function AssociationLogo({ className = "", src, alt = "Ranchi District Taekwondo Association" }: {
+  className?: string;
+  src?: string | null;
+  alt?: string;
+}) {
+  if (!src) return null;
   return (
     <Image
-      alt="Ranchi District Taekwondo Association"
+      alt={alt}
       className={`association-logo${className ? ` ${className}` : ""}`}
       height={256}
-      src="/images/rdta-logo.jpg"
+      src={src}
+      unoptimized
       width={256}
     />
   );

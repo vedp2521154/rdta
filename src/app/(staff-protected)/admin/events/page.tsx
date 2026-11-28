@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EditorialRevisionList } from "@/components/admin/editorial-revision-list";
 import { requireStaffCapability } from "@/lib/auth/staff-context";
 import { listActivityRevisions } from "@/lib/data/admin/activities";
 
@@ -14,7 +15,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
     {params.result && <p className="form-message" role="status" data-kind={params.result === "archive" || params.result === "unarchive" ? "success" : "warning"}>Operation result: {params.result}.</p>}
     {unavailable ? <p className="form-message" data-kind="error" role="alert">Private event revisions are unavailable. Try again later.</p> : null}
     {!unavailable && !rows.length ? <p className="editorial-empty">No event revisions have been created. Production events remain unpublished until approved information is supplied.</p> : null}
-    <ul className="editorial-list" aria-label="Event revisions">{rows.map((row) => <li key={row.id}><div><strong>{row.title || "Untitled event"}</strong><p>{row.state} · revision {row.revision_number} · updated <time dateTime={row.updated_at}>{new Date(row.updated_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})}</time></p>{row.rejection_reason && <p className="editorial-rejection">Administrator feedback: {row.rejection_reason}</p>}</div><Link className="text-link" href={`/admin/events/revisions/${row.id}`}>{row.state === "submitted" && staff.role === "admin" ? "Review" : "Open"}<span aria-hidden="true"> →</span></Link></li>)}</ul>
+    <EditorialRevisionList rows={rows} label="Event revisions" basePath="/admin/events/revisions" untitled="Untitled event" canReview={staff.role === "admin"} />
     <p className="editorial-subtle">Only approved public snapshots are readable by visitors. Submitted and draft revisions are private.</p>
   </section>;
 }

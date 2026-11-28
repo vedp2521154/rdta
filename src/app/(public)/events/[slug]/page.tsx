@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ActivityUnavailable, EventDetail } from "@/components/public/activities";
 import { Breadcrumb, PageMain } from "@/components/public/public-page";
 import { getPublicEvent } from "@/lib/data/public/activities";
+import { getPublishedPhoto } from "@/lib/data/public/media";
 import { getSiteOrigin } from "@/lib/auth/return-path";
 import { isPublicIndexingEnabled } from "@/lib/seo/metadata";
 
@@ -17,5 +18,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function EventDetailPage({ params }: Props) {
   const { slug } = await params; const result = await getPublicEvent(slug);
   if (result.status === "missing") notFound();
-  return <PageMain><Breadcrumb current={result.status === "found" ? result.item.title : "Event"} />{result.status === "unavailable" ? <ActivityUnavailable kind="event" retryHref={`/events/${encodeURIComponent(slug)}`} /> : <EventDetail event={result.item} now={result.now} />}</PageMain>;
+  if (result.status === "unavailable") {
+    return <PageMain><Breadcrumb current="Event" /><ActivityUnavailable kind="event" retryHref={`/events/${encodeURIComponent(slug)}`} /></PageMain>;
+  }
+  const cover = await getPublishedPhoto(result.item.cover_media_id);
+  return <PageMain><Breadcrumb current={result.item.title} /><EventDetail event={result.item} now={result.now} cover={cover} /></PageMain>;
 }

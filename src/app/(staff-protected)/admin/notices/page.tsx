@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EditorialRevisionList } from "@/components/admin/editorial-revision-list";
 import { requireStaffCapability } from "@/lib/auth/staff-context";
 import { listActivityRevisions } from "@/lib/data/admin/activities";
 
@@ -12,6 +13,6 @@ export default async function AdminNoticesPage({ searchParams }: { searchParams:
     {params.result && <p className="form-message" role="status" data-kind="success">Operation result: {params.result}.</p>}
     {unavailable && <p className="form-message" data-kind="error" role="alert">Private notice revisions are unavailable. Try again later.</p>}
     {!unavailable&&!rows.length&&<p className="editorial-empty">No notice revisions have been created. Production notices remain unpublished until approved information is supplied.</p>}
-    <ul className="editorial-list" aria-label="Notice revisions">{rows.map(row=><li key={row.id}><div><strong>{row.title||"Untitled notice"}</strong><p>{row.state} · revision {row.revision_number} · updated <time dateTime={row.updated_at}>{new Date(row.updated_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})}</time></p>{row.rejection_reason&&<p className="editorial-rejection">Administrator feedback: {row.rejection_reason}</p>}</div><Link className="text-link" href={`/admin/notices/revisions/${row.id}`}>{row.state==="submitted"&&staff.role==="admin"?"Review":"Open"}<span aria-hidden="true"> →</span></Link></li>)}</ul>
+    <EditorialRevisionList rows={rows} label="Notice revisions" basePath="/admin/notices/revisions" untitled="Untitled notice" canReview={staff.role === "admin"} />
   </section>;
 }

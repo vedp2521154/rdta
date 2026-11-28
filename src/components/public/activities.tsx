@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { RegistrationAction } from "@/components/public/registration-action";
 import { ActivityFreshness } from "@/components/public/activity-freshness";
+import { PublishedPhotoFigure } from "@/components/public/published-photo";
 import type { PublicEvent, PublicNotice } from "@/lib/data/public/activities";
+import type { PublishedPhoto } from "@/lib/data/public/media";
 import { eventStateLabel, isRegistrationOpen, noticeDeadlinePassed, noticeIsArchived } from "@/lib/data/public/activities";
 import type { EventGroup, NoticeView } from "@/lib/domain/events-notices";
 import { CONTENT_PAGE_SIZE } from "@/lib/domain/events-notices";
@@ -34,14 +36,24 @@ function nextEventBoundary(event: PublicEvent, now: number) {
   return values.sort((a, b) => Date.parse(a) - Date.parse(b))[0] ?? null;
 }
 
-export function EventList({ items, totalCount, group, page, malformed, now }: { items: PublicEvent[]; totalCount: number; group: EventGroup; page: number; malformed: boolean; now:number }) {
+export function EventList({ items, totalCount, group, page, malformed, now, recentPast = [] }: { items: PublicEvent[]; totalCount: number; group: EventGroup; page: number; malformed: boolean; now:number; recentPast?: PublicEvent[] }) {
   const pageCount = Math.ceil(totalCount / CONTENT_PAGE_SIZE);
   return <div className="activity-listing">
     <ActivityFreshness refreshAt={items.map(event => nextEventBoundary(event,now)).filter((date):date is string => Boolean(date)).sort((a,b)=>Date.parse(a)-Date.parse(b))[0] ?? null} serverNow={now} />
     <nav className="activity-filters" aria-label="Filter events">{(Object.keys(EVENT_GROUP_LABELS) as EventGroup[]).map((key) => <Link key={key} aria-current={key === group ? "page" : undefined} className="filter-chip" href={`/events?group=${key}`}>{EVENT_GROUP_LABELS[key]}</Link>)}</nav>
     {malformed && <p className="form-message" data-kind="warning" role="status">Invalid filter or page values were corrected. Showing {EVENT_GROUP_LABELS[group].toLowerCase()} events, page {page}.</p>}
     {group === "started" && <p>These events have started; their end time has not been confirmed.</p>}
-    {!items.length ? <section className="content-state content-state--empty"><div><h2>No {EVENT_GROUP_LABELS[group].toLowerCase()} events are published</h2><p>Approved event information will appear here when available.</p><Link className="text-link" href="/clubs">Find a training club <span aria-hidden="true">→</span></Link></div></section> : <ul className="activity-cards">{items.map((event) => <li className="activity-card" key={event.id}>
+    {!items.length ? <section className="content-state content-state--empty"><div>
+      <h2>No {EVENT_GROUP_LABELS[group].toLowerCase()} events are published</h2>
+      {recentPast.length ? <>
+        <h3>Recent past events</h3>
+        <ul>{recentPast.map((event) => <li key={event.id}><Link className="text-link" href={`/events/${event.slug}`}>{event.title}</Link> · {eventDateLabel(event)}</li>)}</ul>
+        <Link className="text-link" href="/events?group=past">Browse all past events <span aria-hidden="true">→</span></Link>
+      </> : <>
+        <p>Approved event information will appear here when available.</p>
+        <Link className="text-link" href="/clubs">Find a training club <span aria-hidden="true">→</span></Link>
+      </>}
+    </div></section> : <ul className="activity-cards">{items.map((event) => <li className="activity-card" key={event.id}>
       <p className="eyebrow">{event.event_type} {localFixture(event.title,event.summary)&&<span className="sample-label">Local sample</span>}</p><p className="activity-card__status">{eventStateLabel(event,now)}</p><h2><Link href={`/events/${event.slug}`}>{event.title}</Link></h2><p className="activity-card__date">{eventDateLabel(event)}</p><p>{event.summary}</p><p className="activity-card__venue">{event.venue}</p>
     </li>)}</ul>}
     <Pagination base="/events" param="group" value={group} page={page} pageCount={pageCount} />
@@ -72,13 +84,14 @@ function Pagination({ base, param, value, page, pageCount }: { base: string; par
   </nav>;
 }
 
-export function EventDetail({ event, now }: { event: PublicEvent; now:number }) {
+export function EventDetail({ event, now, cover }: { event: PublicEvent; now: number; cover: PublishedPhoto | null }) {
   const registrationOpen = isRegistrationOpen(event, now);
   const boundary = nextEventBoundary(event,now);
   return <article className="activity-detail">
     <ActivityFreshness refreshAt={boundary} serverNow={now} />
     <p className="eyebrow">{event.event_type} · {eventStateLabel(event, now)}</p>
     <h1>{event.title}</h1><p className="activity-detail__summary">{event.summary}</p>
+    {cover && <PublishedPhotoFigure photo={cover} />}
     <dl className="activity-facts"><div><dt>{event.event_state === "postponed" ? "Previous schedule" : "Date and time"}</dt><dd>{eventDateLabel(event)}</dd></div><div><dt>Venue</dt><dd>{event.venue}{event.address ? ` · ${event.address}` : ""}{event.directions_url ? <> · <a href={event.directions_url} rel="noopener noreferrer" target="_blank">Directions <span className="sr-only">(opens in a new tab)</span></a></> : null}</dd></div>{event.eligibility_text && <div><dt>Eligibility</dt><dd>{event.eligibility_text}</dd></div>}{event.public_contact && <div><dt>Contact</dt><dd>{event.public_contact}</dd></div>}</dl>
     {event.event_state !== "scheduled" ? <p className={`event-state-note event-state-note--${event.event_state}`} role="status">{eventStateLabel(event, now)}{event.status_note ? `: ${event.status_note}` : event.event_state === "postponed" ? ". New date to be confirmed." : "."}</p> : null}
     {event.is_archived && <p className="event-state-note" role="status">This event is archived. Its approved details remain available; registration is unavailable.</p>}

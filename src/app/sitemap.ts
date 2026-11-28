@@ -5,10 +5,16 @@ import { isPublicIndexingEnabled } from "@/lib/seo/metadata";
 
 export const dynamic = "force-dynamic";
 
+const publicPages = ["/", "/about", "/clubs", "/events", "/notices", "/achievements", "/gallery", "/contact", "/privacy"];
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = getSiteOrigin();
+  if (!isPublicIndexingEnabled() || !origin) return [];
+
+  const sections = publicPages.map(path => ({ url: new URL(path, origin).toString() }));
   const client = getSupabasePublicClient();
-  if (!isPublicIndexingEnabled() || !origin || !client) return [];
+  if (!client) return sections;
+
   try {
     const [clubs, events, notices, achievements] = await Promise.all([
       client.from("clubs").select("slug,updated_at").eq("publication_state", "published").order("slug"),
@@ -16,22 +22,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       client.from("notices").select("slug,updated_at").eq("publication_state", "published").order("slug"),
       client.from("achievements").select("slug,updated_at").eq("publication_state", "published").eq("is_archived", false).order("slug"),
     ]);
-    if (clubs.error || events.error || notices.error || achievements.error || !clubs.data || !events.data || !notices.data || !achievements.data) return [];
     const routes = [
-      ...clubs.data.map(row=>({base:"clubs",...row})),
-      ...events.data.map(row=>({base:"events",...row})),
-      ...notices.data.map(row=>({base:"notices",...row})),
-      ...achievements.data.map(row=>({base:"achievements",...row})),
+      { base: "clubs", result: clubs },
+      { base: "events", result: events },
+      { base: "notices", result: notices },
+      { base: "achievements", result: achievements },
     ];
     return [
-      {url:`${origin}/events`}, {url:`${origin}/notices`}, {url:`${origin}/achievements`},
-      ...routes.flatMap((row) => {
-        if (typeof row.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(row.slug)) return [];
-        const lastModified = row.updated_at ? new Date(row.updated_at) : null;
-        return [{url:`${origin}/${row.base}/${encodeURIComponent(row.slug)}`,...(lastModified&&!Number.isNaN(lastModified.valueOf())?{lastModified}:{})}];
+      ...sections,
+      ...routes.flatMap(({ base, result }) => {
+        if (result.error || !result.data) return [];
+        return result.data.flatMap(({ slug, updated_at }) => {
+          if (typeof slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return [];
+          const updated = updated_at ? new Date(updated_at) : null;
+          const url = new URL(`/${base}/${slug}`, origin).toString();
+          return [{ url, ...(updated && !Number.isNaN(updated.valueOf()) ? { lastModified: updated } : {}) }];
+        });
       }),
     ];
   } catch {
-    return [];
+    return sections;
   }
 }

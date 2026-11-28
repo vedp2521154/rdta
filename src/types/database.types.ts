@@ -828,12 +828,24 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_approve_gallery_media: {
+        Args: {
+          p_asset_id: string
+          p_permission_note: string
+          p_processing_id: string
+        }
+        Returns: boolean
+      }
       admin_change_staff_access: {
         Args: { p_is_active: boolean; p_role: string; p_user_id: string }
         Returns: undefined
       }
       admin_create_site_settings_draft: { Args: never; Returns: Json }
       admin_dashboard_summary: { Args: never; Returns: Json }
+      admin_list_gallery_review: {
+        Args: { p_page: number; p_status: string }
+        Returns: Json
+      }
       admin_list_localities: {
         Args: { p_page?: number; p_page_size?: number; p_query?: string }
         Returns: Json
@@ -1020,6 +1032,14 @@ export type Database = {
         }
         Returns: number
       }
+      admin_withdraw_gallery_media: {
+        Args: { p_asset_id: string; p_public_version: number; p_reason: string }
+        Returns: boolean
+      }
+      claim_gallery_processing: {
+        Args: { p_asset_id: string; p_uploader_id: string }
+        Returns: Json
+      }
       editor_attach_achievement_evidence: {
         Args: {
           p_expected_version: number
@@ -1065,6 +1085,7 @@ export type Database = {
         Returns: Json
       }
       editor_list_club_revisions: { Args: never; Returns: Json }
+      editor_list_my_gallery_uploads: { Args: never; Returns: Json }
       editor_read_achievement_revision: {
         Args: { p_revision_id: string }
         Returns: Json
@@ -1079,6 +1100,19 @@ export type Database = {
       }
       editor_read_club_revision: {
         Args: { p_revision_id: string }
+        Returns: Json
+      }
+      editor_register_gallery_upload: {
+        Args: {
+          p_alt_text: string
+          p_byte_size: number
+          p_caption: string
+          p_category: string
+          p_mime_type: string
+          p_request_id: string
+          p_source_note: string
+          p_title: string
+        }
         Returns: Json
       }
       editor_reopen_achievement_revision: {
@@ -1139,6 +1173,25 @@ export type Database = {
         Args: { p_expected_version: number; p_revision_id: string }
         Returns: number
       }
+      fail_gallery_processing: {
+        Args: {
+          p_asset_id: string
+          p_processing_id: string
+          p_rejected: boolean
+        }
+        Returns: boolean
+      }
+      finish_gallery_processing: {
+        Args: {
+          p_asset_id: string
+          p_height: number
+          p_original_sha256: string
+          p_processing_id: string
+          p_variants: Json
+          p_width: number
+        }
+        Returns: boolean
+      }
       get_my_staff_access: {
         Args: never
         Returns: {
@@ -1151,6 +1204,17 @@ export type Database = {
         }[]
       }
       public_activity_now: { Args: never; Returns: string }
+      read_gallery_preview_path: {
+        Args: { p_asset_id: string; p_viewer_id: string }
+        Returns: string
+      }
+      resolve_published_media_variant: {
+        Args: { p_asset_id: string; p_variant: string }
+        Returns: {
+          byte_size: number
+          object_path: string
+        }[]
+      }
       search_public_achievements: {
         Args: { p_category?: string; p_page?: number; p_page_size?: number }
         Returns: Json

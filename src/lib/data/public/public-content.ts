@@ -17,6 +17,7 @@ export type PublicSummary = {
   meta: string;
   isSample: boolean;
   href?: string;
+  photo?: { src: string; alt: string };
 };
 
 export type CollectionResult = CollectionState<PublicSummary>;
@@ -29,7 +30,6 @@ export type PublicSiteProfile = {
   affiliationWording: string | null;
   privacyText: string | null;
   publicContact: string | null;
-  phone: string | null;
   whatsapp: string | null;
   phoneNumbers: string[];
   directionsUrl: string | null;
@@ -129,40 +129,52 @@ async function getAchievements(): Promise<CollectionResult> {
   return available(items);
 }
 
-type GalleryRow = { slug: unknown; title: unknown; caption: unknown; category: unknown; image_date: unknown; available_variants: unknown };
+const GALLERY_PAGE_SIZE = 24;
 
-async function getGallery(): Promise<CollectionResult> {
+export const getPublicGallery = cachePublicRead("public-gallery-v1", async (page: number): Promise<CollectionResult & { hasNext: boolean }> => {
   const client = getSupabasePublicClient();
-  if (!client) return unavailable();
+  if (!client) return { ...unavailable(), hasNext: false };
+  const first = (page - 1) * GALLERY_PAGE_SIZE;
   const { data, error } = await client
     .from("media_assets")
-    .select("slug,title,caption,category,image_date,available_variants")
+    .select("id,slug,title,caption,alt_text,is_decorative,category,image_date")
     .eq("publication_state", "published")
     .eq("is_archived", false)
     .contains("available_variants", ["medium"])
     .order("image_date", { ascending: false, nullsFirst: false })
-    .limit(24);
-  if (error || !data) return unavailable();
+    .order("published_at", { ascending: false })
+    .order("id")
+    .range(first, first + GALLERY_PAGE_SIZE);
+  if (error || !data) return { ...unavailable(), hasNext: false };
 
-  const items = (data as unknown as GalleryRow[]).flatMap((row) => {
+  const items = data.slice(0, GALLERY_PAGE_SIZE).flatMap((row) => {
     const title = text(row.title, 180);
     const slug = text(row.slug, 100);
     const caption = text(row.caption, 320);
     const category = text(row.category, 40);
     const date = text(row.image_date, 20);
     if (!title || !slug) return [];
-    return [{ key: slug, title, detail: caption ?? "Approved image", meta: [category, formatAssociationDate(date)].filter(Boolean).join(" · "), isSample: markedAsSample(title, caption) }];
+    const alt = row.is_decorative ? "" : text(row.alt_text, 500);
+    const isSample = markedAsSample(title, caption);
+    return [{
+      key: slug,
+      title,
+      detail: caption ?? "",
+      meta: [category, formatAssociationDate(date)].filter(Boolean).join(" · "),
+      isSample,
+      photo: alt !== null && !isSample ? { src: `/media/${row.id}/medium`, alt } : undefined,
+    }];
   });
-  return available(items);
-}
+  return { ...available(items), hasNext: data.length > GALLERY_PAGE_SIZE };
+}, 30);
 
-export const getPublicCollection = cachePublicRead("public-collection-v1", async (collection: PublicCollection): Promise<CollectionResult> => {
+export const getPublicCollection = cachePublicRead("public-collection-v2", async (collection: PublicCollection): Promise<CollectionResult> => {
   switch (collection) {
     case "clubs": return getClubs();
     case "events": return getEvents();
     case "notices": return getNotices();
     case "achievements": return getAchievements();
-    case "gallery": return getGallery();
+    case "gallery": return getPublicGallery(1);
   }
 }, 30);
 
@@ -180,6 +192,8 @@ export const getPublicSiteProfile = cachePublicRead("public-site-profile-v1", as
 
   const content = SiteContentSchema.safeParse((data as unknown as { content?: unknown }).content);
   if (!content.success) return { status: "unavailable" };
+  const { phone_e164: primaryPhone, public_phone_numbers: additionalPhones } = content.data;
+  const phoneNumbers = [...new Set(primaryPhone ? [primaryPhone, ...additionalPhones] : additionalPhones)];
   return {
     status: "available",
     profile: {
@@ -190,9 +204,8 @@ export const getPublicSiteProfile = cachePublicRead("public-site-profile-v1", as
       affiliationWording: text(content.data.affiliation_wording, 2000),
       privacyText: text(content.data.privacy_text, 12000),
       publicContact: text(content.data.public_contact, 240),
-      phone: text(content.data.phone_e164, 20),
       whatsapp: text(content.data.whatsapp_e164, 20),
-      phoneNumbers: content.data.public_phone_numbers,
+      phoneNumbers,
       directionsUrl: content.data.directions_url,
       email: text(content.data.public_email, 254),
       address: text(content.data.public_address, 500),

@@ -12,6 +12,7 @@ export function AdminNavigation({ isAdmin }: { isAdmin: boolean }) {
     { href: "/admin/events", label: "Events" },
     { href: "/admin/notices", label: "Notices" },
     { href: "/admin/achievements", label: "Achievements" },
+    { href: "/admin/media", label: "Gallery" },
     ...(isAdmin ? [
       { href: "/admin/localities", label: "Localities" },
       { href: "/admin/settings", label: "Site settings" },

@@ -12,14 +12,14 @@ Copy `.env.example` to `.env.local` and fill only the values required for the en
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key used by those clients | Public; database grants/RLS/RPC checks remain the authorization boundary |
 | `SITE_URL` | Canonical origin used to construct invitation and recovery callbacks | Server-only; must be an HTTPS origin in production |
 | `SUPABASE_AUTH_ADMIN_KEY` | Auth Admin key used only for protected staff invitations | Server-only secret; never expose in browser code, logs or source control |
-| `SUPABASE_SECRET_KEY` | Reserved for the separate server-only media subsystem in a later milestone | Secret; unused by this milestone and never exposed or reused for account management |
+| `SUPABASE_SECRET_KEY` | Separate server-only key for Gallery processing and delivery | Secret; never reused for account management |
 
 Keep `.env.local` private. The website's public foundation runs without Supabase values; staff sign-in displays a setup message until URL/key values exist.
 
 ## Supabase Auth configuration
 
 1. Use a separate Supabase project for local, staging and production. Never give the application production keys in local or preview environments.
-2. Keep public signup disabled (`enable_signup = false`). Confirm the equivalent hosted Auth setting is also disabled.
+2. Keep staff access invitation-only. Visitor registration is separate and may require hosted Auth sign-up if RDTA chooses to offer it. The local foundation ships with `enable_signup = false`.
 3. Enable email/password sign-in, TOTP enrollment and verification. In this local configuration, TOTP enrollment and verification are enabled under `[auth.mfa.totp]`.
 4. Set the provider Site URL to the environment's `SITE_URL`. Allow only the exact `/auth/callback` URL for that environment. Local development permits `http://localhost:3000/auth/callback` and `http://127.0.0.1:3000/auth/callback`; production uses its approved HTTPS host.
 5. The callback accepts only the internal `/admin`, `/admin/mfa` and `/admin/recovery` destinations. It ignores arbitrary hosts and rejects unsupported OTP types. Do not add wildcard callback hosts.
@@ -29,7 +29,7 @@ Keep `.env.local` private. The website's public foundation runs without Supabase
 
 ## Invite and provision staff
 
-Public signup remains disabled. The first administrator must be invited through Supabase and provisioned through the reviewed operator bootstrap because no in-app administrator exists yet. After that, an active AAL2 administrator can invite staff from `/admin/staff`; the server action checks `staff:manage` and uses `SUPABASE_AUTH_ADMIN_KEY`. Never expose a public signup form or bootstrap endpoint.
+The first administrator must be invited through Supabase and provisioned through the reviewed operator bootstrap because no in-app administrator exists yet. After that, an active AAL2 administrator can invite staff from `/admin/staff`. The server action checks `staff:manage` and uses `SUPABASE_AUTH_ADMIN_KEY`. Visitor registration never provisions a staff role.
 
 ### First administrator
 
@@ -85,6 +85,14 @@ Do not use `SUPABASE_SECRET_KEY`, a browser client, user metadata or a signup tr
 
 Use the smallest operator privilege available, use parameterized SQL or the Supabase console's query editor with reviewed values, and do not copy credentials, factors, invitation tokens, or recovery links into tickets or logs.
 
+### Transfer the existing RDTA administrator role
+
+1. Have RDTA name its primary and backup administrators. Use each recipient’s own association-controlled email and authenticator. Record who owns the GitHub repository, hosting account, Supabase organization, domain and email sender in the association’s handover record.
+2. Configure `SUPABASE_AUTH_ADMIN_KEY`, the canonical callback URL and verified email delivery on the handover deployment. Test invitation and recovery delivery before relying on that deployment for account setup.
+3. The active temporary administrator opens **Staff**, enters the first approved email and name, chooses **Administrator**, and sends the invitation. Repeat for the backup account. Each recipient completes setup in their own session.
+4. Ask both recipients to sign in again from a fresh browser session and verify MFA. Open **Staff access** and **Official website content** from each account to confirm administrator permissions. Once the primary administrator confirms access, that account can change the temporary account to **Inactive** and select **Save access**. Verify the inactive account is denied dashboard access.
+5. For a partial invitation that sent email but failed to provision staff, use the staff form’s reconciliation message and have the technical maintainer resolve the existing account. Keep the working administrator active until the replacement and backup are verified.
+
 ## Runtime behavior and role contract
 
 - `src/proxy.ts` refreshes request-bound Supabase sessions on `/admin/*` and `/auth/*`; it is not an authorization gate.
@@ -135,4 +143,6 @@ The Next.js callback supports PKCE codes and allowlisted `invite`/`recovery` tok
 
 These use `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=invite&next=/admin/recovery` (or `type=recovery`). Do not paste actual token hashes, invitation links, passwords or authenticator secrets into chat/logs. The callback strips these parameters from the final redirect and verifies the provider token before creating a session. See [Supabase email template documentation](https://supabase.com/docs/guides/auth/auth-email-templates).
 
-The development provider previously rejected custom email templates while using its default free-tier sender. Configure and verify a custom SMTP sender in Supabase before relying on invitation/recovery delivery; keep SMTP credentials in the provider and out of application environment files. The first administrator still requires a genuine provider invitation, audited bootstrap, enrolled MFA and real AAL2 acceptance. Later invitations use `/admin/staff`. See [the launch readiness audit](AGENCY_READINESS.md) for current provider, database and publication blockers.
+As of 8 November 2026, the active administrator has signed in to the AAL2 dashboard and successfully reviewed and published development-site content. Do not repeat the first-admin bootstrap procedure for this account. Earlier recovery attempts displayed “Password recovery is not configured” and a password-update failure; the current environment now contains the required public Supabase settings and `SITE_URL`, but a fresh provider email/recovery/password-update flow still needs a successful end-to-end check. A custom SMTP sender must be configured and verified before relying on invitation or recovery delivery; keep SMTP credentials in Supabase and out of application environment files.
+
+The Supabase Auth settings shown for the linked development project had new sign-ups, anonymous sign-ins and email confirmation enabled. The app implements email visitor sign-in with `shouldCreateUser: true`, but has no visitor-only content yet and does not call Supabase anonymous sign-in. Before production, the association should decide whether open visitor account creation is needed; the baseline recommendation above remains to disable public signup until that use case is approved and its RLS boundaries are verified. Disable anonymous sign-in unless a reviewed application flow needs it. Staff accounts remain invitation-only, and visitor accounts do not grant staff access. See [the launch readiness audit](AGENCY_READINESS.md) for current provider, database and publication blockers.

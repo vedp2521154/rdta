@@ -60,19 +60,17 @@ export function parseSchedule(value: unknown): z.output<typeof ClubScheduleSchem
 
 export function validateClubPayload(value: unknown, strict = false) {
   const parsed = ClubRevisionPayloadSchema.safeParse(value);
-  if (!parsed.success) return parsed;
-  if (strict) {
-    if (!parsed.data.name.trim() || !parsed.data.address.trim() || !parsed.data.locality_id || !parsed.data.last_verified_on) {
-      return { success: false as const, error: new z.ZodError([{ code: "custom", path: ["name"], message: "Name, approved address, enabled locality, and verification date are required." }]) };
-    }
-    if (!parsed.data.phone_e164 && !parsed.data.whatsapp_e164 && !parsed.data.email_public) {
-      return { success: false as const, error: new z.ZodError([{ code: "custom", path: ["phone_e164"], message: "Add at least one verified public contact for an active club." }]) };
-    }
-    const now = new Date();
-    const localToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
-    if (parsed.data.last_verified_on > localToday) {
-      return { success: false as const, error: new z.ZodError([{ code: "custom", path: ["last_verified_on"], message: "Verification date cannot be in the future." }]) };
-    }
-  }
-  return parsed;
+  if (!parsed.success || !strict) return parsed;
+
+  const club = parsed.data;
+  const localToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const issues: z.ZodIssue[] = [];
+  if (!club.name) issues.push({ code: "custom", path: ["name"], message: "Enter the approved club name." });
+  if (!club.locality_id) issues.push({ code: "custom", path: ["locality_id"], message: "Choose an enabled locality." });
+  if (!club.address) issues.push({ code: "custom", path: ["address"], message: "Enter the confirmed public training address." });
+  if (!club.phone_e164 && !club.whatsapp_e164 && !club.email_public) issues.push({ code: "custom", path: ["phone_e164"], message: "Add one verified public phone number, WhatsApp number or email address." });
+  if (!club.last_verified_on) issues.push({ code: "custom", path: ["last_verified_on"], message: "Enter the date these facts were confirmed." });
+  else if (club.last_verified_on > localToday) issues.push({ code: "custom", path: ["last_verified_on"], message: "Verification date cannot be in the future." });
+
+  return issues.length ? { success: false as const, error: new z.ZodError(issues) } : parsed;
 }

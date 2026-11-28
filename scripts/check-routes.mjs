@@ -13,17 +13,26 @@ for (const route of ['/', '/about', '/contact', '/privacy', '/clubs', '/events',
 for (const route of ['/clubs/milestone-8-not-published','/events/milestone-8-not-published','/notices/milestone-8-not-published','/events/milestone-8-not-published/register']) {
   const response = await fetch(new URL(route,origin));
   const html = await response.text();
+  const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
   // Next.js may stream a not-found page after a Suspense fallback has sent
-  // headers. In that case it correctly returns 200 with an explicit noindex.
+  // headers. Require the framework's 404 digest because the Flight payload
+  // can contain the fallback heading even on a successful detail page.
   const streamedNotFound = response.status === 200
-    && /<meta name="robots"[^>]*content="noindex(?:,\s*follow)?"/.test(html)
-    && html.includes("This page isn’t here.");
+    && /<meta name="robots"[^>]*content="noindex"/.test(markup)
+    && html.includes('NEXT_HTTP_ERROR_FALLBACK;404');
   results.push({ route, status:response.status, passed:response.status===404 || streamedNotFound });
 }
-for (const route of ['/admin','/admin/clubs','/admin/content','/admin/events/new','/admin/notices/new','/admin/settings','/admin/localities','/admin/staff']) {
+for (const route of ['/admin','/admin/clubs','/admin/content','/admin/events/new','/admin/notices/new','/admin/achievements/new','/admin/media','/admin/media/review','/admin/media/11111111-1111-4111-8111-111111111111/preview','/admin/settings','/admin/localities','/admin/staff']) {
   const response = await fetch(new URL(route,origin),{redirect:'manual'}); await response.text();
   const privateCache = Boolean(response.headers.get('cache-control')?.includes('no-store'));
   results.push({ route, status:response.status, privateCache, passed:response.status===307 && response.headers.get('location')==='/admin/login' && privateCache });
+}
+for (const variant of ['medium', 'original']) {
+  const route = `/media/11111111-1111-4111-8111-111111111111/${variant}`;
+  const response = await fetch(new URL(route,origin),{redirect:'manual'});
+  await response.arrayBuffer();
+  const privateCache = Boolean(response.headers.get('cache-control')?.includes('no-store'));
+  results.push({ route, status:response.status, privateCache, passed:response.status===404 && privateCache });
 }
 {
   const route = '/member';
@@ -33,9 +42,16 @@ for (const route of ['/admin','/admin/clubs','/admin/content','/admin/events/new
   const target = destination ? new URL(destination, origin) : null;
   results.push({ route, status:response.status, privateCache, passed:response.status===307 && target?.origin===origin.origin && target.pathname==='/member/sign-in' && target.searchParams.get('returnTo')==='/member' && privateCache });
 }
-for (const route of ['/images/rdta-logo.jpg','/images/taekwondo-gear.webp','/icon.jpg','/apple-icon.jpg']) {
+{
+  const route = '/images/taekwondo-equipment-illustration.webp';
   const response = await fetch(new URL(route,origin)); const bytes=await response.arrayBuffer();
   results.push({route,status:response.status,passed:response.status===200 && response.headers.get('content-type')?.startsWith('image/')===true && bytes.byteLength>0});
+}
+for (const route of ['/images/rdta-logo.jpg', '/icon.jpg', '/apple-icon.jpg']) {
+  const response = await fetch(new URL(route, origin));
+  const contentType = response.headers.get('content-type');
+  await response.arrayBuffer();
+  results.push({ route, status: response.status, passed: response.status === 404 && !contentType?.startsWith('image/') });
 }
 const sitemap=await fetch(new URL('/sitemap.xml',origin)); const xml=await sitemap.text();
 results.push({route:'/sitemap.xml',status:sitemap.status,passed:sitemap.status===200 && !/<loc>[^<]*\/admin/.test(xml) && !xml.includes('workflow-test')});
