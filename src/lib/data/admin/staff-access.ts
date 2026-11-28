@@ -1,10 +1,11 @@
 import "server-only";
 
 import { z } from "zod";
-import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { getAuthenticatedConvexServerClient } from "@/lib/convex/server";
+import { api } from "../../../../convex/_generated/api";
 
 const StaffAccessListSchema = z.array(z.object({
-  user_id: z.string().uuid(),
+  user_id: z.string().min(1).max(100),
   display_name: z.string().min(1).max(120),
   role: z.enum(["editor", "admin"]),
   is_active: z.boolean(),
@@ -14,16 +15,20 @@ const StaffAccessListSchema = z.array(z.object({
 
 export type ManagedStaffAccess = z.infer<typeof StaffAccessListSchema>[number];
 
-type RpcClient = {
-  rpc(name: string, args?: Record<string, never>): Promise<{ data: unknown; error: { message?: string } | null }>;
-};
-
 export async function listStaffAccess(): Promise<ManagedStaffAccess[]> {
-  const client = await getSupabaseServerClient();
-  if (!client) throw new Error("staff_access_unavailable");
-  const { data, error } = await (client as unknown as RpcClient).rpc("admin_list_staff_access", {});
-  if (error) throw new Error("staff_access_unavailable");
-  const parsed = StaffAccessListSchema.safeParse(data);
-  if (!parsed.success) throw new Error("staff_access_invalid_response");
-  return parsed.data;
+  const convex = await getAuthenticatedConvexServerClient();
+  if (convex) {
+    const data = await convex.query(api.staff.listStaffAccess, {});
+    const parsed = StaffAccessListSchema.safeParse(data.map((user) => ({
+      user_id: user.userId,
+      display_name: user.displayName ?? "RDTA staff",
+      role: user.role,
+      is_active: user.isActive,
+      provisioned_at: new Date(user.provisionedAt ?? 0).toISOString(),
+      revoked_at: user.revokedAt === null ? null : new Date(user.revokedAt ?? 0).toISOString(),
+    })));
+    if (!parsed.success) throw new Error("staff_access_invalid_response");
+    return parsed.data;
+  }
+  throw new Error("staff_access_unavailable");
 }

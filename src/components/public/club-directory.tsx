@@ -100,7 +100,6 @@ export function ClubDirectory({
             <ul className="club-card-grid">
               {result.items.map((club) => (
                 <li className="club-card" key={club.slug}>
-                  <div aria-hidden="true" className="club-card__fallback"><span>TAEKWONDO</span></div>
                   <div className="club-card__content">
                     <p className="club-card__locality">{club.locality}</p>
                     <h3><Link href={`/clubs/${club.slug}`}>{club.name}</Link></h3>

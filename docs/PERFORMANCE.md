@@ -1,9 +1,9 @@
 # Public page data caching
 
-Public database reads use a short Next.js server cache so repeat visits do not
-wait on the same Supabase query each time. The cached functions are restricted
-to published public records and use the anonymous publishable client. Admin,
-draft, review, authentication, and member data are not cached by this layer.
+Public content reads use a short Next.js server cache to avoid repeating the
+same Convex queries on every visit. The cached functions are restricted to
+published public records. Admin, draft, review, authentication, and member data
+are not cached by this layer.
 
 ## Freshness
 
@@ -18,7 +18,7 @@ draft, review, authentication, and member data are not cached by this layer.
   behavior.
 
 This reduces repeat database round trips; it cannot guarantee zero load time.
-First visits still depend on the deployed server, Supabase response time, the
+First visits still depend on the deployed server, Convex response time, the
 visitor's network, and the requested page assets.
 
 ## Page response
@@ -40,4 +40,4 @@ request in the timing sample returned its initial response in about 53 ms;
 subsequent public and sign-in route responses generally arrived in 15–35 ms
 on the same machine. These local figures verify the project is
 responsive in this environment; they do not predict hosted performance or
-Supabase/network latency for visitors.
+Convex/network latency for visitors.

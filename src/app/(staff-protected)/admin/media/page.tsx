@@ -5,8 +5,8 @@ import { GalleryUploadForm } from "@/components/admin/gallery-upload-form";
 import { PendingSubmitButton } from "@/components/admin/pending-submit-button";
 import { requireStaffCapability } from "@/lib/auth/staff-context";
 import { processGalleryUpload } from "@/lib/data/admin/gallery-processing-actions";
-import { getSupabaseMediaClient } from "@/lib/supabase/media-server";
-import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { getAuthenticatedConvexServerClient } from "@/lib/convex/server";
+import { api } from "../../../../../convex/_generated/api";
 
 export const metadata: Metadata = { title: "Gallery uploads", robots: { index: false, follow: false } };
 export const maxDuration = 60;
@@ -23,7 +23,7 @@ const uploadStatus: Record<z.infer<typeof uploadState>, string> = {
 };
 
 const Uploads = z.array(z.object({
-  asset_id: z.uuid(), title: z.string(), state: uploadState,
+  asset_id: z.string(), title: z.string(), state: uploadState,
 }));
 
 const processingFeedback = z.enum(["ready", "failed", "busy", "rejected", "missing", "unavailable", "unknown"]);
@@ -39,11 +39,12 @@ const feedback = {
 
 export default async function AdminMediaPage({ searchParams }: PageProps<"/admin/media">) {
   const { staff } = await requireStaffCapability("content:draft");
-  const client = await getSupabaseServerClient();
-  const result = await client?.rpc("editor_list_my_gallery_uploads");
-  const uploads = Uploads.safeParse(result && !result.error ? result.data : null);
+  const client = await getAuthenticatedConvexServerClient();
+  let result: unknown = null;
+  try { if (client) result = await client.query(api.gallery.myUploads, {}); } catch { result = null; }
+  const uploads = Uploads.safeParse(result);
   const processingResult = processingFeedback.safeParse((await searchParams).result);
-  const processingConfigured = getSupabaseMediaClient() !== null;
+  const processingConfigured = client !== null;
 
   return (
     <section className="editorial-page">

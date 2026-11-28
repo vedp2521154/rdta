@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
-import { ThemeSelector } from "@/components/theme/theme-selector";
 import { AssociationLogo } from "@/components/ui/association-logo";
 import { DESKTOP_NAV_QUERY, isActivitySection, isNavigationSection } from "@/lib/navigation";
 
@@ -158,8 +157,6 @@ export function SiteHeader({ associationName = "Ranchi District Taekwondo Associ
             </Link>
           ))}
         </nav>
-
-        <div className="public-header__appearance"><ThemeSelector /></div>
       </div>
     </header>
   );

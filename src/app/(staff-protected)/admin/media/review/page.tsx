@@ -5,7 +5,8 @@ import { PendingSubmitButton } from "@/components/admin/pending-submit-button";
 import { requireStaffCapability } from "@/lib/auth/staff-context";
 import { approveGalleryMedia, withdrawGalleryMedia } from "@/lib/data/admin/gallery-review-actions";
 import { GALLERY_CATEGORIES } from "@/lib/domain/gallery-upload";
-import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { getAuthenticatedConvexServerClient } from "@/lib/convex/server";
+import { api } from "../../../../../../convex/_generated/api";
 
 export const metadata: Metadata = { title: "Gallery review", robots: { index: false, follow: false } };
 
@@ -36,9 +37,10 @@ export default async function GalleryReviewPage({ searchParams }: PageProps<"/ad
   const status = reviewStatus.safeParse(query.status).data ?? "ready";
   const page = reviewPage.safeParse(query.page).data ?? 1;
   const notice = reviewResult.safeParse(query.result);
-  const client = await getSupabaseServerClient();
-  const result = await client?.rpc("admin_list_gallery_review", { p_status: status, p_page: page });
-  const photos = reviewRows.safeParse(result && !result.error ? result.data : null);
+  const client = await getAuthenticatedConvexServerClient();
+  let result: unknown = null;
+  try { if (client) result = await client.query(api.gallery.listForReview, { status, page }); } catch { result = null; }
+  const photos = reviewRows.safeParse(result);
 
   return (
     <section className="editorial-page">

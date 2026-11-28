@@ -15,21 +15,14 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test:unit": "node --experimental-strip-types --test tests/unit/*.test.mts",
-    "db:start": "supabase start",
-    "db:stop": "supabase stop",
-    "db:reset": "supabase db reset --local",
-    "db:test": "supabase test db --local",
-    "db:check": "node --experimental-strip-types scripts/check-supabase.mts",
-    "db:types": "node scripts/generate-db-types.mjs",
-    "db:types:linked": "node scripts/generate-db-types.mjs --linked",
-    "db:test:linked": "node scripts/test-linked-database.mjs",
+    "convex:dev": "convex dev",
     "check:routes": "node scripts/check-routes.mjs",
     "content:audit": "node scripts/audit-public-content.mjs"
   },
   "dependencies": {
-    "@supabase/ssr": "0.12.7",
-    "@supabase/supabase-js": "2.117.3",
+    "@convex-dev/auth": "^2.1.0",
     "@vercel/analytics": "2.0.1",
+    "convex": "^1.51.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -45,7 +38,6 @@
     "eslint": "10.15.0",
     "eslint-config-next": "16.4.6",
     "postcss": "8.5.29",
-    "supabase": "2.120.0",
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3"
   }

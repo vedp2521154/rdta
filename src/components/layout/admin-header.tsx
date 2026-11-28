@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { ThemeSelector } from "@/components/theme/theme-selector";
-import { signOutAction } from "@/lib/auth/actions";
 import type { StaffAccess } from "@/lib/auth/staff-context";
 import { AdminNavigation } from "@/components/layout/admin-navigation";
 
@@ -16,8 +14,7 @@ export function AdminHeader({ staff }: { staff: StaffAccess }) {
         </div>
         <AdminNavigation isAdmin={staff.role === "admin"} />
         <div className="action-row">
-          <ThemeSelector />
-          <form action={signOutAction}><button className="button-secondary" type="submit">Sign out</button></form>
+          <form action="/auth/signout" method="post"><input name="next" type="hidden" value="/" /><button className="button-secondary" type="submit">Sign out</button></form>
         </div>
       </div>
     </header>

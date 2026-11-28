@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireStaffCapability } from "@/lib/auth/staff-context";
 import { validateAchievement } from "@/lib/domain/achievements";
-import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { getAuthenticatedConvexServerClient } from "@/lib/convex/server";
+import { api } from "../../../../convex/_generated/api";
 import { invalidatePublicContentCache } from "@/lib/data/public/cache";
 
 type Client = { rpc(name: string, args?: Record<string, unknown>): Promise<{ data: unknown; error: { code?: string } | null }> };
@@ -22,7 +23,31 @@ function parse(form: FormData) {
     media_id: value(form, "mediaId") || null,
   });
 }
-async function rpcClient() { const client = await getSupabaseServerClient(); return client ? client as unknown as Client : null; }
+async function rpcClient() {
+  const convex = await getAuthenticatedConvexServerClient();
+  if (convex) return {
+    async rpc(name: string, args: Record<string, unknown> = {}) {
+      try {
+        let data: unknown = null;
+        if (name === "editor_create_achievement_draft") data = await convex.mutation(api.achievementWrites.createDraft, { entityId: args.p_entity_id as string | null, expectedPublicVersion: args.p_expected_public_version as number | null, payload: args.p_payload });
+        else if (name === "editor_save_achievement_draft") data = await convex.mutation(api.achievementWrites.saveDraft, { revisionId: args.p_revision_id as string, expectedVersion: args.p_expected_version as number, payload: args.p_payload });
+        else if (name === "editor_submit_achievement_revision") data = await convex.mutation(api.achievementWrites.submitDraft, { revisionId: args.p_revision_id as string, expectedVersion: args.p_expected_version as number });
+        else if (name === "editor_attach_achievement_evidence") await convex.mutation(api.achievementWrites.revisionOperation, { revisionId: args.p_revision_id as string, expectedVersion: args.p_expected_version as number, operation: "attach-evidence", sourceSummary: args.p_source_summary as string, reference: args.p_reference as string | null });
+        else if (name === "editor_reopen_achievement_revision") await convex.mutation(api.achievementWrites.revisionOperation, { revisionId: args.p_revision_id as string, expectedVersion: args.p_expected_version as number, operation: "reopen" });
+        else if (name === "admin_record_achievement_review") await convex.mutation(api.achievementWrites.revisionOperation, { revisionId: args.p_revision_id as string, expectedVersion: args.p_expected_version as number, operation: "review", sourceSummary: args.p_source_summary as string, reference: args.p_reference as string | null, verificationStatus: args.p_verification_status as "pending" | "approved" | "denied", permissionStatus: args.p_permission_status as "not_applicable" | "pending" | "approved" | "denied" });
+        else if (name === "admin_reject_achievement_revision") await convex.mutation(api.achievementWrites.revisionOperation, { revisionId: args.p_revision_id as string, expectedVersion: args.p_expected_version as number, operation: "reject", reason: args.p_reason as string });
+        else if (name === "admin_publish_achievement_revision") data = await convex.mutation(api.achievementWrites.publish, { revisionId: args.p_revision_id as string, expectedVersion: args.p_expected_version as number, expectedPublicVersion: args.p_expected_public_version as number });
+        else if (name === "admin_set_achievement_visibility") await convex.mutation(api.achievementWrites.setVisibility, { entityId: args.p_entity_id as string, expectedPublicVersion: args.p_expected_public_version as number, operation: args.p_operation as "unpublish" | "archive" | "unarchive" });
+        else return { data: null, error: { code: "42883" } };
+        return { data, error: null };
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "";
+        return { data: null, error: { code: message.includes("conflict") || message.includes("changed_reload") ? "40001" : "23514" } };
+      }
+    },
+  } satisfies Client;
+  return null;
+}
 const editPath = (id: string, result: string) => `/admin/achievements/revisions/${encodeURIComponent(id)}?result=${encodeURIComponent(result)}`;
 function invalidate(slug = "") { invalidatePublicContentCache(); revalidatePath("/"); revalidatePath("/achievements"); revalidatePath("/achievements/[slug]", "page"); revalidatePath("/sitemap.xml"); if (slug) revalidatePath(`/achievements/${encodeURIComponent(slug)}`); }
 

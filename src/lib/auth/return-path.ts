@@ -45,20 +45,3 @@ export function getSiteOrigin() {
     return null;
   }
 }
-
-export function authCallbackUrl(next: string) {
-  const origin = getSiteOrigin();
-  if (!origin) return null;
-  const url = new URL("/auth/callback", origin);
-  url.searchParams.set("next", safeReturnPath(next, "/admin/recovery"));
-  return url.toString();
-}
-
-export function visitorAuthCallbackUrl(next: string) {
-  const origin = getSiteOrigin();
-  if (!origin) return null;
-  const url = new URL("/auth/callback", origin);
-  url.searchParams.set("flow", "visitor");
-  url.searchParams.set("next", safeVisitorReturnPath(next));
-  return url.toString();
-}

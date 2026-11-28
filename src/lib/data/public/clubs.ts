@@ -1,7 +1,8 @@
 import "server-only";
 
 import { CLUB_DIRECTORY_PAGE_SIZE, clubContactActions, isClubVerificationOverdue } from "@/lib/domain/clubs";
-import { getSupabasePublicClient } from "@/lib/supabase/public";
+import { api } from "../../../../convex/_generated/api";
+import { getConvexServerClient } from "@/lib/convex/server";
 import { getPublicSiteProfile } from "@/lib/data/public/public-content";
 import { cachePublicRead } from "@/lib/data/public/cache";
 
@@ -77,15 +78,10 @@ function looksLikeSample(...parts: (string | null)[]): boolean {
 export const getEnabledClubLocalities = cachePublicRead("public-enabled-club-localities-v1", async (): Promise<
   { status: "available"; localities: ClubLocalityOption[] } | { status: "unavailable" }
 > => {
-  const client = getSupabasePublicClient();
+  const client = getConvexServerClient();
   if (!client) return { status: "unavailable" };
   try {
-    const { data, error } = await client
-      .from("localities")
-      .select("label,slug")
-      .eq("enabled", true)
-      .order("label", { ascending: true });
-    if (error || !data) return { status: "unavailable" };
+    const data = await client.query(api.public.enabledLocalities, {});
     const localities = data.flatMap((row) => {
       const label = cleanText(row.label, 120);
       const slug = cleanText(row.slug, 100);
@@ -103,17 +99,16 @@ async function loadPublicClubDirectory(options: {
   page: number;
   pageSize?: number;
 }): Promise<ClubDirectoryResult> {
-  const client = getSupabasePublicClient();
+  const client = getConvexServerClient();
   if (!client) return { status: "unavailable" };
   const pageSize = Math.max(1, Math.min(options.pageSize ?? CLUB_DIRECTORY_PAGE_SIZE, CLUB_DIRECTORY_PAGE_SIZE));
   try {
-    const { data, error } = await client.rpc("search_public_clubs", {
-      p_query: options.query,
-      p_locality_slug: options.locality || undefined,
-      p_page: options.page,
-      p_page_size: pageSize,
+    const data = await client.query(api.public.directory, {
+      query: options.query,
+      locality: options.locality,
+      page: options.page,
+      pageSize,
     });
-    if (error) return { status: "unavailable" };
     const result = record(data);
     const rawItems = result?.items;
     if (!result || !Array.isArray(rawItems)) return { status: "unavailable" };
@@ -164,39 +159,30 @@ export async function getPublicClubDirectory(options: {
 
 export const getPublicClubDetail = cachePublicRead("public-club-detail-v2", async (slug: string, now: Date = new Date()): Promise<ClubDetailResult> => {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return { status: "missing" };
-  const client = getSupabasePublicClient();
+  const client = getConvexServerClient();
   if (!client) return { status: "unavailable" };
 
   try {
-    const { data, error } = await client
-      .from("clubs")
-      .select("slug,name,locality_id,address,phone_e164,whatsapp_e164,email_public,directions_url,description,joining_instructions,schedule,eligibility_text,coach_summary,cover_media_id,club_state,last_verified_on")
-      .eq("slug", slug)
-      .eq("publication_state", "published")
-      .maybeSingle();
-    if (error) return { status: "unavailable" };
+    const data = await client.query(api.public.clubDetail, { slug });
     if (!data) return { status: "missing" };
+    const clubData = data as Record<string, unknown>;
 
-    const [localityResult, profileResult] = await Promise.all([
-      client.from("localities").select("label").eq("id", data.locality_id).eq("enabled", true).maybeSingle(),
-      getPublicSiteProfile(),
-    ]);
-    if (localityResult.error) return { status: "unavailable" };
-    const localityData = localityResult.data;
+    const profileResult = await getPublicSiteProfile();
+    const localityData = { label: clubData.locality };
     const profile = profileResult.status === "available" ? profileResult.profile : null;
     const associationContact = profile?.publicContact
       ?? profile?.phoneNumbers[0]
       ?? profile?.email
       ?? null;
-    const state = data.club_state === "inactive" ? "inactive" : "active";
+    const state = clubData.club_state === "inactive" ? "inactive" : "active";
     const clubInputs = {
-      name: cleanText(data.name, 160) ?? "",
-      phone_e164: data.phone_e164,
-      whatsapp_e164: data.whatsapp_e164,
-      email_public: data.email_public,
-      directions_url: data.directions_url,
+      name: cleanText(clubData.name, 160) ?? "",
+      phone_e164: clubData.phone_e164,
+      whatsapp_e164: clubData.whatsapp_e164,
+      email_public: clubData.email_public,
+      directions_url: clubData.directions_url,
     };
-    const lastVerifiedOn = cleanText(data.last_verified_on, 10) ?? "";
+    const lastVerifiedOn = cleanText(clubData.last_verified_on, 10) ?? "";
 
     return {
       status: "found",
@@ -204,17 +190,17 @@ export const getPublicClubDetail = cachePublicRead("public-club-detail-v2", asyn
         slug,
         name: clubInputs.name,
         locality: cleanText(localityData?.label, 120),
-        address: cleanText(data.address, 500) ?? "",
-        phoneE164: cleanText(data.phone_e164, 20),
-        whatsappE164: cleanText(data.whatsapp_e164, 20),
-        email: cleanText(data.email_public, 254),
-        directionsUrl: cleanText(data.directions_url, 2048),
-        description: cleanText(data.description, 4000),
-        joiningInstructions: cleanText(data.joining_instructions, 2000),
-        schedule: data.schedule,
-        eligibility: cleanText(data.eligibility_text, 1000),
-        coachSummary: cleanText(data.coach_summary, 1000),
-        coverMediaId: data.cover_media_id,
+        address: cleanText(clubData.address, 500) ?? "",
+        phoneE164: cleanText(clubData.phone_e164, 20),
+        whatsappE164: cleanText(clubData.whatsapp_e164, 20),
+        email: cleanText(clubData.email_public, 254),
+        directionsUrl: cleanText(clubData.directions_url, 2048),
+        description: cleanText(clubData.description, 4000),
+        joiningInstructions: cleanText(clubData.joining_instructions, 2000),
+        schedule: clubData.schedule,
+        eligibility: cleanText(clubData.eligibility_text, 1000),
+        coachSummary: cleanText(clubData.coach_summary, 1000),
+        coverMediaId: typeof clubData.cover_media_id === "string" ? clubData.cover_media_id : null,
         state,
         lastVerifiedOn,
         verificationOverdue: isClubVerificationOverdue(lastVerifiedOn, now),

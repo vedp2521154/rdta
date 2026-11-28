@@ -23,7 +23,7 @@ export default function AdminPreviewPage() {
     <AuthPage backHref="/admin/login" backLabel="Back to staff sign in" title="Admin interface preview">
       <p className="form-message" data-kind="warning" role="status">
         Read-only preview for local development. This does not sign you in, load private records,
-        or enable any admin actions. Real staff access still requires Supabase sign-in and MFA.
+        or enable any admin actions. Real staff access requires an active Convex staff role and a device passkey.
       </p>
       <div aria-label="Staff dashboard sections" className="admin-preview-grid">
         {sections.map((section) => (

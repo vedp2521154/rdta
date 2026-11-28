@@ -6,7 +6,10 @@ import { saveSiteSettingsDraftAction, submitSiteSettingsDraftAction } from "@/li
 import { PendingSubmitButton } from "@/components/admin/pending-submit-button";
 
 const fields = [
-  ["association_name", "Official association name", 180], ["mission", "Mission", 3000], ["about", "About text", 6000],
+  ["association_name", "Official association name", 180],
+  ["home_hero_title", "Homepage headline (optional)", 100],
+  ["home_hero_description", "Homepage introduction (optional)", 360],
+  ["mission", "Mission", 3000], ["about", "About text", 6000],
   ["history", "Verified history", 6000], ["affiliation_wording", "Verified affiliation wording", 2000],
   ["public_contact", "Additional public contact details", 240], ["public_address", "Approved public address", 500],
   ["privacy_text", "Privacy text", 12000], ["privacy_version", "Privacy version", 40],
@@ -64,8 +67,8 @@ export function SiteSettingsForm({ revisionId, revisionVersion, publicVersion, c
   const attributes = (key: string) => errors[key] ? { id: `settings-${key}`, "aria-invalid": true as const, "aria-describedby": `settings-${key}-error` } : { id: `settings-${key}` };
   return <form action={saveSiteSettingsDraftAction} className="form-stack editorial-form settings-form" onChange={() => setDirty(true)} onSubmit={check}>
     <input name="revisionId" type="hidden" value={revisionId} /><input name="revisionVersion" type="hidden" value={revisionVersion} /><input name="publicVersion" type="hidden" value={publicVersion} />
-    <p className="editorial-subtle">These values remain private until the administrator publishes the submitted revision. Enter only approved facts. Rich content is plain text with paragraphs; HTML is not accepted.</p>
-    {fields.map(([key, label, max]) => <label className="form-field" key={key}><span>{label}{key === "association_name" || key === "privacy_version" ? <strong> Required for publication</strong> : null}</span>{key === "mission" || key === "about" || key === "history" || key === "affiliation_wording" || key === "privacy_text" ? <textarea className="form-control" maxLength={max} name={key} rows={key === "privacy_text" ? 8 : 4} defaultValue={content[key] ?? ""} {...attributes(key)} /> : <input className="form-control" maxLength={max} name={key} defaultValue={content[key] ?? ""} {...attributes(key)} />}{error(key)}</label>)}
+    <p className="editorial-subtle">These values remain private until the administrator publishes the submitted revision. Enter only approved facts. Homepage copy is optional; leave it blank to use the standard copy. Rich content is plain text with paragraphs; HTML is not accepted.</p>
+    {fields.map(([key, label, max]) => <label className="form-field" key={key}><span>{label}{key === "association_name" || key === "privacy_version" ? <strong> Required for publication</strong> : null}</span>{key === "mission" || key === "about" || key === "history" || key === "affiliation_wording" || key === "privacy_text" || key === "home_hero_description" ? <textarea className="form-control" maxLength={max} name={key} rows={key === "privacy_text" ? 8 : 4} defaultValue={content[key] ?? ""} {...attributes(key)} /> : <input className="form-control" maxLength={max} name={key} defaultValue={content[key] ?? ""} {...attributes(key)} />}{error(key)}</label>)}
     <div className="editorial-field-grid">
       <label className="form-field"><span>Public phone</span><input className="form-control" inputMode="tel" maxLength={24} name="phone_e164" defaultValue={content.phone_e164 ?? ""} {...attributes("phone_e164")} />{error("phone_e164")}</label>
       <label className="form-field"><span>Public WhatsApp</span><input className="form-control" inputMode="tel" maxLength={24} name="whatsapp_e164" defaultValue={content.whatsapp_e164 ?? ""} {...attributes("whatsapp_e164")} />{error("whatsapp_e164")}</label>

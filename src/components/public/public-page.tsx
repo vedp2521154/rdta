@@ -92,7 +92,34 @@ export function CollectionView({
     );
   }
 
+  if (collection === "gallery") return <GalleryGrid items={result.items} />;
+
   return <SummaryList items={result.items} />;
+}
+
+function GalleryGrid({ items }: { items: PublicSummary[] }) {
+  return (
+    <ul className="gallery-grid">
+      {items.map((item) => (
+        <li className="gallery-card" key={item.key}>
+          {item.photo ? (
+            <figure className="gallery-card__figure">
+              <Image alt={item.photo.alt} height={640} src={item.photo.src} unoptimized width={960} />
+              {item.detail ? <figcaption>{item.detail}</figcaption> : null}
+            </figure>
+          ) : null}
+          <div className="gallery-card__content">
+            <div className="gallery-card__title-line">
+              <h2>{item.href ? <Link href={item.href}>{item.title}</Link> : item.title}</h2>
+              {item.isSample ? <span className="sample-label">Local sample</span> : null}
+            </div>
+            {!item.photo && item.detail ? <p>{item.detail}</p> : null}
+            {item.meta ? <p className="gallery-card__meta">{item.meta}</p> : null}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export function SummaryList({ items, headingLevel = 2 }: { items: PublicSummary[]; headingLevel?: 2 | 3 }) {
