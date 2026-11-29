@@ -1,0 +1,276 @@
+{
+  "date": "2026-11-29",
+  "productionBuild": true,
+  "port": "3001",
+  "results": [
+    {
+      "route": "/",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/about",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/about back navigation",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/contact",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/contact back navigation",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/privacy",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/privacy back navigation",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/clubs",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/clubs back navigation",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/events",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/events back navigation",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/notices",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/notices back navigation",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/achievements",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/achievements back navigation",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/gallery",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/gallery back navigation",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/admin/login",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/admin/login back navigation",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/admin/recovery",
+      "status": 307,
+      "passed": true
+    },
+    {
+      "route": "/admin/recovery sends users to staff sign in",
+      "status": 307,
+      "passed": true
+    },
+    {
+      "route": "/admin/mfa",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/admin/mfa sends users to staff sign in",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/member/sign-in",
+      "status": 307,
+      "passed": true
+    },
+    {
+      "route": "/member/sign-in retires visitor sign in",
+      "status": 307,
+      "passed": true
+    },
+    {
+      "route": "/clubs/milestone-8-not-published",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/events/milestone-8-not-published",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/notices/milestone-8-not-published",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/events/milestone-8-not-published/register",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "route": "/admin",
+      "status": 200,
+      "privateCache": true,
+      "passed": true
+    },
+    {
+      "route": "/admin/clubs",
+      "status": 200,
+      "privateCache": true,
+      "passed": true
+    },
+    {
+      "route": "/admin/content",
+      "status": 200,
+      "privateCache": true,
+      "passed": true
+    },
+    {
+      "route": "/admin/events/new",
+      "status": 200,
+      "privateCache": true,
+      "passed": true
+    },
+    {
+      "route": "/admin/notices/new",
+      "status": 200,
+      "privateCache": true,
+      "passed": true
+    },
+    {
+      "route": "/admin/achievements/new",
+      "status": 200,
+      "privateCache": true,
+      "passed": true
+    },
+    {
+      "route": "/admin/media",
+      "status": 200,
+      "privateCache": true,
+      "passed": true
+    },
+    {
+      "route": "/admin/media/review",
+      "status": 200,
+      "privateCache": true,
+      "passed": true
+    },
+    {
+      "route": "/admin/media/11111111-1111-4111-8111-111111111111/preview",
+      "status": 404,
+      "privateCache": true,
+      "passed": true
+    },
+    {
+      "route": "/admin/settings",
+      "status": 200,
+      "privateCache": true,
+      "passed": true
+    },
+    {
+      "route": "/admin/localities",
+      "status": 200,
+      "privateCache": true,
+      "passed": true
+    },
+    {
+      "route": "/admin/staff",
+      "status": 200,
+      "privateCache": true,
+      "passed": true
+    },
+    {
+      "route": "/media/11111111-1111-4111-8111-111111111111/medium",
+      "status": 404,
+      "privateCache": true,
+      "passed": true
+    },
+    {
+      "route": "/media/11111111-1111-4111-8111-111111111111/original",
+      "status": 404,
+      "privateCache": true,
+      "passed": true
+    },
+    {
+      "route": "/member",
+      "status": 307,
+      "passed": true
+    },
+    {
+      "route": "/images/taekwondo-equipment-illustration.webp",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/images/rdta-logo.jpg",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "route": "/icon.jpg",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "route": "/apple-icon.jpg",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "route": "/sitemap.xml",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "/robots.txt",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "route": "security and indexing defaults",
+      "status": 200,
+      "passed": true
+    }
+  ]
+}

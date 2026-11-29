@@ -23,6 +23,6 @@ Use the semantic CSS custom properties in `src/app/globals.css` instead of hard-
 
 Shared spacing (`--space-*`, `--space-page`), widths (`--content-width`, `--reading-width`), radii (`--radius-card`, `--radius-control`) and system sans-serif typography keep the interface consistent. The fallback font stack uses Segoe UI and platform fonts, with no downloaded font files or separate font license. Preserve reduced-motion behavior, readable contrast, keyboard focus and reflow at 320px, 360px and desktop widths. Use a currently published RDTA gallery photo for the homepage feature when one is available; retain the local illustration as the fallback. Do not invert logos or photographs.
 
-The site has no appearance selector, theme persistence cookie, or system-driven dark mode. Keep the same fixed palette on public, authentication, visitor and staff routes.
+The site has no appearance selector, theme persistence cookie, or system-driven dark mode. Keep the same fixed palette on public, authentication and staff routes.
 
 See [AGENCY_READINESS.md](AGENCY_READINESS.md) for accessibility review status and outstanding manual viewport, keyboard, screen-reader and zoom checks.

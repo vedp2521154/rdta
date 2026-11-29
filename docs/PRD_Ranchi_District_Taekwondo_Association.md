@@ -274,7 +274,7 @@ Publication state is independent of operational state (`scheduled`, `postponed`,
 
 ### FR-11 — Consistent institutional visual design
 
-- Public pages, authentication screens, visitor pages and staff tools use one consistent light palette and shared semantic color tokens.
+- Public pages, staff authentication screens and staff tools use one consistent light palette and shared semantic color tokens.
 - The RDTA palette uses navy and blue with restrained saffron and green accents. The design may take cues from public information portals but must not imply government ownership or endorsement.
 - Do not provide a theme selector, save an appearance preference cookie, or change colors based on the operating-system appearance setting.
 - Preserve readable contrast, visible keyboard focus, reduced-motion behavior and the original appearance of photographs and logos.

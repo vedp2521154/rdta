@@ -20,7 +20,7 @@
     "content:audit": "node scripts/audit-public-content.mjs"
   },
   "dependencies": {
-    "@convex-dev/auth": "^2.1.0",
+    "@clerk/nextjs": "^7.10.10",
     "@vercel/analytics": "2.0.1",
     "convex": "^1.51.0",
     "next": "16.4.6",

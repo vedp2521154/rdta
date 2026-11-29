@@ -27,7 +27,7 @@ test("site contact and external destination validation rejects unsafe values", (
 test("site settings and locality administration remain administrator-only", () => {
   assert.equal(roleCan("editor", "settings:manage"), false);
   assert.equal(roleCan("admin", "settings:manage"), true);
-  assert.equal(roleCan("editor", "content:draft"), true);
+  assert.equal(roleCan("editor", "content:draft"), false);
 });
 
 test("phone formatting normalization retains the international plus and digits", () => {

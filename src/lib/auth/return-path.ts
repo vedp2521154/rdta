@@ -14,21 +14,6 @@ export function safeReturnPath(value: string | null | undefined, fallback = "/ad
   return INTERNAL_DESTINATIONS.has(path) ? path : fallback;
 }
 
-const VISITOR_DESTINATIONS = new Set(["/member"]);
-
-/**
- * Visitor authentication is deliberately limited to the existing member landing
- * route until approved registered-only content routes are introduced.
- */
-export function safeVisitorReturnPath(value: string | null | undefined, fallback = "/member") {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
-    return fallback;
-  }
-
-  const path = value.split(/[?#]/, 1)[0];
-  return VISITOR_DESTINATIONS.has(path) ? path : fallback;
-}
-
 export function getSiteOrigin() {
   const configured = process.env.SITE_URL?.trim();
   const value = configured || (process.env.NODE_ENV === "development" ? "http://localhost:3000" : "");
