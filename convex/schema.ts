@@ -6,23 +6,31 @@ import { v } from "convex/values";
 export default defineSchema({
   users: defineTable({
     role: v.optional(v.union(v.literal("editor"), v.literal("admin"))),
-    accountType: v.optional(v.union(v.literal("visitor"), v.literal("staff"))),
+    accountType: v.optional(v.union(v.literal("unassigned"), v.literal("staff"))),
+    clerkUserId: v.optional(v.string()),
     displayName: v.optional(v.string()),
     isActive: v.boolean(),
     createdAt: v.number(),
     provisionedAt: v.optional(v.number()),
     revokedAt: v.optional(v.number()),
   }).index("by_role_and_active", ["role", "isActive"])
-    .index("by_account_type_and_creation", ["accountType", "createdAt"]),
+    .index("by_account_type_and_creation", ["accountType", "createdAt"])
+    .index("by_clerk_user_id", ["clerkUserId"]),
   staffAudit: defineTable({
     actorId: v.id("users"),
     targetId: v.id("users"),
-    action: v.union(v.literal("provisioned"), v.literal("role_changed"), v.literal("activated"), v.literal("deactivated")),
+    action: v.union(v.literal("provisioned"), v.literal("role_changed"), v.literal("activated"), v.literal("deactivated"), v.literal("auth_linked")),
     occurredAt: v.number(),
   }).index("by_target_and_time", ["targetId", "occurredAt"]),
   adminBootstrapClaims: defineTable({
     key: v.literal("initial_admin"),
     claimedBy: v.id("users"),
+    claimedAt: v.number(),
+  }).index("by_key", ["key"]),
+  authMigrationClaims: defineTable({
+    key: v.literal("legacy_admin_to_clerk"),
+    claimedBy: v.id("users"),
+    clerkUserId: v.string(),
     claimedAt: v.number(),
   }).index("by_key", ["key"]),
   sourceRows: defineTable({

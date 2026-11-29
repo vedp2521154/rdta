@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Suspense, type ReactNode } from "react";
 import { isPublicIndexingEnabled } from "@/lib/seo/metadata";
 import { getSiteOrigin } from "@/lib/auth/return-path";
-import { ConvexAuthNextjsServerProvider } from "@/lib/convexAuth";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -25,11 +24,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html data-scroll-behavior="smooth" lang="en">
       <body>
-        <Suspense>
-          <ConvexAuthNextjsServerProvider>
-            {children}
-          </ConvexAuthNextjsServerProvider>
-        </Suspense>
+        <Suspense>{children}</Suspense>
       </body>
     </html>
   );

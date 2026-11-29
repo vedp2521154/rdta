@@ -4,11 +4,34 @@ import { dirname, resolve } from 'node:path';
 const origin = new URL(process.argv[2] || 'http://localhost:3000');
 if (!['localhost','127.0.0.1','[::1]'].includes(origin.hostname) || origin.username || origin.password || origin.pathname !== '/') throw new Error('Use a local application origin');
 const results = [];
+function redirectDestination(response, html) {
+  const header = response.headers.get('location');
+  const streamed = html.match(/<meta id="__next-page-redirect"[^>]*content="1;url=([^\"]+)"/i)?.[1];
+  const destination = header || streamed;
+  return destination ? new URL(destination, origin) : null;
+}
+function passedRedirect(response, html, pathname, searchPrefix = '') {
+  const destination = redirectDestination(response, html);
+  return (response.status === 307 || response.status === 308 || (response.status === 200 && Boolean(destination)))
+    && destination?.origin === origin.origin
+    && destination.pathname === pathname
+    && destination.search.startsWith(searchPrefix);
+}
 for (const route of ['/', '/about', '/contact', '/privacy', '/clubs', '/events', '/notices', '/achievements', '/gallery', '/admin/login', '/admin/recovery', '/admin/mfa', '/member/sign-in']) {
-  const response = await fetch(new URL(route,origin)); const html = await response.text();
-  results.push({ route, status: response.status, passed: response.status === 200 && !html.includes('Synthetic local fact owner') && !html.includes('workflow-test-event') });
-  const expectedBackLabel = route === '/' ? null : route === '/admin/login' || route === '/member/sign-in' ? 'Back to website' : route === '/admin/recovery' || route === '/admin/mfa' ? 'Back to staff sign in' : 'Back to home';
+  const expectsRedirect = route === '/admin/recovery' || route === '/admin/mfa' || route === '/member/sign-in';
+  const response = await fetch(new URL(route,origin), { redirect: expectsRedirect ? 'manual' : 'follow' }); const html = await response.text();
+  const routePassed = expectsRedirect
+    ? (route === '/member/sign-in' ? passedRedirect(response, html, '/') : passedRedirect(response, html, '/admin/login'))
+    : response.status === 200 && !html.includes('Synthetic local fact owner') && !html.includes('workflow-test-event');
+  results.push({ route, status: response.status, passed: routePassed });
+  const expectedBackLabel = route === '/' ? null : route === '/admin/login' ? 'Back to website' : route === '/admin/recovery' || route === '/admin/mfa' || route === '/member/sign-in' ? null : 'Back to home';
   if (expectedBackLabel) results.push({ route: `${route} back navigation`, status: response.status, passed: response.status === 200 && html.includes(expectedBackLabel) });
+  if (route === '/admin/recovery' || route === '/admin/mfa') {
+    results.push({ route: `${route} sends users to staff sign in`, status: response.status, passed: passedRedirect(response, html, '/admin/login') });
+  }
+  if (route === '/member/sign-in') {
+    results.push({ route: `${route} retires visitor sign in`, status: response.status, passed: passedRedirect(response, html, '/') });
+  }
 }
 for (const route of ['/clubs/milestone-8-not-published','/events/milestone-8-not-published','/notices/milestone-8-not-published','/events/milestone-8-not-published/register']) {
   const response = await fetch(new URL(route,origin));
@@ -23,9 +46,10 @@ for (const route of ['/clubs/milestone-8-not-published','/events/milestone-8-not
   results.push({ route, status:response.status, passed:response.status===404 || streamedNotFound });
 }
 for (const route of ['/admin','/admin/clubs','/admin/content','/admin/events/new','/admin/notices/new','/admin/achievements/new','/admin/media','/admin/media/review','/admin/media/11111111-1111-4111-8111-111111111111/preview','/admin/settings','/admin/localities','/admin/staff']) {
-  const response = await fetch(new URL(route,origin),{redirect:'manual'}); await response.text();
+  const response = await fetch(new URL(route,origin),{redirect:'manual'}); const html = await response.text();
   const privateCache = Boolean(response.headers.get('cache-control')?.includes('no-store'));
-  results.push({ route, status:response.status, privateCache, passed:response.status===307 && response.headers.get('location')==='/admin/login' && privateCache });
+  const invalidPrivatePreview = route.includes('/admin/media/11111111-1111-4111-8111-111111111111/preview') && response.status === 404;
+  results.push({ route, status:response.status, privateCache, passed:(invalidPrivatePreview || passedRedirect(response, html, '/admin/login')) && privateCache });
 }
 for (const variant of ['medium', 'original']) {
   const route = `/media/11111111-1111-4111-8111-111111111111/${variant}`;
@@ -36,11 +60,8 @@ for (const variant of ['medium', 'original']) {
 }
 {
   const route = '/member';
-  const response = await fetch(new URL(route,origin),{redirect:'manual'}); await response.text();
-  const destination = response.headers.get('location');
-  const privateCache = Boolean(response.headers.get('cache-control')?.includes('no-store'));
-  const target = destination ? new URL(destination, origin) : null;
-  results.push({ route, status:response.status, privateCache, passed:response.status===307 && target?.origin===origin.origin && target.pathname==='/member/sign-in' && target.searchParams.get('returnTo')==='/member' && privateCache });
+  const response = await fetch(new URL(route,origin),{redirect:'manual'}); const html = await response.text();
+  results.push({ route, status:response.status, passed:passedRedirect(response, html, '/') });
 }
 {
   const route = '/images/taekwondo-equipment-illustration.webp';

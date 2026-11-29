@@ -1,16 +1,17 @@
 # RDTA project context
 
-Working reference for a future maintainer or Codex session. Last reviewed: 28 November 2026. This file contains no credentials. Verify the live Convex deployment before relying on any status here.
+Working reference for a future maintainer or Codex session. Last reviewed: 29 November 2026. This file contains no credentials. Verify the live Convex deployment before relying on any status here.
 
 ## Project and current state
 
 - Repository: https://github.com/vedp2521154/rdta . Earlier site work was merged to `main` through PR #1. This checkout is `codex/rdta-handover`; check Git status and remotes before making or pushing commits.
-- Stack: Next.js 16, React 19, TypeScript, Convex and Convex Auth. Read this repository's `AGENTS.md` and the relevant installed Next guide in `node_modules/next/dist/docs/` before changing Next.js code. Read the Convex skills and `convex/schema.ts` before editing Convex functions/schema.
+- Stack: Next.js 16, React 19, TypeScript, Clerk and Convex. Read this repository's `AGENTS.md` and the relevant installed Next guide in `node_modules/next/dist/docs/` before changing Next.js code. Read Convex auth docs and `convex/schema.ts` before editing Convex functions/schema.
 - Local run: `npm ci`, `npm run convex:dev`, then in a second terminal `npm run dev`. Public site: `http://localhost:3000`; staff login: `http://localhost:3000/admin/login`.
-- Local Convex auth uses username + passkey. `RDTA_INITIAL_ADMIN_SETUP_CODE` is in ignored `.env.local`; never print or commit it. The deployment variable is `INITIAL_ADMIN_SETUP_CODE`. It is intended for the one-time first-admin claim. The first admin must add and verify a backup admin, then remove the deployment variable.
-- Existing Convex development deployment: project `rdta-website-dev`, deployment `acoustic-fly-564`. Local passkey origin is `http://localhost:3000` with RP ID `localhost`.
+- Clerk auth code is wired locally. Selected development app: `app_3MmEwpOFU2ki2Ipp4JnAWunZLdR`; issuer `https://resolved-kodiak-9228.clerk.accounts.dev`. The issuer is set on Convex dev deployment `acoustic-fly-564` in project `rdta-website-dev`.
+- `RDTA_CLERK_ADMIN_MIGRATION_CODE` remains in ignored `.env.local`, and `CLERK_ADMIN_MIGRATION_CODE` remains on the development deployment; never print or commit either. The one-time link succeeded and the persistent claim record blocks reuse. Remove the unused code after a backup admin is established.
+- Local Clerk development keys and Clerk's Convex integration are configured; the intended admin's active role and dashboard access were verified. Production has not been changed.
 - All 754 exported database documents and all 48 storage objects (4,393,854 bytes) were copied to Convex and file SHA-256 checks matched. Current app reads/writes and auth/media runtime use Convex. See `docs/CONVEX_MIGRATION.md`.
-- Historical records are stored verbatim in indexed Convex `sourceRows` and `storageCopies`; this is not yet a fully normalized schema. Supabase passwords, sessions and TOTP factors were not portable; all users need new passkeys. Production domain/deployment, backup/restore and association acceptance remain outstanding.
+- Historical records are stored verbatim in indexed Convex `sourceRows` and `storageCopies`; this is not yet a fully normalized schema. Supabase and Convex Auth credentials/sessions are not portable; all staff need new Clerk accounts while existing Convex roles are preserved and linked. Production domain/deployment, backup/restore and association acceptance remain outstanding.
 - Supabase clients, CLI, SQL migrations, old setup guides and the one-time exporter were removed from this repository after the verified import. The original hosted project remains unchanged outside the repository as an optional rollback archive; the website does not connect to it.
 - No commit or GitHub push is authorized by the latest request; leave those to the user unless they ask.
 
@@ -20,7 +21,7 @@ Working reference for a future maintainer or Codex session. Last reviewed: 28 No
 | --- | --- |
 | Setup, commands and current backend overview | `README.md`, `.env.example` |
 | Convex migration, import counts and current limits | `docs/CONVEX_MIGRATION.md` |
-| Passkey setup, admin bootstrap, roles and handover | `docs/AUTH_SETUP.md` |
+| Clerk setup, administrator migration, roles and handover | `docs/AUTH_SETUP.md` |
 | Production ownership and launch review | `docs/AGENCY_READINESS.md` |
 | Gallery photo provenance, permissions and related news | `docs/PHOTO_SOURCE_REVIEW.md` |
 | Current visual design and fixed light palette | `docs/THEMING.md` |
@@ -45,4 +46,4 @@ The user confirmed permission to reuse official RDTA social photos and guardian 
 1. Check `git status --short` and current branch. Keep `.env.local`, setup codes, export snapshots and tokens private.
 2. Before Next edits, read the applicable local Next guide. Before Convex changes, read `convex/schema.ts`, `convex/_generated/ai/guidelines.md` if present, and the Convex expert/reviewer guidance.
 3. Run relevant checks: `npm run lint`, `npm run typecheck`, `npm run build`, `npx convex dev --once`, and `npm run content:audit`. Do not run tests unless requested.
-4. Before production launch: confirm association ownership, choose the production domain and deployment, enroll primary/backup admins on multiple passkeys, remove the bootstrap code, verify privacy/content/photo approvals, and test backup/restore plus public/admin Gallery access.
+4. Before production launch: confirm association ownership, choose the production domain and deployment, resolve the Clerk production MFA plan constraint (or select another free auth path), create separate primary/backup admin accounts, verify sign-in/recovery on desktop and mobile, remove the bootstrap code, verify privacy/content/photo approvals, and test backup/restore plus public/admin Gallery access.

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { StaffAccess } from "@/lib/auth/staff-context";
 import { AdminNavigation } from "@/components/layout/admin-navigation";
+import { ClerkSignOut } from "@/components/auth/clerk-sign-out";
 
 export function AdminHeader({ staff }: { staff: StaffAccess }) {
   return (
@@ -12,9 +13,9 @@ export function AdminHeader({ staff }: { staff: StaffAccess }) {
           </Link>
           <div className="staff-subtle">Staff dashboard · {staff.display_name}</div>
         </div>
-        <AdminNavigation isAdmin={staff.role === "admin"} />
+        <AdminNavigation />
         <div className="action-row">
-          <form action="/auth/signout" method="post"><input name="next" type="hidden" value="/" /><button className="button-secondary" type="submit">Sign out</button></form>
+          <ClerkSignOut />
         </div>
       </div>
     </header>

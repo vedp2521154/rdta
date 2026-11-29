@@ -20,7 +20,8 @@ const messages: Record<string, string> = {
 };
 
 const sections: [keyof SiteContent, string][] = [
-  ["association_name", "Official association name"], ["mission", "Mission"], ["about", "About"], ["history", "Verified history"],
+  ["association_name", "Official association name"], ["home_hero_title", "Homepage headline"], ["home_hero_description", "Homepage introduction"],
+  ["mission", "Mission"], ["about", "About"], ["history", "Verified history"],
   ["affiliation_wording", "Verified affiliation wording"], ["public_contact", "Additional contact"], ["phone_e164", "Phone"],
   ["whatsapp_e164", "WhatsApp"], ["public_email", "Email"], ["public_address", "Public address"],
   ["public_phone_numbers", "Additional public phone numbers"], ["directions_url", "Association directions"],
