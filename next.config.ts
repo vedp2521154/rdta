@@ -16,6 +16,9 @@ if (convexUrlValue) {
 }
 
 const nextConfig: NextConfig = {
+  images: {
+    qualities: [75, 92, 95],
+  },
   experimental: {
     agentUpgrade: "security",
   },

@@ -7,7 +7,7 @@ type HomePhoto = {
   photo: { src: string; alt: string };
 };
 
-export function HomePhotoRail({ photos }: { photos: HomePhoto[] }) {
+export function HomePhotoRail({ photos }: { photos: readonly HomePhoto[] }) {
   const shouldScroll = photos.length > 1;
 
   if (photos.length === 0) return null;
@@ -21,9 +21,9 @@ export function HomePhotoRail({ photos }: { photos: HomePhoto[] }) {
               <Image
                 alt={item.photo.alt}
                 fill
+                quality={92}
                 sizes="(max-width: 640px) 78vw, (max-width: 1000px) 38vw, 24vw"
                 src={item.photo.src}
-                unoptimized
               />
             </div>
             <figcaption>{item.title}</figcaption>
@@ -37,7 +37,7 @@ export function HomePhotoRail({ photos }: { photos: HomePhoto[] }) {
     <section aria-labelledby="home-photo-rail-title" aria-roledescription="carousel" className="home-photo-rail">
       <div className="home-photo-rail__heading">
         <div>
-          <p className="eyebrow">From the RDTA gallery</p>
+          <p className="eyebrow">RDTA photo archive</p>
           <h2 id="home-photo-rail-title">Moments from the Mat</h2>
         </div>
         <div className="home-photo-rail__controls">

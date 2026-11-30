@@ -1,18 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { Suspense } from "react";
 import { ContentState, PageSection, SummaryList } from "@/components/public/public-page";
 import { HomePhotoRail } from "@/components/public/home-photo-rail";
+import { HomeHeroCarousel } from "@/components/public/home-hero-carousel";
 import { getPublicCollection, getPublicSiteProfile } from "@/lib/data/public/public-content";
 import { publicMetadata } from "@/lib/seo/metadata";
 import { ContactIcon } from "@/components/ui/contact-icon";
 import { PhoneNumberLinks } from "@/components/public/phone-number-links";
-
-const homeHeroFallbackPhoto = {
-  src: "/images/taekwondo-equipment-illustration.webp",
-  alt: "Taekwondo uniform, belt and practice targets on a navy background.",
-};
+import { getPublicEventList } from "@/lib/data/public/activities";
+import { formatAssociationDate } from "@/lib/data/public/collection-state";
+import { rdtaPhotoArchive } from "@/lib/content/rdta-photo-archive";
 
 const defaultHomeTitle = "Discover taekwondo in Ranchi.";
 const defaultHomeDescription = "Explore local training clubs, association events and verified updates from Ranchi District Taekwondo Association.";
@@ -29,12 +27,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function HomePage() {
   return (
     <div className="home-page">
-      <Suspense fallback={<HomeHeroVisual photo={homeHeroFallbackPhoto} fromGallery={false} />}>
+      <Suspense fallback={<HomeHeroVisual title={defaultHomeTitle} description={defaultHomeDescription} />}>
         <HomeHero />
       </Suspense>
       <Suspense fallback={null}>
-        <HomePhotoRailData />
+        <HomeUpcomingEventSpotlight />
       </Suspense>
+      <HomePhotoRail photos={rdtaPhotoArchive} />
       <HomeQuickLinks />
       <Suspense fallback={<HomeSectionsLoading />}>
         <HomeDataSections />
@@ -43,33 +42,44 @@ export default function HomePage() {
   );
 }
 
-async function HomePhotoRailData() {
-  const gallery = await getPublicCollection("gallery");
-  if (gallery.status !== "available") return null;
+async function HomeUpcomingEventSpotlight() {
+  const result = await getPublicEventList("upcoming", 1, 1);
+  if (result.status !== "available") return null;
 
-  const photos = gallery.items.flatMap(({ key, title, photo }) => photo ? [{ key, title, photo }] : []);
-  return <HomePhotoRail photos={photos} />;
+  const event = result.items[0];
+  if (!event || /\b(?:sample|synthetic|fixture|local test data)\b/i.test(`${event.title} ${event.summary}`)) return null;
+
+  const timed = event.date_mode === "timed";
+  const start = formatAssociationDate(timed ? event.starts_at : event.start_on, timed);
+  const end = formatAssociationDate(timed ? event.ends_at : event.end_on, timed);
+  const date = start ? `${start}${end && end !== start ? ` – ${end}` : ""}${timed ? " · India time" : ""}` : null;
+
+  return (
+    <section aria-label="Upcoming event" className="home-upcoming-event">
+      <div className="home-upcoming-event__inner">
+        <span aria-hidden="true" className="home-upcoming-event__icon">
+          <svg fill="none" viewBox="0 0 24 24"><rect height="17" rx="2" width="18" x="3" y="5" /><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h6" /></svg>
+        </span>
+        <div className="home-upcoming-event__copy">
+          <p className="eyebrow">Upcoming event</p>
+          <h2>{event.title}</h2>
+          {date || event.venue ? <p className="home-upcoming-event__details">{date}{date && event.venue ? <span aria-hidden="true"> · </span> : null}{event.venue}</p> : null}
+        </div>
+        <Link aria-label={`View details for ${event.title}`} className="home-upcoming-event__link" href={`/events/${encodeURIComponent(event.slug)}`}>
+          Event details <span aria-hidden="true">→</span>
+        </Link>
+      </div>
+    </section>
+  );
 }
 
 async function HomeHero() {
-  const [gallery, profileResult] = await Promise.all([getPublicCollection("gallery"), getPublicSiteProfile()]);
+  const profileResult = await getPublicSiteProfile();
   const profile = profileResult.profile;
-  const photo = gallery.status === "available"
-    ? gallery.items.find((item) => item.photo && /\b(?:athletes|students)\b.*\b(?:medal|troph|championship)\b/i.test(item.photo.alt))?.photo
-      ?? gallery.items.find((item) => item.photo)?.photo
-    : undefined;
-
-  return <HomeHeroVisual
-    photo={photo ?? homeHeroFallbackPhoto}
-    fromGallery={Boolean(photo)}
-    title={profile?.homeHeroTitle ?? defaultHomeTitle}
-    description={profile?.homeHeroDescription ?? defaultHomeDescription}
-  />;
+  return <HomeHeroVisual title={profile?.homeHeroTitle ?? defaultHomeTitle} description={profile?.homeHeroDescription ?? defaultHomeDescription} />;
 }
 
-function HomeHeroVisual({ photo, fromGallery, title = defaultHomeTitle, description = defaultHomeDescription }: {
-  photo: { src: string; alt: string }; fromGallery: boolean; title?: string; description?: string;
-}) {
+function HomeHeroVisual({ title, description }: { title: string; description: string }) {
   return (
     <section aria-labelledby="home-title" className="home-hero">
       <div className="home-hero__inner">
@@ -82,20 +92,7 @@ function HomeHeroVisual({ photo, fromGallery, title = defaultHomeTitle, descript
             <Link className="button-hero-secondary" href="/about">About RDTA <span aria-hidden="true">↗</span></Link>
           </div>
         </div>
-        <figure className="home-hero__media">
-          <Image
-            alt={photo.alt}
-            className="home-hero__image"
-            fill
-            preload
-            sizes="(max-width: 900px) calc(100vw - 2rem), (max-width: 1440px) 44vw, 38rem"
-            src={photo.src}
-          />
-          <figcaption className="home-hero__photo-caption">
-            <span>{fromGallery ? "From the RDTA gallery" : "Ranchi District Taekwondo Association"}</span>
-            <Link href="/gallery">View event photos <span aria-hidden="true">↗</span></Link>
-          </figcaption>
-        </figure>
+        <HomeHeroCarousel photos={rdtaPhotoArchive} />
       </div>
     </section>
   );
@@ -140,9 +137,8 @@ function HomeSectionsLoading() {
 }
 
 async function HomeDataSections() {
-  const [clubs, events, notices, achievements, profile] = await Promise.all([
+  const [clubs, notices, achievements, profile] = await Promise.all([
     getPublicCollection("clubs"),
-    getPublicCollection("events"),
     getPublicCollection("notices"),
     getPublicCollection("achievements"),
     getPublicSiteProfile(),
@@ -156,7 +152,6 @@ async function HomeDataSections() {
   ].filter((item): item is { icon: "website" | "instagram" | "facebook" | "youtube"; label: string; url: string } => typeof item.url === "string" && item.url.length > 0);
   const hasAssociationContact = Boolean(association?.phoneNumbers.length || association?.whatsapp || association?.email || association?.publicContact || association?.address || association?.directionsUrl || publicSocialLinks.length);
   const highlights = [
-    { label: "Events", href: "/events", result: events },
     { label: "Notices", href: "/notices", result: notices },
     { label: "Achievements", href: "/achievements", result: achievements },
   ].filter((entry) => entry.result.status === "available" && entry.result.items.length > 0);

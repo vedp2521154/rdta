@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { getPublicGallery } from "@/lib/data/public/public-content";
 import { Breadcrumb, CollectionView, PageIntro, PageMain } from "@/components/public/public-page";
 
@@ -16,15 +17,18 @@ export function ModuleLanding({
   gallery,
   copy,
   page = 1,
+  afterIntro,
 }: {
   gallery: Awaited<ReturnType<typeof getPublicGallery>>;
   copy: ModuleCopy;
   page?: number;
+  afterIntro?: ReactNode;
 }) {
   return (
     <PageMain>
       <Breadcrumb current={copy.current} />
       <PageIntro eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
+      {afterIntro}
       <div className="module-content">
         <CollectionView result={gallery} collection="gallery" emptyTitle={copy.emptyTitle} emptyCopy={copy.emptyCopy} />
         {(page > 1 || gallery.hasNext) && (

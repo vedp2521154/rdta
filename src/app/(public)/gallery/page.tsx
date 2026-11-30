@@ -3,8 +3,9 @@ import { getPublicEvent } from "@/lib/data/public/activities";
 import { getPublicClubDetail } from "@/lib/data/public/clubs";
 import { getPublicGallery, getPublicSiteProfile } from "@/lib/data/public/public-content";
 import { publicMetadata } from "@/lib/seo/metadata";
+import { RdtaPhotoArchiveGrid } from "@/components/public/rdta-photo-archive-grid";
 
-export const metadata = publicMetadata("/gallery", "Gallery", "Browse approved photos and videos from the Ranchi District Taekwondo Association channel.");
+export const metadata = publicMetadata("/gallery", "Gallery", "Browse training, competition and community photos from the Ranchi District Taekwondo Association.");
 
 const openNationalSlug = "3rd-bhagwan-birsa-munda-open-national-taekwondo-2024";
 const pressClubEventSlug = "1st-bhagwan-birsa-munda-ranchi-district-taekwondo-championship-2023";
@@ -50,13 +51,13 @@ export default async function GalleryPage({ searchParams }: PageProps<"/gallery"
   if (pressClub.status === "found" && pressClub.club.state === "active" && pressClub.club.contacts.directions) {
     locationLinks.push({ label: "View the Ranchi Press Club Centre on the map", href: pressClub.club.contacts.directions });
   }
-  return <ModuleLanding gallery={enrichedGallery} page={pageNumber} copy={{
+  return <ModuleLanding afterIntro={<RdtaPhotoArchiveGrid />} gallery={enrichedGallery} page={pageNumber} copy={{
     current: "Gallery",
     eyebrow: "Ranchi District Taekwondo Association",
     title: "Gallery",
-    description: "Browse photos shared by RDTA and watch videos from the association’s YouTube channel.",
-    emptyTitle: "No approved photographs are available yet",
-    emptyCopy: "Approved photographs will appear here when they are ready to share.",
+    description: "Browse training, competition and community photos from the RDTA archive, alongside videos from the association’s YouTube channel.",
+    emptyTitle: "No additional photos are published yet",
+    emptyCopy: "The RDTA photo archive is shown above. Additional photos published through the admin gallery will appear here.",
     sources: [
       {
         title: "RDTA photo sources",

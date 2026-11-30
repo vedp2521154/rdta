@@ -63,11 +63,6 @@ for (const variant of ['medium', 'original']) {
   const response = await fetch(new URL(route,origin),{redirect:'manual'}); const html = await response.text();
   results.push({ route, status:response.status, passed:passedRedirect(response, html, '/') });
 }
-{
-  const route = '/images/taekwondo-equipment-illustration.webp';
-  const response = await fetch(new URL(route,origin)); const bytes=await response.arrayBuffer();
-  results.push({route,status:response.status,passed:response.status===200 && response.headers.get('content-type')?.startsWith('image/')===true && bytes.byteLength>0});
-}
 for (const route of ['/images/rdta-logo.jpg', '/icon.jpg', '/apple-icon.jpg']) {
   const response = await fetch(new URL(route, origin));
   const contentType = response.headers.get('content-type');
