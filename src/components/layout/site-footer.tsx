@@ -25,7 +25,7 @@ export function SiteFooter({ profile = null, logoSrc }: { profile?: PublicSitePr
           <p>Taekwondo · Ranchi, Jharkhand</p>
           {profile?.address && <p className="public-footer__contact-line"><ContactIcon name="location" /><span>{profile.address}</span></p>}
           {profile?.directionsUrl && <p className="public-footer__contact-line"><ContactIcon name="directions" /><a href={profile.directionsUrl} rel="noopener noreferrer" target="_blank">Directions to the association <span className="sr-only">(opens in a new tab)</span></a></p>}
-          {profile?.phoneNumbers.length ? <p className="public-footer__contact-line"><ContactIcon name="phone" /><span className="public-footer__phone-list"><strong>Call</strong> <PhoneNumberLinks numbers={profile.phoneNumbers} /></span></p> : null}
+          {profile?.phoneNumbers.length ? <p className="public-footer__contact-line"><ContactIcon name="phone" /><span className="public-footer__phone-list"><PhoneNumberLinks numbers={profile.phoneNumbers} /></span></p> : null}
           {profile?.email && <p className="public-footer__contact-line"><ContactIcon name="email" /><a aria-label={`Email the association at ${profile.email}`} href={`mailto:${profile.email}`}>{profile.email}</a></p>}
           {contact && <p className="public-footer__contact-line"><ContactIcon name="phone" /><a href={contact.href}>{contact.label}</a></p>}
           {whatsapp && <p className="public-footer__contact-line"><ContactIcon name="whatsapp" /><a href={`https://wa.me/${whatsapp.slice(1)}`} rel="noopener noreferrer" target="_blank">Message on WhatsApp<span className="sr-only"> (opens in a new tab)</span></a></p>}
