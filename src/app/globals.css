@@ -1362,6 +1362,7 @@ textarea,
   background: var(--surface);
   box-shadow: none;
 }
+.admin-shell > .site-header { position: sticky; top: 0; z-index: 30; }
 .admin-header-inner { padding-block: 0.9rem; }
 .admin-nav {
   border-top: 1px solid var(--border);
@@ -1771,24 +1772,29 @@ textarea,
 .admin-header__account-copy span { color: var(--text-muted); font-size: 0.72rem; }
 .admin-header__account .button-secondary { min-height: 2.45rem; padding: 0.45rem 0.8rem; font-size: 0.82rem; }
 .admin-workspace {
+  --admin-sidebar-width: 15.5rem;
   display: grid;
   width: min(100% - 2 * var(--space-page), var(--content-width));
   flex: 1;
-  grid-template-columns: minmax(13.5rem, 15.5rem) minmax(0, 1fr);
+  grid-template-columns: var(--admin-sidebar-width) minmax(0, 1fr);
   align-items: start;
   gap: clamp(1.25rem, 2.5vw, 2.5rem);
   margin-inline: auto;
 }
 .admin-sidebar {
-  position: sticky;
-  top: 1rem;
-  align-self: start;
-  max-height: calc(100svh - 2rem);
-  overflow: auto;
+  position: fixed;
+  z-index: 20;
+  top: 5.75rem;
+  bottom: 1rem;
+  left: max(var(--space-page), calc((100vw - var(--content-width)) / 2));
+  width: var(--admin-sidebar-width);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  margin-block: 1.5rem;
-  padding: 1rem 0.65rem;
+  margin: 0;
+  padding: 0.75rem 0.55rem;
   background: var(--surface);
   box-shadow: 0 0.35rem 1.1rem rgb(21 50 75 / 5%);
   scrollbar-color: var(--border) transparent;
@@ -1805,14 +1811,14 @@ textarea,
   line-height: 1.4;
   text-transform: uppercase;
 }
-.admin-sidebar__caption { margin-bottom: 0.9rem; color: var(--control-accent); }
-.admin-nav-group + .admin-nav-group { margin-top: 1.25rem; }
-.admin-nav-group h2 { margin-bottom: 0.35rem; letter-spacing: 0.08em; }
+.admin-sidebar__caption { margin-bottom: 0.65rem; color: var(--control-accent); }
+.admin-nav-group + .admin-nav-group { margin-top: 0.9rem; }
+.admin-nav-group h2 { margin-bottom: 0.25rem; letter-spacing: 0.08em; }
 .admin-nav { display: grid; width: 100%; gap: 0.15rem; padding: 0; border: 0; }
 .admin-nav__link {
   display: flex;
   min-width: 0;
-  min-height: 2.55rem;
+  min-height: 2.35rem;
   align-items: center;
   gap: 0.65rem;
   border: 1px solid transparent;
@@ -1943,12 +1949,12 @@ textarea,
 .admin-directory-empty .button-secondary { min-height: 2.4rem; padding-block: 0.4rem; font-size: 0.8rem; }
 
 @media (max-width: 1100px) {
-  .admin-workspace { grid-template-columns: minmax(12.5rem, 14rem) minmax(0, 1fr); gap: 1.25rem; }
+  .admin-workspace { --admin-sidebar-width: 14rem; gap: 1.25rem; }
   .admin-quick-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
   .admin-workspace { display: flex; width: min(100% - 2 * var(--space-page), var(--content-width)); flex-direction: column; gap: 0; }
-  .admin-sidebar { position: static; display: flex; width: 100%; max-height: none; align-items: stretch; gap: 0.4rem; overflow-x: auto; overflow-y: hidden; border-radius: 0 0 var(--radius-card) var(--radius-card); margin: 0; padding: 0.45rem; box-shadow: none; }
+  .admin-sidebar { position: sticky; top: 5.75rem; left: auto; display: flex; width: 100%; max-height: none; align-items: stretch; gap: 0.4rem; overflow-x: auto; overflow-y: hidden; border-radius: 0 0 var(--radius-card) var(--radius-card); margin: 0; padding: 0.45rem; box-shadow: none; }
   .admin-sidebar__caption { position: sticky; left: 0; z-index: 1; display: block; align-self: center; flex: 0 0 auto; margin: 0 0.15rem 0 0; padding-inline: 0.35rem; background: var(--surface); font-size: 0.58rem; }
   .admin-nav-group h2 { display: none; }
   .admin-nav-group, .admin-nav { display: contents; }
