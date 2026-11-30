@@ -1008,6 +1008,8 @@ fieldset.form-field legend { padding-inline: 0.35rem; }
 .public-footer__social-link .contact-icon svg { width: 1rem; height: 1rem; }
 .public-footer__identity { min-width: 0; }
 .public-footer__identity a { display: inline-flex; min-height: 2.75rem; align-items: center; }
+.public-footer__identity a:link, .public-footer__identity a:visited { color: #d4e0e8; }
+.public-footer__identity a:hover, .public-footer__identity a:focus-visible { color: #fff; }
 .public-footer__brand .public-footer__name { min-width: 0; }
 .public-footer__note { grid-column: 1 / -1; padding-top: 0.4rem; font-size: 0.75rem; }
 
