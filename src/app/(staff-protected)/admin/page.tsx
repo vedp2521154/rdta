@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { requireStaffCapability } from "@/lib/auth/staff-context";
 import { getAdminDashboardSummary } from "@/lib/data/admin/site-administration";
+
+export const metadata: Metadata = { title: "RDTA admin dashboard" };
 
 const quickActions = [
   { href: "/admin/content/clubs/new", label: "Add a club", detail: "Create a club record" },
@@ -48,7 +51,7 @@ export default async function AdminDashboardPage() {
             <span className="admin-metric-card__hint">Review club status →</span>
           </Link>
         </div> : <p className="form-message admin-dashboard__data-notice" data-kind="warning" role="status">Live counts are temporarily unavailable. Your editing links are still available below.</p>}
-        {summary && summary.submitted_revisions === 0 && summary.verification_overdue === 0 && summary.unpublished_or_inactive === 0 ? <p className="admin-dashboard__all-clear"><span aria-hidden="true">✓</span> Everything is up to date. You can still create new content below.</p> : null}
+        {summary && summary.submitted_revisions === 0 && summary.verification_overdue === 0 && summary.unpublished_or_inactive === 0 ? <p className="admin-dashboard__all-clear"><span aria-hidden="true">✓</span> No club-related follow-up is due right now. You can still create new content below.</p> : null}
       </section>
 
       <section className="admin-dashboard__quick-actions" aria-labelledby="quick-actions-title">
