@@ -1,4 +1,4 @@
-export type ContactIconName = "phone" | "whatsapp" | "email" | "location" | "directions" | "website" | "facebook" | "instagram" | "youtube";
+export type ContactIconName = "phone" | "whatsapp" | "email" | "location" | "directions" | "info" | "website" | "facebook" | "instagram" | "youtube";
 
 export function ContactIcon({ name, className = "" }: { name: ContactIconName; className?: string }) {
   return (
@@ -9,6 +9,7 @@ export function ContactIcon({ name, className = "" }: { name: ContactIconName; c
         {name === "email" && <><rect height="14" rx="2.2" stroke="currentColor" strokeWidth="1.8" width="18" x="3" y="5" /><path d="m4.5 7 7.5 5.7L19.5 7" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" /></>}
         {name === "location" && <><path d="M19 10.1c0 5-7 10.4-7 10.4S5 15.1 5 10.1a7 7 0 1 1 14 0Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.8" /><circle cx="12" cy="10" r="2.2" stroke="currentColor" strokeWidth="1.8" /></>}
         {name === "directions" && <><path d="m12 3 9 9-9 9-9-9 9-9Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.8" /><path d="M9 12h6m-2.5-2.5L15 12l-2.5 2.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" /></>}
+        {name === "info" && <><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" /><path d="M12 11v5m0-8h.01" stroke="currentColor" strokeLinecap="round" strokeWidth="2" /></>}
         {name === "website" && <><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" /><path d="M3.5 12h17M12 3c2.2 2.4 3.3 5.4 3.3 9s-1.1 6.6-3.3 9c-2.2-2.4-3.3-5.4-3.3-9S9.8 5.4 12 3Z" stroke="currentColor" strokeWidth="1.5" /></>}
         {name === "facebook" && <path d="M13.7 20v-7.1h2.4l.4-2.8h-2.8V8.3c0-.8.2-1.3 1.4-1.3h1.5V4.5c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v1.8H8v2.8h2.5V20h3.2Z" fill="currentColor" />}
         {name === "instagram" && <><rect height="16" rx="4.3" stroke="currentColor" strokeWidth="1.9" width="16" x="4" y="4" /><circle cx="12" cy="12" r="3.6" stroke="currentColor" strokeWidth="1.9" /><circle cx="17.5" cy="6.8" fill="currentColor" r="1.1" /></>}
