@@ -1837,6 +1837,7 @@ textarea,
 .admin-nav__link > span:last-of-type { min-width: 0; }
 .admin-nav__current { display: none; }
 .admin-main {
+  grid-column: 2;
   width: 100%;
   max-width: none;
   min-width: 0;
@@ -1959,7 +1960,7 @@ textarea,
   .admin-nav-group h2 { display: none; }
   .admin-nav-group, .admin-nav { display: contents; }
   .admin-nav__link { min-height: 2.55rem; flex: 0 0 auto; white-space: nowrap; }
-  .admin-main { padding-block: 1.6rem 3rem; }
+  .admin-main { grid-column: 1; padding-block: 1.6rem 3rem; }
 }
 @media (max-width: 640px) {
   .admin-header-inner--console { width: calc(100% - 2rem); gap: 0.5rem; }
