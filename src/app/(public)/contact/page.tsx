@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Breadcrumb, ContentState, PageIntro, PageMain, PageSection } from "@/components/public/public-page";
 import { getPublicSiteProfile } from "@/lib/data/public/public-content";
 import { publicMetadata } from "@/lib/seo/metadata";
+import { ContactIcon } from "@/components/ui/contact-icon";
 
 export const metadata = publicMetadata(
   "/contact",
@@ -17,7 +18,7 @@ export default async function ContactPage() {
   const profile = result.profile;
   const socials = socialLabels.flatMap(([key, label]) => {
     const href = profile?.socialLinks[key];
-    return href ? [{ label, href }] : [];
+    return href ? [{ icon: key, label, href }] : [];
   });
   const hasContact = Boolean(profile?.phoneNumbers.length || profile?.whatsapp || profile?.email || profile?.publicContact || profile?.address || profile?.directionsUrl || socials.length);
   return (
@@ -29,17 +30,18 @@ export default async function ContactPage() {
           {result.status === "unavailable" ? <p className="form-message" data-kind="warning" role="status">Other association information is temporarily unavailable. Confirmed public contact details are shown below.</p> : null}
           {!hasContact ? <><ContentState headingLevel={3} kind="pending" title="Public contact details are being confirmed"><p>Approved association contact details will appear here when they are available.</p></ContentState><p>For training questions, use the club directory to find the relevant location.</p></> : <div className="approved-contact-list">
             {profile?.phoneNumbers.map((phone, index) => (
-              <p className="association-phone" key={phone}>
-                <strong>{index === 0 ? "Primary phone" : "Additional phone"}</strong><br />
-                <a href={`tel:${phone}`}>Call {formatPublicPhone(phone)}</a>
-              </p>
+              <a className="contact-method" href={`tel:${phone}`} key={phone}>
+                <ContactIcon name="phone" />
+                <span className="contact-method__copy"><span>{index === 0 ? "Primary phone" : "Additional phone"}</span><strong>{formatPublicPhone(phone)}</strong></span>
+                <span aria-hidden="true" className="contact-method__arrow">↗</span>
+              </a>
             ))}
-            {profile?.whatsapp && <p><strong>WhatsApp</strong><br /><a href={`https://wa.me/${profile.whatsapp.slice(1)}`} rel="noopener noreferrer" target="_blank">Message the association<span className="sr-only"> (opens in a new tab)</span></a></p>}
-            {profile?.email && <p><strong>Email</strong><br /><a href={`mailto:${profile.email}`}>{profile.email}</a></p>}
-            {profile?.publicContact && <p><strong>Additional contact</strong><br />{profile.publicContact}</p>}
-            {profile?.address && <p><strong>Public address</strong><br />{profile.address}</p>}
-            {profile?.directionsUrl && <p><strong>Directions</strong><br /><a className="button-secondary" href={profile.directionsUrl} rel="noopener noreferrer" target="_blank">Get directions <span className="sr-only">(opens in a new tab)</span></a></p>}
-            {socials.length > 0 && <div><strong>Association links</strong><ul>{socials.map(({ label, href }) => <li key={label}><a aria-label={`${label} association page (opens in a new tab)`} href={href} rel="noopener noreferrer" target="_blank">{label}<span className="sr-only"> (opens in a new tab)</span></a></li>)}</ul></div>}
+            {profile?.whatsapp && <a className="contact-method" href={`https://wa.me/${profile.whatsapp.slice(1)}`} rel="noopener noreferrer" target="_blank"><ContactIcon name="whatsapp" /><span className="contact-method__copy"><span>WhatsApp</span><strong>Message the association</strong></span><span aria-hidden="true" className="contact-method__arrow">↗</span><span className="sr-only"> (opens in a new tab)</span></a>}
+            {profile?.email && <a className="contact-method" href={`mailto:${profile.email}`}><ContactIcon name="email" /><span className="contact-method__copy"><span>Email</span><strong>{profile.email}</strong></span><span aria-hidden="true" className="contact-method__arrow">↗</span></a>}
+            {profile?.publicContact && <div className="contact-method contact-method--static"><ContactIcon name="phone" /><span className="contact-method__copy"><span>Additional contact</span><strong>{profile.publicContact}</strong></span></div>}
+            {profile?.address && <div className="contact-method contact-method--static"><ContactIcon name="location" /><span className="contact-method__copy"><span>Public address</span><strong>{profile.address}</strong></span></div>}
+            {profile?.directionsUrl && <a className="contact-method" href={profile.directionsUrl} rel="noopener noreferrer" target="_blank"><ContactIcon name="directions" /><span className="contact-method__copy"><span>Visit us</span><strong>Get directions</strong></span><span aria-hidden="true" className="contact-method__arrow">↗</span><span className="sr-only"> (opens in a new tab)</span></a>}
+            {socials.length > 0 && <div className="contact-social-group"><strong className="contact-social-group__title">Follow the association</strong><div className="contact-social-list">{socials.map(({ icon, label, href }) => <a aria-label={`${label} association page (opens in a new tab)`} className={`contact-social contact-social--${icon}`} href={href} key={label} rel="noopener noreferrer" target="_blank"><ContactIcon name={icon} /><span>{label}</span><span aria-hidden="true" className="contact-method__arrow">↗</span></a>)}</div></div>}
           </div>}
         </PageSection>
         <PageSection className="contact-card contact-card--accent" number="02" label="Training enquiries" title="Ask a club about training">
