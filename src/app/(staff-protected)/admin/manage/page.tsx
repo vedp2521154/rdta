@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminContentDirectory } from "@/components/admin/admin-content-directory";
 import { requireStaffCapability } from "@/lib/auth/staff-context";
 
 export const metadata: Metadata = { title: "Manage website content" };
@@ -22,15 +23,6 @@ export default async function AdminContentManagerPage() {
     <h1 id="manage-content-title">Manage website content</h1>
     <p className="intro-copy">Choose a section to edit existing information or add something new. Drafts stay private until you publish them.</p>
     <p className="editorial-back"><Link href="/admin">← Dashboard</Link></p>
-    <div className="admin-content-grid">
-      {sections.map((section) => <article className="admin-content-card" key={section.title}>
-        <h2>{section.title}</h2>
-        <p>{section.description}</p>
-        <div className="admin-content-card__actions">
-          <Link className="button-secondary" href={section.manage}>{section.manageLabel}</Link>
-          {section.add && <Link className="text-link" href={section.add}>+ {section.addLabel}</Link>}
-        </div>
-      </article>)}
-    </div>
+    <AdminContentDirectory sections={sections} />
   </section>;
 }
