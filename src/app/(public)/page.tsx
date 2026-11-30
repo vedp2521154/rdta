@@ -7,6 +7,7 @@ import { ContentState, PageSection, SummaryList } from "@/components/public/publ
 import { HomePhotoRail } from "@/components/public/home-photo-rail";
 import { getPublicCollection, getPublicSiteProfile } from "@/lib/data/public/public-content";
 import { publicMetadata } from "@/lib/seo/metadata";
+import { ContactIcon } from "@/components/ui/contact-icon";
 
 const homeHeroFallbackPhoto = {
   src: "/images/taekwondo-equipment-illustration.webp",
@@ -148,11 +149,12 @@ async function HomeDataSections() {
   ]);
   const association = profile.profile;
   const publicSocialLinks = [
-    { label: "Instagram", url: association?.socialLinks.instagram },
-    { label: "Facebook", url: association?.socialLinks.facebook },
-    { label: "YouTube", url: association?.socialLinks.youtube },
-  ].filter((item): item is { label: string; url: string } => typeof item.url === "string");
-  const hasAssociationContact = Boolean(association?.phoneNumbers.length || association?.whatsapp || association?.email || association?.address || association?.directionsUrl || publicSocialLinks.length);
+    { icon: "website", label: "Website", url: association?.socialLinks.website },
+    { icon: "instagram", label: "Instagram", url: association?.socialLinks.instagram },
+    { icon: "facebook", label: "Facebook", url: association?.socialLinks.facebook },
+    { icon: "youtube", label: "YouTube", url: association?.socialLinks.youtube },
+  ].filter((item): item is { icon: "website" | "instagram" | "facebook" | "youtube"; label: string; url: string } => typeof item.url === "string" && item.url.length > 0);
+  const hasAssociationContact = Boolean(association?.phoneNumbers.length || association?.whatsapp || association?.email || association?.publicContact || association?.address || association?.directionsUrl || publicSocialLinks.length);
   const highlights = [
     { label: "Events", href: "/events", result: events },
     { label: "Notices", href: "/notices", result: notices },
@@ -203,18 +205,20 @@ async function HomeDataSections() {
         </PageSection>
       ) : null}
 
-      <section className={`home-contact-band${hasAssociationContact ? "" : " home-contact-band--simple"}`}>
-        <div><p className="eyebrow">Need a starting point?</p><h2>Choose the right place to ask.</h2><p>Find training locations or use the association’s approved contact details.</p></div>
+      <section aria-labelledby="home-contact-title" className={`home-contact-band${hasAssociationContact ? "" : " home-contact-band--simple"}`}>
+        <div className="home-contact-band__intro"><p className="eyebrow">Need a starting point?</p><h2 id="home-contact-title">Choose the right place to ask.</h2><p>Find training locations or use the association’s approved contact details.</p><div className="home-contact-band__actions"><Link className="button-secondary" href="/clubs">Browse club information</Link><Link className="text-link" href="/contact">Contact options <span aria-hidden="true">→</span></Link></div></div>
         {hasAssociationContact && <div className="home-contact-band__details" role="group" aria-label="Association contact information">
-          {association?.associationName && <strong>{association.associationName}</strong>}
-          {association?.phoneNumbers.map((phone) => <p key={phone}><a href={`tel:${phone}`}>Call {formatPublicPhone(phone)}</a></p>)}
-          {association?.whatsapp && <p><a href={`https://wa.me/${association.whatsapp.slice(1)}`} rel="noopener noreferrer" target="_blank">Message on WhatsApp<span className="sr-only"> (opens in a new tab)</span></a></p>}
-          {association?.email && <p><strong>Email:</strong> <a href={`mailto:${association.email}`}>{association.email}</a></p>}
-          {association?.address && <p><strong>Address:</strong> {association.address}</p>}
-          {association?.directionsUrl && <p><a className="button-secondary" href={association.directionsUrl} rel="noopener noreferrer" target="_blank">Get directions <span className="sr-only">(opens in a new tab)</span></a></p>}
-          {publicSocialLinks.length > 0 && <p className="home-contact-band__social">{publicSocialLinks.map(({ label, url }) => <a aria-label={`${label} association page (opens in a new tab)`} href={url} key={label} rel="noopener noreferrer" target="_blank">{label}<span className="sr-only"> (opens in a new tab)</span></a>)}</p>}
+          {association?.associationName && <p className="home-contact-band__name">{association.associationName}</p>}
+          <div className="home-contact-band__channels">
+            {association?.phoneNumbers.map((phone, index) => <a className="contact-method" href={`tel:${phone}`} key={phone}><ContactIcon name="phone" /><span className="contact-method__copy"><span>{index === 0 ? "Call the association" : "Additional phone"}</span><strong>{formatPublicPhone(phone)}</strong></span><span aria-hidden="true" className="contact-method__arrow">↗</span></a>)}
+            {association?.whatsapp && <a className="contact-method" href={`https://wa.me/${association.whatsapp.slice(1)}`} rel="noopener noreferrer" target="_blank"><ContactIcon name="whatsapp" /><span className="contact-method__copy"><span>WhatsApp</span><strong>Send a message</strong></span><span aria-hidden="true" className="contact-method__arrow">↗</span><span className="sr-only"> (opens in a new tab)</span></a>}
+            {association?.email && <a className="contact-method" href={`mailto:${association.email}`}><ContactIcon name="email" /><span className="contact-method__copy"><span>Email</span><strong>{association.email}</strong></span><span aria-hidden="true" className="contact-method__arrow">↗</span></a>}
+            {association?.address && <div className="contact-method contact-method--static"><ContactIcon name="location" /><span className="contact-method__copy"><span>Address</span><strong>{association.address}</strong></span></div>}
+            {association?.publicContact && <div className="contact-method contact-method--static"><ContactIcon name="phone" /><span className="contact-method__copy"><span>Additional contact</span><strong>{association.publicContact}</strong></span></div>}
+            {association?.directionsUrl && <a className="contact-method" href={association.directionsUrl} rel="noopener noreferrer" target="_blank"><ContactIcon name="directions" /><span className="contact-method__copy"><span>Visit the association</span><strong>Open directions</strong></span><span aria-hidden="true" className="contact-method__arrow">↗</span><span className="sr-only"> (opens in a new tab)</span></a>}
+          </div>
+          {publicSocialLinks.length > 0 && <div className="contact-social-group"><strong className="contact-social-group__title">Follow the association</strong><div className="contact-social-list">{publicSocialLinks.map(({ icon, label, url }) => <a aria-label={`${label} association page (opens in a new tab)`} className={`contact-social contact-social--${icon}`} href={url} key={label} rel="noopener noreferrer" target="_blank"><ContactIcon name={icon} /><span>{label}</span><span aria-hidden="true" className="contact-method__arrow">↗</span></a>)}</div></div>}
         </div>}
-        <div className="home-contact-band__actions"><Link className="button-secondary" href="/clubs">Browse club information</Link><Link className="text-link" href="/contact">Contact options <span aria-hidden="true">→</span></Link></div>
       </section>
     </>
   );
