@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { AdminHeader } from "@/components/layout/admin-header";
-import { AdminBackLink } from "@/components/layout/admin-back-link";
+import { AdminNavigation } from "@/components/layout/admin-navigation";
 import { AdminLoadingPanel } from "@/components/layout/admin-loading";
 import { requireStaffCapability } from "@/lib/auth/staff-context";
 
@@ -23,10 +23,10 @@ async function AuthorizedAdminShell({ children }: Readonly<{ children: ReactNode
     <div className="admin-shell">
       <a className="skip-link" href="#admin-main">Skip to main content</a>
       <AdminHeader staff={staff} />
-      <main className="admin-main" id="admin-main">
-        <AdminBackLink />
-        {children}
-      </main>
+      <div className="admin-workspace">
+        <AdminNavigation role={staff.role} />
+        <main className="admin-main" id="admin-main">{children}</main>
+      </div>
       <footer className="site-footer"><div className="admin-footer-inner">Ranchi District Taekwondo Association · Staff area</div></footer>
     </div>
   );
