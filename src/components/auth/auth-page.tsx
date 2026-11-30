@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BackLink } from "@/components/ui/back-link";
+import { AssociationLogo } from "@/components/ui/association-logo";
 
 export function AuthPage({
   children,
@@ -26,7 +27,7 @@ export function AuthPage({
         <main className="auth-login-layout" id="main-content">
           <aside aria-label="Ranchi District Taekwondo Association" className="auth-login-aside">
             <Link aria-label="Ranchi District Taekwondo Association home" className="auth-login-brand" href="/">
-              <span aria-hidden="true" className="auth-login-brand-mark">R</span>
+              <AssociationLogo className="association-logo--auth" alt="" />
               <span><strong>RDTA</strong><small>Ranchi District Taekwondo Association</small></span>
             </Link>
             <div className="auth-login-aside-copy">
@@ -61,6 +62,7 @@ export function AuthPage({
       <header className="site-header">
         <div className="admin-header-inner">
           <Link aria-label="Ranchi District Taekwondo Association home" className="brand admin-brand" href="/">
+            <AssociationLogo className="association-logo--admin" alt="" />
             <span className="brand-name">Ranchi District Taekwondo Association</span>
           </Link>
         </div>
