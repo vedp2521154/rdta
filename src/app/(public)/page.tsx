@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { formatPublicPhone } from "@/lib/domain/site-settings";
 import Link from "next/link";
 import Image from "next/image";
 import { Suspense } from "react";
@@ -8,6 +7,7 @@ import { HomePhotoRail } from "@/components/public/home-photo-rail";
 import { getPublicCollection, getPublicSiteProfile } from "@/lib/data/public/public-content";
 import { publicMetadata } from "@/lib/seo/metadata";
 import { ContactIcon } from "@/components/ui/contact-icon";
+import { PhoneNumberLinks } from "@/components/public/phone-number-links";
 
 const homeHeroFallbackPhoto = {
   src: "/images/taekwondo-equipment-illustration.webp",
@@ -210,11 +210,11 @@ async function HomeDataSections() {
         {hasAssociationContact && <div className="home-contact-band__details" role="group" aria-label="Association contact information">
           {association?.associationName && <p className="home-contact-band__name">{association.associationName}</p>}
           <div className="home-contact-band__channels">
-            {association?.phoneNumbers.map((phone, index) => <a className="contact-method" href={`tel:${phone}`} key={phone}><ContactIcon name="phone" /><span className="contact-method__copy"><span>{index === 0 ? "Call the association" : "Additional phone"}</span><strong>{formatPublicPhone(phone)}</strong></span><span aria-hidden="true" className="contact-method__arrow">↗</span></a>)}
+            {association?.phoneNumbers.length ? <div className="contact-method contact-method--static contact-method--phone-list"><ContactIcon name="phone" /><span className="contact-method__copy"><span>Call the association</span><strong><PhoneNumberLinks numbers={association.phoneNumbers} /></strong></span></div> : null}
             {association?.whatsapp && <a className="contact-method" href={`https://wa.me/${association.whatsapp.slice(1)}`} rel="noopener noreferrer" target="_blank"><ContactIcon name="whatsapp" /><span className="contact-method__copy"><span>WhatsApp</span><strong>Send a message</strong></span><span aria-hidden="true" className="contact-method__arrow">↗</span><span className="sr-only"> (opens in a new tab)</span></a>}
             {association?.email && <a className="contact-method" href={`mailto:${association.email}`}><ContactIcon name="email" /><span className="contact-method__copy"><span>Email</span><strong>{association.email}</strong></span><span aria-hidden="true" className="contact-method__arrow">↗</span></a>}
             {association?.address && <div className="contact-method contact-method--static"><ContactIcon name="location" /><span className="contact-method__copy"><span>Address</span><strong>{association.address}</strong></span></div>}
-            {association?.publicContact && <div className="contact-method contact-method--static"><ContactIcon name="phone" /><span className="contact-method__copy"><span>Additional contact</span><strong>{association.publicContact}</strong></span></div>}
+            {association?.publicContact && <div className="contact-method contact-method--static"><ContactIcon name="info" /><span className="contact-method__copy"><span>Additional contact</span><strong>{association.publicContact}</strong></span></div>}
             {association?.directionsUrl && <a className="contact-method" href={association.directionsUrl} rel="noopener noreferrer" target="_blank"><ContactIcon name="directions" /><span className="contact-method__copy"><span>Visit the association</span><strong>Open directions</strong></span><span aria-hidden="true" className="contact-method__arrow">↗</span><span className="sr-only"> (opens in a new tab)</span></a>}
           </div>
           {publicSocialLinks.length > 0 && <div className="contact-social-group"><strong className="contact-social-group__title">Follow the association</strong><div className="contact-social-list">{publicSocialLinks.map(({ icon, label, url }) => <a aria-label={`${label} association page (opens in a new tab)`} className={`contact-social contact-social--${icon}`} href={url} key={label} rel="noopener noreferrer" target="_blank"><ContactIcon name={icon} /><span>{label}</span><span aria-hidden="true" className="contact-method__arrow">↗</span></a>)}</div></div>}
