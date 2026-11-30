@@ -1782,18 +1782,18 @@ textarea,
   margin-inline: auto;
 }
 .admin-sidebar {
-  position: fixed;
+  grid-column: 1;
+  position: sticky;
   z-index: 20;
+  align-self: start;
   top: 5.75rem;
-  bottom: 1rem;
-  left: max(var(--space-page), calc((100vw - var(--content-width)) / 2));
-  width: var(--admin-sidebar-width);
+  max-height: calc(100svh - 6.75rem);
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  margin: 0;
+  margin-block: 0.5rem 1rem;
   padding: 0.75rem 0.55rem;
   background: var(--surface);
   box-shadow: 0 0.35rem 1.1rem rgb(21 50 75 / 5%);
@@ -1955,7 +1955,7 @@ textarea,
 }
 @media (max-width: 900px) {
   .admin-workspace { display: flex; width: min(100% - 2 * var(--space-page), var(--content-width)); flex-direction: column; gap: 0; }
-  .admin-sidebar { position: sticky; top: 5.75rem; left: auto; display: flex; width: 100%; max-height: none; align-items: stretch; gap: 0.4rem; overflow-x: auto; overflow-y: hidden; border-radius: 0 0 var(--radius-card) var(--radius-card); margin: 0; padding: 0.45rem; box-shadow: none; }
+  .admin-sidebar { position: sticky; top: 5.75rem; display: flex; width: 100%; max-height: none; align-items: stretch; gap: 0.4rem; overflow-x: auto; overflow-y: hidden; border-radius: 0 0 var(--radius-card) var(--radius-card); margin: 0; padding: 0.45rem; box-shadow: none; }
   .admin-sidebar__caption { position: sticky; left: 0; z-index: 1; display: block; align-self: center; flex: 0 0 auto; margin: 0 0.15rem 0 0; padding-inline: 0.35rem; background: var(--surface); font-size: 0.58rem; }
   .admin-nav-group h2 { display: none; }
   .admin-nav-group, .admin-nav { display: contents; }
