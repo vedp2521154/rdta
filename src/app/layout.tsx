@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   },
   description:
     "Public information about Ranchi District Taekwondo Association, with verified local training and association updates.",
+  verification: {
+    google: "o7TG7fwx78kyVLkhsD-Xr9dXWRNSl14_0liWGVKnZDU",
+  },
   metadataBase: getSiteOrigin() ? new URL(getSiteOrigin()!) : undefined,
   robots: { index: isPublicIndexingEnabled(), follow: true },
 };
