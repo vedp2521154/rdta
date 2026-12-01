@@ -11,7 +11,11 @@ export async function GET() {
   try {
     const result = await convex.query(api.liveVisitors.activeCount, {});
     return Response.json(result, { headers: responseHeaders });
-  } catch {
+  } catch (error) {
+    const detail = error instanceof Error
+      ? { name: error.name, message: error.message.slice(0, 300) }
+      : { name: "UnknownError", message: "Non-error value thrown" };
+    console.error("[live-visitors] active count query failed", detail);
     return Response.json({ error: "Live visitor count is unavailable." }, { status: 503, headers: responseHeaders });
   }
 }
