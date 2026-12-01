@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { PublicAnalytics } from "@/components/analytics/public-analytics";
+import { LiveVisitorPresence } from "@/components/analytics/live-visitor-presence";
 import { getPublicSiteProfile } from "@/lib/data/public/public-content";
 import { getPublicLogoSource } from "@/lib/data/public/media";
 
@@ -53,6 +54,7 @@ export default function PublicLayout({ children }: Readonly<{ children: ReactNod
         <ProfileFooter />
       </Suspense>
       <PublicAnalytics />
+      <LiveVisitorPresence />
     </div>
   );
 }

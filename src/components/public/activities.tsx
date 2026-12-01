@@ -7,6 +7,7 @@ import type { PublishedPhoto } from "@/lib/data/public/media";
 import { eventStateLabel, isRegistrationOpen, noticeDeadlinePassed, noticeIsArchived } from "@/lib/data/public/activities";
 import type { EventGroup, NoticeView } from "@/lib/domain/events-notices";
 import { CONTENT_PAGE_SIZE } from "@/lib/domain/events-notices";
+import { EventEnquiryPhoneLinks, RdtaEventPosterFigure, reportingDateFromText } from "@/components/public/rdta-event-poster";
 
 const EVENT_GROUP_LABELS: Record<EventGroup, string> = { upcoming: "Upcoming", ongoing: "Ongoing", started: "Started", past: "Past", cancelled: "Cancelled", postponed: "Postponed" };
 const fmtDate = (value: string | null, includeTime = false) => {
@@ -24,6 +25,13 @@ function eventDateLabel(event: PublicEvent) {
   const start = fmtDate(event.starts_at, true);
   const end = fmtDate(event.ends_at, true);
   return start ? `${start}${end ? ` – ${end}` : ""} (India time)` : "Date to be confirmed";
+}
+function eventLocationLabel(event: PublicEvent) {
+  const venue = event.venue.trim();
+  const address = event.address?.trim();
+  if (!address || venue.toLocaleLowerCase().includes(address.toLocaleLowerCase())) return venue;
+  if (address.toLocaleLowerCase().includes(venue.toLocaleLowerCase())) return address;
+  return `${venue} · ${address}`;
 }
 function paragraphs(body: string) {
   return body.split(/\n\s*\n/).map((line) => line.trim()).filter(Boolean).map((line, index) => <p key={index}>{line.split("\n").map((part, i) => <span key={i}>{i ? <br /> : null}{part}</span>)}</p>);
@@ -84,24 +92,21 @@ function Pagination({ base, param, value, page, pageCount }: { base: string; par
   </nav>;
 }
 
-export function EventDetail({ event, now, cover }: { event: PublicEvent; now: number; cover: PublishedPhoto | null }) {
+export function EventDetail({ event, now, cover, banner = false }: { event: PublicEvent; now: number; cover: PublishedPhoto | null; banner?: boolean }) {
   const registrationOpen = isRegistrationOpen(event, now);
   const boundary = nextEventBoundary(event,now);
+  const isBirsaMundaEvent = event.slug === "4th-bhagwan-birsa-munda-open-national-taekwondo-championship-2026";
   return <article className="activity-detail">
     <ActivityFreshness refreshAt={boundary} serverNow={now} />
-    <header className="activity-detail__header">
+    {banner ? <RdtaEventPosterFigure title={event.title} dateLabel={eventDateLabel(event)} venue={eventLocationLabel(event)} reportingDate={reportingDateFromText(`${event.summary}\n${event.body}`)} eventState={eventStateLabel(event, now)} directionsUrl={event.directions_url} /> : <header className="activity-detail__header">
       <p className="eyebrow">{event.event_type} · {eventStateLabel(event, now)}</p>
       <h1>{event.title}</h1>
       <p className="activity-detail__summary">{event.summary}</p>
-    </header>
-    <div className="activity-detail__layout">
-      <div className="activity-detail__content">
-        {cover && <PublishedPhotoFigure photo={cover} />}
-        <div className="activity-body">{paragraphs(event.body)}</div>
-        <p><Link className="text-link" href="/events">← All events</Link></p>
-      </div>
-      <aside aria-label="Event details" className="activity-detail__aside">
-        <dl className="activity-facts"><div><dt>{event.event_state === "postponed" ? "Previous schedule" : "Date and time"}</dt><dd>{eventDateLabel(event)}</dd></div><div><dt>Venue</dt><dd>{event.venue}{event.address ? ` · ${event.address}` : ""}{event.directions_url ? <> · <a href={event.directions_url} rel="noopener noreferrer" target="_blank">Directions <span className="sr-only">(opens in a new tab)</span></a></> : null}</dd></div>{event.eligibility_text && <div><dt>Eligibility</dt><dd>{event.eligibility_text}</dd></div>}{event.public_contact && <div><dt>Contact</dt><dd>{event.public_contact}</dd></div>}</dl>
+    </header>}
+    <div className={`activity-detail__layout activity-detail__layout--event${banner ? " activity-detail__layout--banner" : ""}`}>
+      {!banner && <div className="activity-detail__media">{cover ? <PublishedPhotoFigure photo={cover} /> : null}</div>}
+      <aside aria-label={banner ? "Event contact and directions" : "Event details"} className="activity-detail__aside">
+        <dl className="activity-facts">{!banner && <><div><dt>{event.event_state === "postponed" ? "Previous schedule" : "Date and time"}</dt><dd>{eventDateLabel(event)}</dd></div><div><dt>Venue</dt><dd>{eventLocationLabel(event)}{event.directions_url ? <> · <a href={event.directions_url} rel="noopener noreferrer" target="_blank">Directions <span className="sr-only">(opens in a new tab)</span></a></> : null}</dd></div></>}{event.eligibility_text && <div><dt>Eligibility</dt><dd>{event.eligibility_text}</dd></div>}{event.public_contact && <div><dt>Contact</dt><dd>{isBirsaMundaEvent ? <>RDTA enquiries: <EventEnquiryPhoneLinks /></> : event.public_contact}</dd></div>}{banner && event.directions_url && <div><dt>Venue directions</dt><dd><a href={event.directions_url} rel="noopener noreferrer" target="_blank">Open map <span className="sr-only">(opens in a new tab)</span></a></dd></div>}</dl>
         {event.event_state !== "scheduled" ? <p className={`event-state-note event-state-note--${event.event_state}`} role="status">{eventStateLabel(event, now)}{event.status_note ? `: ${event.status_note}` : event.event_state === "postponed" ? ". New date to be confirmed." : "."}</p> : null}
         {event.is_archived && <p className="event-state-note" role="status">This event is archived. Its approved details remain available; registration is unavailable.</p>}
         {event.registration_enabled && event.event_state === "scheduled" ? <section aria-label="Registration" className="registration-panel">
@@ -109,6 +114,10 @@ export function EventDetail({ event, now, cover }: { event: PublicEvent; now: nu
           {event.registration_instructions && <p>{event.registration_instructions}</p>}{event.registration_deadline_at && <p>Deadline: {fmtDate(event.registration_deadline_at, true)} India time.</p>}{registrationOpen && <p className="editorial-subtle">Registration is completed on the linked external site, not on this website.</p>}
         </section> : null}
       </aside>
+      <div className="activity-detail__content">
+        {!banner && <div className="activity-body">{paragraphs(event.body)}</div>}
+        <p><Link className="text-link" href="/events">← All events</Link></p>
+      </div>
     </div>
   </article>;
 }

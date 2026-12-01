@@ -48,4 +48,10 @@ export default defineSchema({
     byteSize: v.number(),
     sha256: v.string(),
   }).index("by_source_bucket_and_name", ["sourceBucket", "sourceName"]),
+  liveVisitors: defineTable({
+    sessionId: v.string(),
+    expiresAt: v.number(),
+  })
+    .index("by_session_id", ["sessionId"])
+    .index("by_expires_at", ["expiresAt"]),
 });

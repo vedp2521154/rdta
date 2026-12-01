@@ -173,5 +173,5 @@ export function CollectionLink({ collection }: { collection: keyof typeof COLLEC
 }
 
 export function PageMain({ children, wide = false }: { children: React.ReactNode; wide?: boolean }) {
-  return <div className={`page-container${wide ? " page-container--wide" : ""}`}>{children}</div>;
+  return <div className={`page-container${wide ? " page-container--wide" : ""}`} data-motion="public">{children}</div>;
 }

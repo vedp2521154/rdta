@@ -4,10 +4,13 @@ import { getPublicClubDetail } from "@/lib/data/public/clubs";
 import { getPublicGallery, getPublicSiteProfile } from "@/lib/data/public/public-content";
 import { publicMetadata } from "@/lib/seo/metadata";
 import { RdtaPhotoArchiveGrid } from "@/components/public/rdta-photo-archive-grid";
+import { RdtaEventPosterFeature } from "@/components/public/rdta-event-poster";
+import { formatAssociationDate } from "@/lib/data/public/collection-state";
 
 export const metadata = publicMetadata("/gallery", "Gallery", "Browse training, competition and community photos from the Ranchi District Taekwondo Association.");
 
 const openNationalSlug = "3rd-bhagwan-birsa-munda-open-national-taekwondo-2024";
+const bhagwanBirsa2026Slug = "4th-bhagwan-birsa-munda-open-national-taekwondo-championship-2026";
 const pressClubEventSlug = "1st-bhagwan-birsa-munda-ranchi-district-taekwondo-championship-2023";
 const archiveDetails: Record<string, { meta: string; href?: string }> = {
   "9th B.K. Birla trophy presentation": { meta: "November 2026 · RDTA photo archive", href: "/events/9th-bk-birla-ranchi-district-inter-school-taekwondo-2026" },
@@ -26,13 +29,14 @@ const archiveDetails: Record<string, { meta: string; href?: string }> = {
 export default async function GalleryPage({ searchParams }: PageProps<"/gallery">) {
   const { page } = await searchParams;
   const pageNumber = typeof page === "string" && /^[1-9]\d{0,5}$/.test(page) ? Number(page) : 1;
-  const [gallery, site, kanke, pressClub, championship, pressClubEvent] = await Promise.all([
+  const [gallery, site, kanke, pressClub, championship, pressClubEvent, upcomingChampionship] = await Promise.all([
     getPublicGallery(pageNumber),
     getPublicSiteProfile(),
     getPublicClubDetail("kanke-road-taekwondo-club"),
     getPublicClubDetail("ranchi-press-club-taekwondo-centre"),
     getPublicEvent(openNationalSlug),
     getPublicEvent(pressClubEventSlug),
+    getPublicEvent(bhagwanBirsa2026Slug),
   ]);
   const archiveOrder = Object.keys(archiveDetails);
   const enrichedGallery = gallery.status === "available" ? {
@@ -51,7 +55,15 @@ export default async function GalleryPage({ searchParams }: PageProps<"/gallery"
   if (pressClub.status === "found" && pressClub.club.state === "active" && pressClub.club.contacts.directions) {
     locationLinks.push({ label: "View the Ranchi Press Club Centre on the map", href: pressClub.club.contacts.directions });
   }
-  return <ModuleLanding afterIntro={<RdtaPhotoArchiveGrid />} gallery={enrichedGallery} page={pageNumber} copy={{
+  const upcomingEvent = upcomingChampionship.status === "found" ? upcomingChampionship.item : null;
+  const eventIsTimed = upcomingEvent?.date_mode === "timed";
+  const eventStart = upcomingEvent ? formatAssociationDate(eventIsTimed ? upcomingEvent.starts_at : upcomingEvent.start_on, eventIsTimed) : null;
+  const eventEnd = upcomingEvent ? formatAssociationDate(eventIsTimed ? upcomingEvent.ends_at : upcomingEvent.end_on, eventIsTimed) : null;
+  const eventDate = eventStart ? `${eventStart}${eventEnd && eventEnd !== eventStart ? ` – ${eventEnd}` : ""}${eventIsTimed ? " · India time" : ""}` : "Dates to be confirmed";
+  const posterFeature = upcomingEvent
+    ? <RdtaEventPosterFeature title={upcomingEvent.title} summary={upcomingEvent.summary} dateLabel={eventDate} venue={upcomingEvent.venue} href={`/events/${encodeURIComponent(upcomingEvent.slug)}`} />
+    : null;
+  return <ModuleLanding afterIntro={<>{posterFeature}<RdtaPhotoArchiveGrid /></>} gallery={enrichedGallery} page={pageNumber} copy={{
     current: "Gallery",
     eyebrow: "Ranchi District Taekwondo Association",
     title: "Gallery",

@@ -11,6 +11,7 @@ import { PhoneNumberLinks } from "@/components/public/phone-number-links";
 import { getPublicEventList } from "@/lib/data/public/activities";
 import { formatAssociationDate } from "@/lib/data/public/collection-state";
 import { rdtaPhotoArchive } from "@/lib/content/rdta-photo-archive";
+import { HomeUpcomingEventsCarousel } from "@/components/public/home-upcoming-events-carousel";
 
 const defaultHomeTitle = "Discover taekwondo in Ranchi.";
 const defaultHomeDescription = "Explore local training clubs, association events and verified updates from Ranchi District Taekwondo Association.";
@@ -43,34 +44,42 @@ export default function HomePage() {
 }
 
 async function HomeUpcomingEventSpotlight() {
-  const result = await getPublicEventList("upcoming", 1, 1);
+  const result = await getPublicEventList("upcoming", 1, 24);
   if (result.status !== "available") return null;
 
-  const event = result.items[0];
-  if (!event || /\b(?:sample|synthetic|fixture|local test data)\b/i.test(`${event.title} ${event.summary}`)) return null;
-
-  const timed = event.date_mode === "timed";
-  const start = formatAssociationDate(timed ? event.starts_at : event.start_on, timed);
-  const end = formatAssociationDate(timed ? event.ends_at : event.end_on, timed);
-  const date = start ? `${start}${end && end !== start ? ` – ${end}` : ""}${timed ? " · India time" : ""}` : null;
-
-  return (
-    <section aria-label="Upcoming event" className="home-upcoming-event">
-      <div className="home-upcoming-event__inner">
-        <span aria-hidden="true" className="home-upcoming-event__icon">
-          <svg fill="none" viewBox="0 0 24 24"><rect height="17" rx="2" width="18" x="3" y="5" /><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h6" /></svg>
-        </span>
-        <div className="home-upcoming-event__copy">
-          <p className="eyebrow">Upcoming event</p>
-          <h2>{event.title}</h2>
-          {date || event.venue ? <p className="home-upcoming-event__details">{date}{date && event.venue ? <span aria-hidden="true"> · </span> : null}{event.venue}</p> : null}
-        </div>
-        <Link aria-label={`View details for ${event.title}`} className="home-upcoming-event__link" href={`/events/${encodeURIComponent(event.slug)}`}>
-          Event details <span aria-hidden="true">→</span>
-        </Link>
-      </div>
-    </section>
-  );
+  const remainingPages = Math.ceil(result.totalCount / result.pageSize) - 1;
+  const laterPages = remainingPages > 0
+    ? await Promise.all(Array.from({ length: remainingPages }, (_, index) => getPublicEventList("upcoming", index + 2, result.pageSize)))
+    : [];
+  const allPublishedUpcomingEvents = [
+    ...result.items,
+    ...laterPages.flatMap((page) => page.status === "available" ? page.items : []),
+  ];
+  const events = allPublishedUpcomingEvents
+    .filter((event) => !/\b(?:sample|synthetic|fixture|local test data)\b/i.test(`${event.title} ${event.summary}`))
+    .sort((left, right) => {
+      const startTime = (event: typeof left) => Date.parse(event.date_mode === "timed" ? event.starts_at ?? "" : `${event.start_on ?? ""}T00:00:00+05:30`);
+      return startTime(left) - startTime(right);
+    })
+    .map((event) => {
+      const timed = event.date_mode === "timed";
+      const start = formatAssociationDate(timed ? event.starts_at : event.start_on, timed);
+      const end = formatAssociationDate(timed ? event.ends_at : event.end_on, timed);
+      const dateLabel = start ? `${start}${end && end !== start ? ` – ${end}` : ""}${timed ? " · India time" : ""}` : "Dates to be confirmed";
+      const isChampionship = event.slug === "4th-bhagwan-birsa-munda-open-national-taekwondo-championship-2026";
+      return {
+        id: event.id,
+        title: event.title,
+        summary: event.summary,
+        dateLabel,
+        venue: event.venue,
+        href: `/events/${encodeURIComponent(event.slug)}`,
+        imageSrc: isChampionship ? "/images/rdta/events/bhagwan-birsa-munda-championship-2026-card-v4.png" : event.cover_media_id ? `/media/${event.cover_media_id}/medium` : null,
+        isChampionship,
+      };
+    });
+  if (!events.length) return null;
+  return <HomeUpcomingEventsCarousel events={events} />;
 }
 
 async function HomeHero() {
