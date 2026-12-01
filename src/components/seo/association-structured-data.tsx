@@ -14,7 +14,8 @@ function safePublicUrl(value: string | null | undefined): string | null {
 }
 
 export async function AssociationStructuredData() {
-  const origin = getSiteOrigin();
+  const previewOrigin = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null;
+  const origin = getSiteOrigin() ?? previewOrigin;
   if (!origin) return null;
 
   const { profile } = await getPublicSiteProfile();
