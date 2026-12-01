@@ -7,8 +7,8 @@ import { PhoneNumberLinks } from "@/components/public/phone-number-links";
 
 export const metadata = publicMetadata(
   "/contact",
-  "Contact",
-  "Find verified association contact details and the right route for club enquiries in Ranchi.",
+  "Contact RDTA",
+  "Find official Ranchi District Taekwondo Association contact details, directions and training-club enquiry links.",
 );
 
 const socialLabels = [["website", "Website"], ["facebook", "Facebook"], ["instagram", "Instagram"], ["youtube", "YouTube"]] as const;

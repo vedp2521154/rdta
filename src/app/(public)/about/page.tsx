@@ -7,8 +7,8 @@ import { rdtaPhotoArchive } from "@/lib/content/rdta-photo-archive";
 
 export const metadata = publicMetadata(
   "/about",
-  "About",
-  "Learn about the Ranchi District Taekwondo Association and its public information in Ranchi, Jharkhand.",
+  "About RDTA",
+  "Learn about the Ranchi District Taekwondo Association, its role and public taekwondo information for Ranchi, Jharkhand.",
 );
 
 function ApprovedText({ title, value }: { title: string; value: string }) {

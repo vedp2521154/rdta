@@ -12,22 +12,26 @@ import { getPublicEventList } from "@/lib/data/public/activities";
 import { formatAssociationDate } from "@/lib/data/public/collection-state";
 import { rdtaPhotoArchive } from "@/lib/content/rdta-photo-archive";
 import { HomeUpcomingEventsCarousel } from "@/components/public/home-upcoming-events-carousel";
+import { AssociationStructuredData } from "@/components/seo/association-structured-data";
 
 const defaultHomeTitle = "Discover taekwondo in Ranchi.";
 const defaultHomeDescription = "Explore local training clubs, association events and verified updates from Ranchi District Taekwondo Association.";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const result = await getPublicSiteProfile();
+  // Keep search metadata focused on the local query even when the visible hero copy is edited.
   return publicMetadata(
     "/",
-    result.profile?.homeHeroTitle ?? "Explore Taekwondo in Ranchi",
-    result.profile?.homeHeroDescription ?? "Find public training-club information and verified association updates from Ranchi District Taekwondo Association.",
+    "Taekwondo in Ranchi",
+    "Find taekwondo clubs in Ranchi, Jharkhand, plus RDTA events, competition results and verified association contact details.",
   );
 }
 
 export default function HomePage() {
   return (
     <div className="home-page">
+      <Suspense fallback={null}>
+        <AssociationStructuredData />
+      </Suspense>
       <Suspense fallback={<HomeHeroVisual title={defaultHomeTitle} description={defaultHomeDescription} />}>
         <HomeHero />
       </Suspense>
