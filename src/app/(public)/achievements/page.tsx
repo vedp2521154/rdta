@@ -6,7 +6,7 @@ import { getPublicAchievementPage } from "@/lib/data/public/achievements";
 import { formatAssociationDate } from "@/lib/data/public/collection-state";
 import { publicMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = publicMetadata("/achievements", "Achievements", "Browse verified, approved taekwondo results and achievements.");
+export const metadata: Metadata = publicMetadata("/achievements", "Ranchi Taekwondo Results", "Browse approved Ranchi taekwondo results and achievements published by RDTA.");
 export const dynamic = "force-dynamic";
 
 export default async function AchievementsPage({ searchParams }: { searchParams: Promise<{ page?: string; category?: string }> }) {

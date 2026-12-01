@@ -6,7 +6,7 @@ import { normalizeEventFilters } from "@/lib/domain/events-notices";
 import { publicMetadata } from "@/lib/seo/metadata";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = publicMetadata("/events", "Events", "Find approved Ranchi District Taekwondo Association event information, dates and updates.");
+export const metadata: Metadata = publicMetadata("/events", "Ranchi Taekwondo Events", "See upcoming and past taekwondo events in Ranchi, including confirmed dates, venues and updates from RDTA.");
 
 export default async function EventsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const filters = normalizeEventFilters(await searchParams);

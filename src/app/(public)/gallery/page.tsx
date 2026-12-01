@@ -5,7 +5,7 @@ import { getPublicGallery, getPublicSiteProfile } from "@/lib/data/public/public
 import { publicMetadata } from "@/lib/seo/metadata";
 import { RdtaPhotoArchiveGrid } from "@/components/public/rdta-photo-archive-grid";
 
-export const metadata = publicMetadata("/gallery", "Gallery", "Browse training, competition and community photos from the Ranchi District Taekwondo Association.");
+export const metadata = publicMetadata("/gallery", "Ranchi Taekwondo Photos", "View RDTA taekwondo training, competition and community photos from Ranchi, Jharkhand.");
 
 const openNationalSlug = "3rd-bhagwan-birsa-munda-open-national-taekwondo-2024";
 const pressClubEventSlug = "1st-bhagwan-birsa-munda-ranchi-district-taekwondo-championship-2023";

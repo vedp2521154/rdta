@@ -6,8 +6,8 @@ import { publicMetadata } from "@/lib/seo/metadata";
 export const dynamic = "force-dynamic";
 export const metadata = publicMetadata(
   "/clubs",
-  "Find a taekwondo club in Ranchi",
-  "Search published Ranchi District Taekwondo Association club details by name or locality.",
+  "Ranchi Taekwondo Clubs",
+  "Find taekwondo clubs in Ranchi, Jharkhand. Browse published training locations, club details and contact information from RDTA.",
 );
 
 type ClubsSearchParams = Record<string, string | string[] | undefined>;
