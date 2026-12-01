@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireStaffCapability } from "@/lib/auth/staff-context";
 import { getAdminDashboardSummary } from "@/lib/data/admin/site-administration";
+import { LiveVisitorCount } from "@/components/admin/live-visitor-count";
 
 export const metadata: Metadata = { title: "RDTA admin dashboard" };
 
@@ -28,6 +29,8 @@ export default async function AdminDashboardPage() {
         </div>
         <Link className="button-secondary admin-dashboard__view-site" href="/">View public website <span aria-hidden="true">↗</span></Link>
       </header>
+
+      <LiveVisitorCount />
 
       <section className="admin-dashboard__summary" aria-labelledby="summary-title">
         <div className="admin-dashboard__section-heading">

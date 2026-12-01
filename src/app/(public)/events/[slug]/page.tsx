@@ -7,6 +7,8 @@ import { getPublishedPhoto } from "@/lib/data/public/media";
 import { getSiteOrigin } from "@/lib/auth/return-path";
 import { isPublicIndexingEnabled } from "@/lib/seo/metadata";
 
+const bhagwanBirsa2026Slug = "4th-bhagwan-birsa-munda-open-national-taekwondo-championship-2026";
+
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -22,5 +24,6 @@ export default async function EventDetailPage({ params }: Props) {
     return <PageMain><Breadcrumb current="Event" /><ActivityUnavailable kind="event" retryHref={`/events/${encodeURIComponent(slug)}`} /></PageMain>;
   }
   const cover = await getPublishedPhoto(result.item.cover_media_id);
-  return <PageMain><Breadcrumb current={result.item.title} /><EventDetail event={result.item} now={result.now} cover={cover} /></PageMain>;
+  const banner = !cover && slug === bhagwanBirsa2026Slug;
+  return <PageMain><Breadcrumb current={result.item.title} /><EventDetail event={result.item} now={result.now} cover={cover} banner={banner} /></PageMain>;
 }

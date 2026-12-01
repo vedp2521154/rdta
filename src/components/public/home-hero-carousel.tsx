@@ -75,9 +75,6 @@ export function HomeHeroCarousel({ photos }: { photos: readonly RdtaArchivePhoto
         <button aria-label="Previous photo" onClick={() => step(-1)} type="button">
           <svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>
         </button>
-        <span aria-label={`Photo ${activeIndex + 1} of ${photos.length}`} className="home-hero-carousel__count">
-          {String(activeIndex + 1).padStart(2, "0")} <span aria-hidden="true">/</span> {String(photos.length).padStart(2, "0")}
-        </span>
         <button aria-label="Next photo" onClick={() => step(1)} type="button">
           <svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg>
         </button>
