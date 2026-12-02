@@ -1422,7 +1422,10 @@ textarea,
 .home-upcoming-events__artwork--fallback span { font-size: 0.76rem; font-weight: 850; letter-spacing: 0.12em; text-transform: uppercase; }
 .home-upcoming-events__content { display: flex; min-width: 0; flex-direction: column; justify-content: center; padding: clamp(1rem, 2.4vw, 1.65rem); }
 .home-upcoming-events__date-row { display: flex; min-width: 0; align-items: center; flex-wrap: wrap; gap: 0.45rem 0.65rem; }
-.home-upcoming-events__badge { border-radius: 999px; padding: 0.24rem 0.55rem; color: #155b35; background: #e6f4eb; font-size: 0.68rem; font-weight: 850; letter-spacing: 0.06em; text-transform: uppercase; }
+.home-upcoming-events__badge { display: inline-flex; max-width: 100%; align-items: center; gap: 0.38rem; border-radius: 999px; padding: 0.24rem 0.55rem; color: #185987; background: #e8f2fa; font-size: 0.68rem; font-weight: 850; letter-spacing: 0.045em; line-height: 1.35; text-transform: uppercase; }
+.home-upcoming-events__badge--ongoing { color: #155b35; background: #e6f4eb; }
+.home-upcoming-events__badge--ongoing::before { width: 0.45rem; height: 0.45rem; flex: 0 0 auto; border-radius: 50%; background: #25834f; box-shadow: 0 0 0 0.2rem rgb(37 131 79 / 13%); content: ""; }
+.home-upcoming-events__badge--started { color: #815313; background: #fff3d8; }
 .home-upcoming-events__date { color: var(--text-muted); font-size: 0.81rem; font-weight: 700; line-height: 1.45; }
 .home-upcoming-events__content h3 { max-width: 50ch; margin: 0.45rem 0 0; color: var(--text-main); font-size: clamp(1.1rem, 2vw, 1.55rem); letter-spacing: -0.025em; line-height: 1.23; overflow-wrap: anywhere; }
 .home-upcoming-events__summary { display: -webkit-box; max-width: 74ch; margin: 0.45rem 0 0; overflow: hidden; color: var(--text-muted); font-size: 0.87rem; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
