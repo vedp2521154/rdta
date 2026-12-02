@@ -10,10 +10,24 @@ const fields = [
   ["home_hero_title", "Homepage headline (optional)", 100],
   ["home_hero_description", "Homepage introduction (optional)", 360],
   ["mission", "Mission", 3000], ["about", "About text", 6000],
+  ["founder_name", "Founder name", 160], ["founder_role", "Founder role", 160],
+  ["founder_vision", "Future vision for Taekwondo", 1600],
   ["history", "Verified history", 6000], ["affiliation_wording", "Verified affiliation wording", 2000],
   ["public_contact", "Additional public contact details", 240], ["public_address", "Approved public address", 500],
   ["privacy_text", "Privacy text", 12000], ["privacy_version", "Privacy version", 40],
 ] as const;
+
+const founderDefaults = {
+  founder_name: "Mithlesh Kumar Singh",
+  founder_role: "Founder & Secretary",
+  founder_vision: "RDTA’s vision is to help Taekwondo grow across Ranchi and Jharkhand by creating more opportunities for young people to learn, train and compete.",
+} as const;
+
+function defaultFieldValue(key: typeof fields[number][0], current: string | null) {
+  if (current) return current;
+  if (key === "founder_name" || key === "founder_role" || key === "founder_vision") return founderDefaults[key];
+  return "";
+}
 
 export function SiteSettingsForm({ revisionId, revisionVersion, publicVersion, content, assets }: {
   revisionId: string; revisionVersion: number; publicVersion: number; content: SiteContent;
@@ -68,7 +82,7 @@ export function SiteSettingsForm({ revisionId, revisionVersion, publicVersion, c
   return <form action={saveSiteSettingsDraftAction} className="form-stack editorial-form settings-form" onChange={() => setDirty(true)} onSubmit={check}>
     <input name="revisionId" type="hidden" value={revisionId} /><input name="revisionVersion" type="hidden" value={revisionVersion} /><input name="publicVersion" type="hidden" value={publicVersion} />
     <p className="editorial-subtle">These values remain private until the administrator publishes the submitted revision. Enter only approved facts. Homepage copy is optional; leave it blank to use the standard copy. Rich content is plain text with paragraphs; HTML is not accepted.</p>
-    {fields.map(([key, label, max]) => <label className="form-field" key={key}><span>{label}{key === "association_name" || key === "privacy_version" ? <strong> Required for publication</strong> : null}</span>{key === "mission" || key === "about" || key === "history" || key === "affiliation_wording" || key === "privacy_text" || key === "home_hero_description" ? <textarea className="form-control" maxLength={max} name={key} rows={key === "privacy_text" ? 8 : 4} defaultValue={content[key] ?? ""} {...attributes(key)} /> : <input className="form-control" maxLength={max} name={key} defaultValue={content[key] ?? ""} {...attributes(key)} />}{error(key)}</label>)}
+    {fields.map(([key, label, max]) => <label className="form-field" key={key}><span>{label}{key === "association_name" || key === "privacy_version" ? <strong> Required for publication</strong> : null}</span>{key === "mission" || key === "about" || key === "founder_vision" || key === "history" || key === "affiliation_wording" || key === "privacy_text" || key === "home_hero_description" ? <textarea className="form-control" maxLength={max} name={key} rows={key === "privacy_text" ? 8 : 4} defaultValue={defaultFieldValue(key, content[key])} {...attributes(key)} /> : <input className="form-control" maxLength={max} name={key} defaultValue={defaultFieldValue(key, content[key])} {...attributes(key)} />}{error(key)}</label>)}
     <div className="editorial-field-grid">
       <label className="form-field"><span>Public phone</span><input className="form-control" inputMode="tel" maxLength={24} name="phone_e164" defaultValue={content.phone_e164 ?? ""} {...attributes("phone_e164")} />{error("phone_e164")}</label>
       <label className="form-field"><span>Public WhatsApp</span><input className="form-control" inputMode="tel" maxLength={24} name="whatsapp_e164" defaultValue={content.whatsapp_e164 ?? ""} {...attributes("whatsapp_e164")} />{error("whatsapp_e164")}</label>

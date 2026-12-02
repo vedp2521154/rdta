@@ -327,6 +327,7 @@ function siteContentFromForm(form: FormData): SiteContent | null {
   const result = validateSiteContent({
     association_name: value(form, "association_name"), home_hero_title: value(form, "home_hero_title"),
     home_hero_description: value(form, "home_hero_description"), mission: value(form, "mission"), about: value(form, "about"),
+    founder_name: value(form, "founder_name"), founder_role: value(form, "founder_role"), founder_vision: value(form, "founder_vision"),
     history: value(form, "history"), affiliation_wording: value(form, "affiliation_wording"), public_contact: value(form, "public_contact"),
     phone_e164: normalizePhoneInput(value(form, "phone_e164")), whatsapp_e164: normalizePhoneInput(value(form, "whatsapp_e164")),
     public_phone_numbers: value(form,"public_phone_numbers").split(/[\s,]+/).map(normalizePhoneInput).filter(Boolean),

@@ -47,6 +47,31 @@ function AboutPhotoStory() {
   );
 }
 
+function FounderProfile({ name, role, vision }: { name: string; role: string; vision: string }) {
+  return (
+    <section aria-labelledby="about-founder-title" className="about-founder">
+      <figure className="about-founder__portrait">
+        <Image
+          alt={`${name}, ${role} of Ranchi District Taekwondo Association`}
+          fill
+          quality={92}
+          sizes="(max-width: 900px) 88vw, 30vw"
+          src="/images/rdta/mithlesh-kumar-singh.jpg"
+        />
+      </figure>
+      <div className="about-founder__copy">
+        <p className="eyebrow">Association leadership</p>
+        <h2 id="about-founder-title">{name}</h2>
+        <p className="about-founder__role">{role} · Ranchi District Taekwondo Association</p>
+        <div className="about-founder__vision">
+          <p className="eyebrow">A vision for the sport</p>
+          <p>{vision}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default async function AboutPage() {
   const result = await getPublicSiteProfile();
   const profile = result.status === "available" ? result.profile : null;
@@ -57,6 +82,11 @@ export default async function AboutPage() {
       <Breadcrumb current="About" />
       <PageIntro eyebrow="Ranchi, Jharkhand" title="About the association" description="The public profile for Ranchi District Taekwondo Association." />
       <AboutPhotoStory />
+      <FounderProfile
+        name={profile?.founderName ?? "Mithlesh Kumar Singh"}
+        role={profile?.founderRole ?? "Founder & Secretary"}
+        vision={profile?.founderVision ?? "RDTA’s vision is to help Taekwondo grow across Ranchi and Jharkhand by creating more opportunities for young people to learn, train and compete."}
+      />
       {result.status === "unavailable" ? (
         <ContentState kind="unavailable" title="The association profile is temporarily unavailable"><p>Please check back soon. You can still browse club information or see the available contact options.</p></ContentState>
       ) : null}
