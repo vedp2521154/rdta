@@ -37,6 +37,9 @@ export default async function GalleryPage({ searchParams }: PageProps<"/gallery"
     getPublicEvent(pressClubEventSlug),
   ]);
   const archiveOrder = Object.keys(archiveDetails);
+  const openingEventDetails = new Map(
+    rdtaLocalOpeningGallery.map(({ title, detail, meta }) => [title, { detail, meta }] as const),
+  );
   const hasPublishedOpeningPhotos = gallery.status === "available"
     && gallery.items.some(item => item.title.startsWith("Opening ceremony ·"));
   const localEventPreview = pageNumber === 1
@@ -48,7 +51,7 @@ export default async function GalleryPage({ searchParams }: PageProps<"/gallery"
     ...gallery,
     items: [...localEventPreview, ...gallery.items]
       .filter(item => item.title.toLocaleLowerCase() !== upcomingChampionshipGalleryTitle.toLocaleLowerCase())
-      .map(item => ({ ...item, ...archiveDetails[item.title] }))
+      .map(item => ({ ...item, ...archiveDetails[item.title], ...openingEventDetails.get(item.title) }))
       .sort((first, second) => archiveOrder.indexOf(first.title) - archiveOrder.indexOf(second.title)),
   } : gallery;
   const profile = site.status === "available" ? site.profile : null;
