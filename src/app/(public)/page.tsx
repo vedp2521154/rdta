@@ -8,7 +8,7 @@ import { getPublicCollection, getPublicSiteProfile } from "@/lib/data/public/pub
 import { publicMetadata } from "@/lib/seo/metadata";
 import { ContactIcon } from "@/components/ui/contact-icon";
 import { PhoneNumberLinks } from "@/components/public/phone-number-links";
-import { getPublicEventList } from "@/lib/data/public/activities";
+import { eventStateLabel, getPublicEventList, type PublicEvent } from "@/lib/data/public/activities";
 import { formatAssociationDate } from "@/lib/data/public/collection-state";
 import { rdtaPhotoArchive } from "@/lib/content/rdta-photo-archive";
 import { HomeUpcomingEventsCarousel } from "@/components/public/home-upcoming-events-carousel";
@@ -48,24 +48,28 @@ export default function HomePage() {
 }
 
 async function HomeUpcomingEventSpotlight() {
-  const result = await getPublicEventList("upcoming", 1, 24);
-  if (result.status !== "available") return null;
+  const groups = ["ongoing", "started", "upcoming"] as const;
+  const groupedEvents = await Promise.all(groups.map(async (group) => {
+    const result = await getPublicEventList(group, 1, 24);
+    if (result.status !== "available") return [];
 
-  const remainingPages = Math.ceil(result.totalCount / result.pageSize) - 1;
-  const laterPages = remainingPages > 0
-    ? await Promise.all(Array.from({ length: remainingPages }, (_, index) => getPublicEventList("upcoming", index + 2, result.pageSize)))
-    : [];
-  const allPublishedUpcomingEvents = [
-    ...result.items,
-    ...laterPages.flatMap((page) => page.status === "available" ? page.items : []),
-  ];
-  const events = allPublishedUpcomingEvents
-    .filter((event) => !/\b(?:sample|synthetic|fixture|local test data)\b/i.test(`${event.title} ${event.summary}`))
+    const remainingPages = Math.ceil(result.totalCount / result.pageSize) - 1;
+    const laterPages = remainingPages > 0
+      ? await Promise.all(Array.from({ length: remainingPages }, (_, index) => getPublicEventList(group, index + 2, result.pageSize)))
+      : [];
+    const items = [
+      ...result.items,
+      ...laterPages.flatMap((page) => page.status === "available" ? page.items : []),
+    ];
+    return items.map((event) => ({ event, status: eventStateLabel(event, result.now) }));
+  }));
+  const events = groupedEvents.flat()
+    .filter(({ event }) => !/\b(?:sample|synthetic|fixture|local test data)\b/i.test(`${event.title} ${event.summary}`))
     .sort((left, right) => {
-      const startTime = (event: typeof left) => Date.parse(event.date_mode === "timed" ? event.starts_at ?? "" : `${event.start_on ?? ""}T00:00:00+05:30`);
-      return startTime(left) - startTime(right);
+      const rank = (status: string) => status === "Ongoing" ? 0 : status.startsWith("Started") ? 1 : 2;
+      return rank(left.status) - rank(right.status) || eventStartTimestamp(left.event) - eventStartTimestamp(right.event);
     })
-    .map((event) => {
+    .map(({ event, status }) => {
       const timed = event.date_mode === "timed";
       const start = formatAssociationDate(timed ? event.starts_at : event.start_on, timed);
       const end = formatAssociationDate(timed ? event.ends_at : event.end_on, timed);
@@ -80,10 +84,16 @@ async function HomeUpcomingEventSpotlight() {
         href: `/events/${encodeURIComponent(event.slug)}`,
         imageSrc: isChampionship ? "/images/rdta/events/bhagwan-birsa-munda-championship-2026-card-v4.png" : event.cover_media_id ? `/media/${event.cover_media_id}/medium` : null,
         isChampionship,
+        status,
       };
     });
   if (!events.length) return null;
   return <HomeUpcomingEventsCarousel events={events} />;
+}
+
+function eventStartTimestamp(event: PublicEvent): number {
+  const date = event.date_mode === "timed" ? event.starts_at : event.start_on ? `${event.start_on}T00:00:00+05:30` : null;
+  return date ? Date.parse(date) : Number.MAX_SAFE_INTEGER;
 }
 
 async function HomeHero() {

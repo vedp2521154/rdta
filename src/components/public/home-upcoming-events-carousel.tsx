@@ -14,6 +14,7 @@ type HomeEvent = {
   href: string;
   imageSrc: string | null;
   isChampionship: boolean;
+  status: string;
 };
 
 function EventArtwork({ event }: { event: HomeEvent }) {
@@ -55,12 +56,12 @@ export function HomeUpcomingEventsCarousel({ events }: { events: HomeEvent[] }) 
       <header className="home-upcoming-events__header">
         <div>
           <p className="eyebrow">On the calendar</p>
-          <h2 id="home-upcoming-events-title">Upcoming events</h2>
+          <h2 id="home-upcoming-events-title">Upcoming &amp; ongoing events</h2>
         </div>
         <div className="home-upcoming-events__header-actions">
           <Link className="home-upcoming-events__all" href="/events">All events <span aria-hidden="true">→</span></Link>
           {canNavigate ? (
-            <div aria-label="Upcoming event navigation" className="home-upcoming-events__arrows">
+            <div aria-label="Event navigation" className="home-upcoming-events__arrows">
               <button aria-label="Previous event" disabled={activeIndex === 0} onClick={() => move(-1)} type="button">
                 <svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>
               </button>
@@ -98,7 +99,7 @@ export function HomeUpcomingEventsCarousel({ events }: { events: HomeEvent[] }) 
           <EventArtwork event={event} />
           <div className="home-upcoming-events__content">
             <div className="home-upcoming-events__date-row">
-              <span className="home-upcoming-events__badge">Upcoming</span>
+              <span className={`home-upcoming-events__badge${event.status === "Ongoing" ? " home-upcoming-events__badge--ongoing" : event.status.startsWith("Started") ? " home-upcoming-events__badge--started" : ""}`}>{event.status}</span>
               <span className="home-upcoming-events__date">{event.dateLabel}</span>
             </div>
             <h3>{event.title}</h3>
@@ -113,7 +114,7 @@ export function HomeUpcomingEventsCarousel({ events }: { events: HomeEvent[] }) 
       </div>
 
       {canNavigate ? (
-        <nav aria-label="Choose an upcoming event" className="home-upcoming-events__pagination">
+        <nav aria-label="Choose an event" className="home-upcoming-events__pagination">
           {events.map((item, index) => (
             <button aria-current={index === activeIndex ? "true" : undefined} aria-label={`Show ${item.title}`} className={index === activeIndex ? "is-active" : undefined} key={item.id} onClick={() => setSelectedIndex(index)} type="button" />
           ))}
