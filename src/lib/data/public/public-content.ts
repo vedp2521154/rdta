@@ -28,6 +28,9 @@ export type PublicSiteProfile = {
   homeHeroTitle: string | null;
   homeHeroDescription: string | null;
   about: string | null;
+  founderName: string | null;
+  founderRole: string | null;
+  founderVision: string | null;
   mission: string | null;
   history: string | null;
   affiliationWording: string | null;
@@ -65,6 +68,9 @@ function fallbackPublicProfile(): PublicSiteProfile {
     homeHeroTitle: null,
     homeHeroDescription: null,
     about: null,
+    founderName: null,
+    founderRole: null,
+    founderVision: null,
     mission: null,
     history: null,
     affiliationWording: null,
@@ -212,6 +218,9 @@ export const getPublicSiteProfile = cachePublicRead("public-site-profile-v2", as
       homeHeroTitle: text(content.data.home_hero_title, 100),
       homeHeroDescription: text(content.data.home_hero_description, 360),
       about: text(content.data.about, 6000),
+      founderName: text(content.data.founder_name, 160),
+      founderRole: text(content.data.founder_role, 160),
+      founderVision: text(content.data.founder_vision, 1600),
       mission: text(content.data.mission, 3000),
       history: text(content.data.history, 6000),
       affiliationWording: text(content.data.affiliation_wording, 2000),
