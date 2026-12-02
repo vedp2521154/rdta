@@ -4,6 +4,7 @@ import { getPublicClubDetail } from "@/lib/data/public/clubs";
 import { getPublicGallery, getPublicSiteProfile } from "@/lib/data/public/public-content";
 import { publicMetadata } from "@/lib/seo/metadata";
 import { RdtaPhotoArchiveGrid } from "@/components/public/rdta-photo-archive-grid";
+import { rdtaLocalOpeningGallery } from "@/lib/content/rdta-local-opening-gallery";
 
 export const metadata = publicMetadata("/gallery", "Ranchi Taekwondo Photos", "View RDTA taekwondo training, competition and community photos from Ranchi, Jharkhand.");
 
@@ -36,9 +37,16 @@ export default async function GalleryPage({ searchParams }: PageProps<"/gallery"
     getPublicEvent(pressClubEventSlug),
   ]);
   const archiveOrder = Object.keys(archiveDetails);
+  const hasPublishedOpeningPhotos = gallery.status === "available"
+    && gallery.items.some(item => item.title.startsWith("Opening ceremony ·"));
+  const localEventPreview = pageNumber === 1
+    && process.env.NODE_ENV === "development"
+    && !hasPublishedOpeningPhotos
+    ? rdtaLocalOpeningGallery
+    : [];
   const enrichedGallery = gallery.status === "available" ? {
     ...gallery,
-    items: gallery.items
+    items: [...localEventPreview, ...gallery.items]
       .filter(item => item.title.toLocaleLowerCase() !== upcomingChampionshipGalleryTitle.toLocaleLowerCase())
       .map(item => ({ ...item, ...archiveDetails[item.title] }))
       .sort((first, second) => archiveOrder.indexOf(first.title) - archiveOrder.indexOf(second.title)),
@@ -53,7 +61,8 @@ export default async function GalleryPage({ searchParams }: PageProps<"/gallery"
   if (pressClub.status === "found" && pressClub.club.state === "active" && pressClub.club.contacts.directions) {
     locationLinks.push({ label: "View the Ranchi Press Club Centre on the map", href: pressClub.club.contacts.directions });
   }
-  return <ModuleLanding afterIntro={<RdtaPhotoArchiveGrid />} gallery={enrichedGallery} page={pageNumber} copy={{
+  const googleMapsUrl = profile?.directionsUrl ?? "https://www.google.com/maps/search/?api=1&query=Ranchi%20District%20Taekwondo%20Association%2C%20Dhurwa%2C%20Ranchi";
+  return <ModuleLanding afterGallery={<RdtaPhotoArchiveGrid mapUrl={googleMapsUrl} />} gallery={enrichedGallery} page={pageNumber} copy={{
     current: "Gallery",
     eyebrow: "Ranchi District Taekwondo Association",
     title: "Gallery",

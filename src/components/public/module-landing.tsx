@@ -17,18 +17,17 @@ export function ModuleLanding({
   gallery,
   copy,
   page = 1,
-  afterIntro,
+  afterGallery,
 }: {
   gallery: Awaited<ReturnType<typeof getPublicGallery>>;
   copy: ModuleCopy;
   page?: number;
-  afterIntro?: ReactNode;
+  afterGallery?: ReactNode;
 }) {
   return (
     <PageMain>
       <Breadcrumb current={copy.current} />
       <PageIntro eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
-      {afterIntro}
       <div className="module-content">
         <CollectionView result={gallery} collection="gallery" emptyTitle={copy.emptyTitle} emptyCopy={copy.emptyCopy} />
         {(page > 1 || gallery.hasNext) && (
@@ -38,6 +37,7 @@ export function ModuleLanding({
           </nav>
         )}
       </div>
+      {afterGallery}
       {copy.sources?.map((source, index) => (
         <section key={source.title} aria-labelledby={`module-source-${index}`} className="module-next-step">
           <div>
