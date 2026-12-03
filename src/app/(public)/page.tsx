@@ -11,6 +11,7 @@ import { PhoneNumberLinks } from "@/components/public/phone-number-links";
 import { eventStateLabel, getPublicEventList, type PublicEvent } from "@/lib/data/public/activities";
 import { formatAssociationDate } from "@/lib/data/public/collection-state";
 import { rdtaPhotoArchive } from "@/lib/content/rdta-photo-archive";
+import { rdtaHomeHeroPhotos } from "@/lib/content/rdta-home-hero-photos";
 import { HomeUpcomingEventsCarousel } from "@/components/public/home-upcoming-events-carousel";
 import { AssociationStructuredData } from "@/components/seo/association-structured-data";
 
@@ -115,7 +116,7 @@ function HomeHeroVisual({ title, description }: { title: string; description: st
             <Link className="button-hero-secondary" href="/about">About RDTA <span aria-hidden="true">↗</span></Link>
           </div>
         </div>
-        <HomeHeroCarousel photos={rdtaPhotoArchive} />
+        <HomeHeroCarousel photos={[...rdtaPhotoArchive, ...rdtaHomeHeroPhotos]} />
       </div>
     </section>
   );
