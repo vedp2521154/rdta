@@ -21,4 +21,9 @@ export const rdtaPhotoArchive = [
   { key: "association-gathering", title: "An association gathering", category: "Community", photo: { src: "/images/rdta/archive/20-association-gathering.webp", alt: "Taekwondo students and guests gather beneath the Indian flag." } },
 ] as const;
 
-export type RdtaArchivePhoto = (typeof rdtaPhotoArchive)[number];
+export type RdtaArchivePhoto = {
+  key: string;
+  title: string;
+  category: "Competition" | "Community" | "Training" | "Recognition" | "Learning";
+  photo: { src: string; alt: string };
+};
