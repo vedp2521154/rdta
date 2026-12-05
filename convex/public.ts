@@ -38,6 +38,10 @@ export const directory = query({
       items: matches.slice((page - 1) * pageSize, page * pageSize).map((club) => ({
         slug: club.slug, name: club.name, locality: localityById.get(club.locality_id)!.label,
         address: club.address, description: club.description ?? null,
+        phone_e164: club.phone_e164 ?? null, whatsapp_e164: club.whatsapp_e164 ?? null,
+        email_public: club.email_public ?? null, directions_url: club.directions_url ?? null,
+        schedule: club.schedule ?? null, eligibility_text: club.eligibility_text ?? null,
+        last_verified_on: club.last_verified_on ?? null,
       })),
       totalCount: matches.length, page, pageSize,
       pageCount: Math.ceil(matches.length / pageSize),
@@ -113,7 +117,7 @@ export const activity = query({
 const achievementFields = ["id", "title", "slug", "subject_type", "approved_subject_name", "event_name", "date_precision", "event_date", "event_year", "venue", "category", "result", "description", "media_id", "is_archived", "publication_state", "public_version", "updated_at"];
 
 export const achievements = query({
-  args: { slug: v.optional(v.string()), category: v.optional(v.string()), page: v.optional(v.number()), pageSize: v.optional(v.number()) },
+  args: { slug: v.optional(v.string()), category: v.optional(v.string()), search: v.optional(v.string()), year: v.optional(v.number()), page: v.optional(v.number()), pageSize: v.optional(v.number()) },
   returns: v.any(),
   handler: async (ctx, args) => {
     const all = (await sourceRows(ctx, "achievements")).filter((row) => row.publication_state === "published" && !row.is_archived);
@@ -122,11 +126,17 @@ export const achievements = query({
       return row ? publicSnapshot(row, achievementFields) : null;
     }
     const category = args.category?.trim();
+    const search = args.search?.trim().toLocaleLowerCase("en");
+    const year = Number.isInteger(args.year) ? args.year : undefined;
     const visible = all.filter((row) => !category || row.category === category)
+      .filter((row) => year === undefined || Number(row.event_year ?? row.event_date?.slice(0, 4) ?? 0) === year)
+      .filter((row) => !search || [row.title, row.approved_subject_name, row.event_name, row.category, row.result]
+        .some((value) => typeof value === "string" && value.toLocaleLowerCase("en").includes(search)))
       .sort((a, b) => Number(b.event_year ?? b.event_date?.slice(0, 4) ?? 0) - Number(a.event_year ?? a.event_date?.slice(0, 4) ?? 0) || String(b.event_date ?? "").localeCompare(String(a.event_date ?? "")) || a.id.localeCompare(b.id));
     const page = Math.max(1, Math.floor(args.page ?? 1));
     const pageSize = Math.max(1, Math.min(24, Math.floor(args.pageSize ?? 12)));
-    return { items: visible.slice((page - 1) * pageSize, page * pageSize).map((row) => publicSnapshot(row, achievementFields)), page, pageSize, totalCount: visible.length, categories: [...new Set(all.map((row) => row.category))].sort() };
+    const years = [...new Set(all.map((row) => Number(row.event_year ?? row.event_date?.slice(0, 4) ?? 0)).filter((value) => Number.isInteger(value) && value > 0))].sort((a, b) => b - a);
+    return { items: visible.slice((page - 1) * pageSize, page * pageSize).map((row) => publicSnapshot(row, achievementFields)), page, pageSize, totalCount: visible.length, categories: [...new Set(all.map((row) => row.category))].sort(), years };
   },
 });
 

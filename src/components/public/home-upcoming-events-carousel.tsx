@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { PublicReveal } from "@/components/public/public-reveal";
 import { EventEnquiryPhoneLinks } from "@/components/public/rdta-event-poster";
 
 type HomeEvent = {
@@ -53,28 +54,30 @@ export function HomeUpcomingEventsCarousel({ events }: { events: HomeEvent[] }) 
 
   return (
     <section aria-labelledby="home-upcoming-events-title" className="home-upcoming-events">
-      <header className="home-upcoming-events__header">
-        <div>
-          <p className="eyebrow">On the calendar</p>
-          <h2 id="home-upcoming-events-title">Upcoming &amp; ongoing events</h2>
-        </div>
-        <div className="home-upcoming-events__header-actions">
-          <Link className="home-upcoming-events__all" href="/events">All events <span aria-hidden="true">→</span></Link>
-          {canNavigate ? (
-            <div aria-label="Event navigation" className="home-upcoming-events__arrows">
-              <button aria-label="Previous event" disabled={activeIndex === 0} onClick={() => move(-1)} type="button">
-                <svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>
-              </button>
-              <button aria-label="Next event" disabled={activeIndex === events.length - 1} onClick={() => move(1)} type="button">
-                <svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg>
-              </button>
-            </div>
-          ) : null}
-        </div>
-      </header>
+      <PublicReveal>
+        <header className="home-upcoming-events__header">
+          <div>
+            <p className="eyebrow">On the calendar</p>
+            <h2 id="home-upcoming-events-title">Upcoming &amp; ongoing events</h2>
+          </div>
+          <div className="home-upcoming-events__header-actions">
+            <Link className="home-upcoming-events__all" href="/events">All events <span aria-hidden="true">→</span></Link>
+            {canNavigate ? (
+              <div aria-label="Event navigation" className="home-upcoming-events__arrows">
+                <button aria-label="Previous event" disabled={activeIndex === 0} onClick={() => move(-1)} type="button">
+                  <svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>
+                </button>
+                <button aria-label="Next event" disabled={activeIndex === events.length - 1} onClick={() => move(1)} type="button">
+                  <svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg>
+                </button>
+              </div>
+            ) : null}
+          </div>
+        </header>
+      </PublicReveal>
       <p aria-live="polite" className="sr-only">Showing event {activeIndex + 1} of {events.length}: {event.title}</p>
 
-      <div
+      <PublicReveal><div
         aria-label={`Event ${activeIndex + 1} of ${events.length}`}
         aria-roledescription="slide"
         className="home-upcoming-events__slide"
@@ -111,7 +114,7 @@ export function HomeUpcomingEventsCarousel({ events }: { events: HomeEvent[] }) 
             </div>
           </div>
         </article>
-      </div>
+      </div></PublicReveal>
 
       {canNavigate ? (
         <nav aria-label="Choose an event" className="home-upcoming-events__pagination">

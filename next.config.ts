@@ -18,6 +18,14 @@ if (convexUrlValue) {
 const nextConfig: NextConfig = {
   images: {
     qualities: [75, 92, 95],
+    remotePatterns: [
+      { protocol: "https", hostname: "sharpbharat.com", pathname: "/wp-content/uploads/2026/07/WhatsApp-Image-2026-07-06-at-7.51.36-PM.jpeg", search: "" },
+      { protocol: "https", hostname: "avenuemail.in", pathname: "/wp-content/uploads/2025/01/taekwondo.jpg", search: "" },
+      { protocol: "https", hostname: "socialnewssearch.com", pathname: "/wp-content/uploads/2026/08/Screenshot_20260810_200934_WhatsApp.jpg", search: "" },
+      { protocol: "https", hostname: "samridhjharkhand.com", pathname: "/wp-content/uploads/2026/10/whatsapp-image-2026-06-04-at-19.13.49_samridh_1200x720-1024x614.jpeg", search: "" },
+      { protocol: "https", hostname: "dainikbharat24.com", pathname: "/wp-content/uploads/2026/11/447299f4-4892-4c85-8f43-1258deafccff.jpeg", search: "" },
+      { protocol: "https", hostname: "www.lenseyenews.com", pathname: "/wp-content/uploads/2024/05/IMG-20240512-WA04951-1210x642.jpg", search: "" },
+    ],
   },
   experimental: {
     agentUpgrade: "security",

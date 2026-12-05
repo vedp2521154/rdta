@@ -1,6 +1,6 @@
 import "server-only";
 
-import { CLUB_DIRECTORY_PAGE_SIZE, clubContactActions, isClubVerificationOverdue } from "@/lib/domain/clubs";
+import { CLUB_DIRECTORY_PAGE_SIZE, clubContactActions, isClubVerificationOverdue, type ClubContactActions } from "@/lib/domain/clubs";
 import { api } from "../../../../convex/_generated/api";
 import { getConvexServerClient } from "@/lib/convex/server";
 import { getPublicSiteProfile } from "@/lib/data/public/public-content";
@@ -14,6 +14,11 @@ export type PublicClubCard = {
   locality: string;
   address: string;
   description: string | null;
+  schedule: unknown;
+  eligibility: string | null;
+  lastVerifiedOn: string;
+  verificationOverdue: boolean;
+  contacts: ClubContactActions;
   isSample: boolean;
 };
 
@@ -121,13 +126,26 @@ async function loadPublicClubDirectory(options: {
       const locality = cleanText(row.locality, 120);
       const address = cleanText(row.address, 500);
       const description = cleanText(row.description, 320);
+      const lastVerifiedOn = cleanText(row.last_verified_on, 10) ?? "";
       if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !name || !locality || !address) return [];
+      const contacts = clubContactActions({
+        name,
+        phone_e164: row.phone_e164,
+        whatsapp_e164: row.whatsapp_e164,
+        email_public: row.email_public,
+        directions_url: row.directions_url,
+      });
       return [{
         slug,
         name,
         locality,
         address,
         description,
+        schedule: row.schedule,
+        eligibility: cleanText(row.eligibility_text, 1000),
+        lastVerifiedOn,
+        verificationOverdue: isClubVerificationOverdue(lastVerifiedOn),
+        contacts,
         isSample: looksLikeSample(name, locality, address, description),
       }];
     });
