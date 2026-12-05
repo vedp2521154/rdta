@@ -1,0 +1,77 @@
+import type { PublicSummary } from "@/lib/data/public/public-content";
+
+// User-submitted competition photos featured at the top of the RDTA gallery.
+export const rdtaLocalCompetitionGallery: PublicSummary[] = [
+  {
+    key: "ranchi-event-2026-team-stage",
+    title: "Teams and officials on stage",
+    detail: "A group portrait beneath the event banner.",
+    meta: "Ranchi Taekwondo event · 2–4 December 2026",
+    isSample: false,
+    photo: { src: "/images/rdta/events/2026-national-school-games/team-stage.webp", alt: "A large group of taekwondo teams and officials pose beneath the National School Games banner in Ranchi." },
+  },
+  {
+    key: "ranchi-event-2026-competition-hall",
+    title: "Inside the competition hall",
+    detail: "A wide view of the arena during the taekwondo event.",
+    meta: "Ranchi Taekwondo event · 2–4 December 2026",
+    isSample: false,
+    photo: { src: "/images/rdta/events/2026-national-school-games/competition-hall.webp", alt: "Spectators and teams gather around the taekwondo arena inside the competition hall." },
+  },
+  {
+    key: "ranchi-event-2026-announcing-desk",
+    title: "The announcing desk",
+    detail: "Officials coordinate the competition from the desk.",
+    meta: "Ranchi Taekwondo event · 2–4 December 2026",
+    isSample: false,
+    photo: { src: "/images/rdta/events/2026-national-school-games/announcing-desk.webp", alt: "Competition officials and the announcer work at the tournament desk." },
+  },
+  {
+    key: "ranchi-event-2026-officials-table",
+    title: "Officials at the scoring table",
+    detail: "Judges and officials follow the matches from ringside.",
+    meta: "Ranchi Taekwondo event · 2–4 December 2026",
+    isSample: false,
+    photo: { src: "/images/rdta/events/2026-national-school-games/officials-table.webp", alt: "Taekwondo judges and officials seated together at the scoring table." },
+  },
+  {
+    key: "ranchi-event-2026-match-kick-1",
+    title: "A kick exchange on the mat",
+    detail: "Red and blue competitors meet in a match exchange.",
+    meta: "Ranchi Taekwondo event · 2–4 December 2026",
+    isSample: false,
+    photo: { src: "/images/rdta/events/2026-national-school-games/match-kick-1.webp", alt: "Red and blue competitors exchange a kick during a taekwondo match." },
+  },
+  {
+    key: "ranchi-event-2026-match-kick-2",
+    title: "A fast scoring attempt",
+    detail: "An athlete launches a kick during the bout.",
+    meta: "Ranchi Taekwondo event · 2–4 December 2026",
+    isSample: false,
+    photo: { src: "/images/rdta/events/2026-national-school-games/match-kick-2.webp", alt: "A taekwondo athlete kicks toward an opponent in red protective gear." },
+  },
+  {
+    key: "ranchi-event-2026-match-close-exchange",
+    title: "A close exchange",
+    detail: "Two competitors move in close during a match.",
+    meta: "Ranchi Taekwondo event · 2–4 December 2026",
+    isSample: false,
+    photo: { src: "/images/rdta/events/2026-national-school-games/match-close-exchange.webp", alt: "Two taekwondo competitors make a close exchange on the competition mat." },
+  },
+  {
+    key: "ranchi-event-2026-match-turning-kick",
+    title: "A turning kick in competition",
+    detail: "A blue-side competitor kicks during the bout.",
+    meta: "Ranchi Taekwondo event · 2–4 December 2026",
+    isSample: false,
+    photo: { src: "/images/rdta/events/2026-national-school-games/match-turning-kick.webp", alt: "A blue-side competitor lands a turning kick against an opponent in red." },
+  },
+  {
+    key: "ranchi-event-2026-referee-briefing",
+    title: "Referee briefing between rounds",
+    detail: "The referee gives direction to the competitors.",
+    meta: "Ranchi Taekwondo event · 2–4 December 2026",
+    isSample: false,
+    photo: { src: "/images/rdta/events/2026-national-school-games/referee-briefing.webp", alt: "A referee gives instructions to two competitors before the next exchange." },
+  },
+];

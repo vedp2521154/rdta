@@ -7,6 +7,8 @@ import { getPublicAchievement } from "@/lib/data/public/achievements";
 import { formatAssociationDate } from "@/lib/data/public/collection-state";
 import { getPublishedPhoto } from "@/lib/data/public/media";
 import { publicMetadata } from "@/lib/seo/metadata";
+import { getAchievementPressCoverage } from "@/lib/content/achievement-press-coverage";
+import { AchievementPressCoverage } from "@/components/public/achievement-press-coverage";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -41,6 +43,7 @@ export default async function AchievementDetailPage({ params }: { params: Promis
         <div><dt>Category</dt><dd>{item.category}</dd></div>
       </dl>
       {photo && <PublishedPhotoFigure photo={photo} />}
+      <AchievementPressCoverage items={getAchievementPressCoverage(item.slug)} />
       {item.description && <section><h2>About this result</h2><p className="prose-copy">{item.description}</p></section>}
     </article>
     <Link className="text-link" href="/achievements">← All achievements</Link>

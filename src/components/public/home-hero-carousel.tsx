@@ -71,7 +71,7 @@ export function HomeHeroCarousel({ photos }: { photos: readonly RdtaArchivePhoto
           src={activePhoto.photo.src}
         />
       </div>
-      <div aria-label="Photo navigation" className="home-hero-carousel__controls">
+      <div aria-label="Photo carousel controls" className="home-hero-carousel__controls">
         <button aria-label="Previous photo" onClick={() => step(-1)} type="button">
           <svg aria-hidden="true" fill="none" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>
         </button>

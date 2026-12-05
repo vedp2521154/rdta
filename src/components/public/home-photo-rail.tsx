@@ -1,3 +1,4 @@
+import { PublicReveal } from "@/components/public/public-reveal";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -35,21 +36,25 @@ export function HomePhotoRail({ photos }: { photos: readonly HomePhoto[] }) {
 
   return (
     <section aria-labelledby="home-photo-rail-title" aria-roledescription="carousel" className="home-photo-rail">
-      <div className="home-photo-rail__heading">
-        <div>
-          <p className="eyebrow">RDTA photo archive</p>
-          <h2 id="home-photo-rail-title">Moments from the Mat</h2>
+      <PublicReveal>
+        <div className="home-photo-rail__heading">
+          <div>
+            <p className="eyebrow">RDTA photo archive</p>
+            <h2 id="home-photo-rail-title">Moments from the Mat</h2>
+          </div>
+          <div className="home-photo-rail__controls">
+            <Link className="home-photo-rail__link" href="/gallery">View all photos <span aria-hidden="true">→</span></Link>
+          </div>
         </div>
-        <div className="home-photo-rail__controls">
-          <Link className="home-photo-rail__link" href="/gallery">View all photos <span aria-hidden="true">→</span></Link>
+      </PublicReveal>
+      <PublicReveal>
+        <div aria-live="off" className="home-photo-rail__viewport">
+          <div className={`home-photo-rail__track${shouldScroll ? " is-moving" : ""}`}>
+            {renderPhotos()}
+            {shouldScroll ? renderPhotos(true) : null}
+          </div>
         </div>
-      </div>
-      <div aria-live="off" className="home-photo-rail__viewport">
-        <div className={`home-photo-rail__track${shouldScroll ? " is-moving" : ""}`}>
-          {renderPhotos()}
-          {shouldScroll ? renderPhotos(true) : null}
-        </div>
-      </div>
+      </PublicReveal>
     </section>
   );
 }

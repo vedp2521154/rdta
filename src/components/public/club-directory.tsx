@@ -75,6 +75,14 @@ export function ClubDirectory({
         </div>
       </form>
 
+      <aside aria-labelledby="club-directory-guide-title" className="club-directory-guide">
+        <div>
+          <p className="eyebrow">Planning your first visit?</p>
+          <h2 id="club-directory-guide-title">Confirm the details with the club</h2>
+        </div>
+        <p>Class times, age groups, trial sessions, fees and equipment can vary by location. Check the club profile and contact the club to confirm what you need before visiting.</p>
+      </aside>
+
       {malformed ? <p className="club-directory__normalization" role="status">Some URL filters were invalid and have been reset.</p> : null}
 
       {result.status === "unavailable" ? (
@@ -98,18 +106,31 @@ export function ClubDirectory({
             </ContentState>
           ) : result.items.length > 0 ? (
             <ul className="club-card-grid">
-              {result.items.map((club) => (
-                <li className="club-card" key={club.slug}>
-                  <div className="club-card__content">
-                    <p className="club-card__locality">{club.locality}</p>
-                    <h3><Link href={`/clubs/${club.slug}`}>{club.name}</Link></h3>
-                    <p className="club-card__address">{club.address}</p>
-                    {club.description ? <p className="club-card__description">{club.description}</p> : null}
-                    {club.isSample ? <span className="sample-label">Local sample</span> : null}
-                    <Link className="text-link club-card__link" href={`/clubs/${club.slug}`}>{club.slug === ASSOCIATION_PROFILE_SLUG ? "View association profile" : "View club"} <span aria-hidden="true">→</span></Link>
-                  </div>
-                </li>
-              ))}
+              {result.items.map((club) => {
+                const schedule = scheduleLines(club.schedule);
+                const schedulePreview = schedule.lines.slice(0, 2).map((line) => `${line.day} ${line.times.join(", ")}`).join(" · ");
+                const verifiedDate = formatAssociationDate(club.lastVerifiedOn);
+                return (
+                  <li className="club-card" key={club.slug}>
+                    <div className="club-card__content">
+                      <p className="club-card__locality">{club.locality}</p>
+                      <h3><Link href={`/clubs/${club.slug}`}>{club.name}</Link></h3>
+                      <p className="club-card__address">{club.address}</p>
+                      {club.description ? <p className="club-card__description">{club.description}</p> : null}
+                      {club.eligibility ? <p className="club-card__detail club-card__detail--eligibility"><strong>Age and eligibility:</strong> {club.eligibility}</p> : null}
+                      <p className="club-card__detail"><strong>Class times:</strong> {schedulePreview || "Contact the club to confirm"}{schedule.lines.length > 2 ? " · More times in club details" : ""}</p>
+                      {club.verificationOverdue ? <p className="club-card__verification" role="status">Please confirm current details before visiting.</p> : verifiedDate ? <p className="club-card__verified">Details checked {verifiedDate}</p> : null}
+                      {club.isSample ? <span className="sample-label">Local sample</span> : null}
+                      <div className="club-card__actions">
+                        <Link className="button-secondary" href={`/clubs/${club.slug}`}>{club.slug === ASSOCIATION_PROFILE_SLUG ? "Association details" : "Club details"}</Link>
+                        {club.contacts.phone ? <a className="button-primary" href={club.contacts.phone}>Call</a> : null}
+                        {club.contacts.whatsapp ? <a className="button-secondary" href={club.contacts.whatsapp} rel="noopener noreferrer" target="_blank">WhatsApp<span className="sr-only"> (opens in a new tab)</span></a> : null}
+                        {club.contacts.directions ? <a className="text-link" href={club.contacts.directions} rel="noopener noreferrer" target="_blank">Directions <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a> : null}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <ContentState kind="empty" title={hasFilters ? "No clubs match these filters" : "No club profiles are published yet"}>
@@ -235,7 +256,7 @@ export function ClubDetails({ club, cover, privatePreview = false }: { club: Pub
           <section className="club-detail-panel club-verification-panel">
             <p className="eyebrow">Public record</p>
             <h2>{privatePreview ? "Verification date" : "Details verified"}</h2>
-            <p>{verifiedDate || (privatePreview ? "Not entered" : "")}</p>
+            <p>{verifiedDate || (privatePreview ? "Not entered" : "Verification date not listed. Contact the club to confirm details.")}</p>
           </section>
         </aside>
       </div>

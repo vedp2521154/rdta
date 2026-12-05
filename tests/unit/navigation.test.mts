@@ -15,9 +15,9 @@ test("home is active only at the root and section matching respects URL boundari
 
 test("the navigation resize behavior and CSS collapse at the same boundary", async () => {
   const css = await readFile(new URL("../../src/app/globals.css", import.meta.url), "utf8");
-  const cssBoundary = css.match(/@media \(max-width: (\d+)px\)\s*\{\s*\.public-header__inner/);
-  assert.ok(cssBoundary);
-  assert.equal(Number(cssBoundary[1]) + 1, Number(DESKTOP_NAV_QUERY.match(/\d+/)?.[0]));
+  const desktopBoundary = Number(DESKTOP_NAV_QUERY.match(/\d+/)?.[0]);
+  assert.ok(Number.isInteger(desktopBoundary));
+  assert.match(css, new RegExp(`@media \\(max-width: ${desktopBoundary - 1}px\\)\\s*\\{[\\s\\S]{0,300}\\.public-header__inner`));
 });
 
 test("the activities navigation group includes only events and notices and their details", () => {

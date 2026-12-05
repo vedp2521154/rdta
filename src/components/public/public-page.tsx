@@ -1,6 +1,8 @@
+import { Children } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { BackLink } from "@/components/ui/back-link";
+import { PublicReveal } from "@/components/public/public-reveal";
 import type { CollectionResult, PublicSummary } from "@/lib/data/public/public-content";
 
 const COLLECTION_LABELS: Record<string, { title: string; href: string }> = {
@@ -175,5 +177,13 @@ export function CollectionLink({ collection }: { collection: keyof typeof COLLEC
 }
 
 export function PageMain({ children, wide = false }: { children: React.ReactNode; wide?: boolean }) {
-  return <div className={`page-container${wide ? " page-container--wide" : ""}`} data-motion="public">{children}</div>;
+  const pageChildren = Children.toArray(children);
+
+  return (
+    <div className={`page-container${wide ? " page-container--wide" : ""}`} data-motion="public">
+      {pageChildren.map((child, index) => (
+        <PublicReveal key={index}>{child}</PublicReveal>
+      ))}
+    </div>
+  );
 }

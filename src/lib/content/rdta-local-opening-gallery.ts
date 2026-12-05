@@ -4,14 +4,6 @@ import type { PublicSummary } from "@/lib/data/public/public-content";
 // its development Convex dataset has not been synced with production.
 export const rdtaLocalOpeningGallery: PublicSummary[] = [
   {
-    key: "birsa-2026-opening-stage",
-    title: "Opening ceremony · Event stage",
-    detail: "Guests gather at the championship stage in Ranchi.",
-    meta: "2 December 2026 · Opening ceremony",
-    isSample: false,
-    photo: { src: "/images/rdta/events/2026-opening-preview/01.webp", alt: "Championship guests stand before the 4th Bhagwan Birsa Munda Open National Taekwondo Championship stage." },
-  },
-  {
     key: "birsa-2026-opening-tribute",
     title: "Opening ceremony · Tribute to Bhagwan Birsa Munda",
     detail: "Guests pay tribute to Bhagwan Birsa Munda.",

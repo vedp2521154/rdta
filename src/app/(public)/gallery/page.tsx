@@ -5,6 +5,7 @@ import { getPublicGallery, getPublicSiteProfile } from "@/lib/data/public/public
 import { publicMetadata } from "@/lib/seo/metadata";
 import { RdtaPhotoArchiveGrid } from "@/components/public/rdta-photo-archive-grid";
 import { rdtaLocalOpeningGallery } from "@/lib/content/rdta-local-opening-gallery";
+import { rdtaLocalCompetitionGallery } from "@/lib/content/rdta-local-competition-gallery";
 
 export const metadata = publicMetadata("/gallery", "Ranchi Taekwondo Photos", "View RDTA taekwondo training, competition and community photos from Ranchi, Jharkhand.");
 
@@ -42,18 +43,26 @@ export default async function GalleryPage({ searchParams }: PageProps<"/gallery"
   );
   const hasPublishedOpeningPhotos = gallery.status === "available"
     && gallery.items.some(item => item.title.startsWith("Opening ceremony ·"));
-  const localEventPreview = pageNumber === 1
-    && process.env.NODE_ENV === "development"
-    && !hasPublishedOpeningPhotos
-    ? rdtaLocalOpeningGallery
+  const isFirstPage = pageNumber === 1;
+  const canShowUserEventPhotos = isFirstPage && (gallery.status === "available" || process.env.NODE_ENV === "development");
+  const localOpeningPreview = canShowUserEventPhotos && !hasPublishedOpeningPhotos ? rdtaLocalOpeningGallery : [];
+  const localCompetitionPreview = canShowUserEventPhotos
+    ? rdtaLocalCompetitionGallery.filter(localItem => gallery.status !== "available"
+      || !gallery.items.some(item => item.key === localItem.key || item.title === localItem.title))
     : [];
-  const enrichedGallery = gallery.status === "available" ? {
-    ...gallery,
-    items: [...localEventPreview, ...gallery.items]
+  const localEventPreview = [...localCompetitionPreview, ...localOpeningPreview];
+  const galleryWithLocalPreview = gallery.status === "available"
+    ? { ...gallery, items: [...localEventPreview, ...gallery.items] }
+    : localEventPreview.length > 0
+      ? { status: "available" as const, items: localEventPreview, hasNext: false }
+      : gallery;
+  const enrichedGallery = galleryWithLocalPreview.status === "available" ? {
+    ...galleryWithLocalPreview,
+    items: galleryWithLocalPreview.items
       .filter(item => item.title.toLocaleLowerCase() !== upcomingChampionshipGalleryTitle.toLocaleLowerCase())
       .map(item => ({ ...item, ...archiveDetails[item.title], ...openingEventDetails.get(item.title) }))
       .sort((first, second) => archiveOrder.indexOf(first.title) - archiveOrder.indexOf(second.title)),
-  } : gallery;
+  } : galleryWithLocalPreview;
   const profile = site.status === "available" ? site.profile : null;
   const club = kanke.status === "found" && kanke.club.state === "active" ? kanke.club : null;
   const locationLinks: { label: string; href: string }[] = [];
