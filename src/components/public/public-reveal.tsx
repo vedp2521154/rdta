@@ -18,19 +18,47 @@ export function PublicReveal({ children, className }: { children: ReactNode; cla
     }
 
     setActive(true);
-    const observer = new IntersectionObserver(
+    const initiallyPassed = firstChild.getBoundingClientRect().bottom <= 0;
+    if (initiallyPassed) {
+      setRevealed(true);
+      return;
+    }
+
+    let observer: IntersectionObserver | null = null;
+    let scrollFrame = 0;
+    let hasRevealed = false;
+    const reveal = () => {
+      if (hasRevealed) return;
+      hasRevealed = true;
+      setRevealed(true);
+      observer?.disconnect();
+      window.removeEventListener("scroll", revealPassedSection);
+    };
+    const revealPassedSection = () => {
+      if (scrollFrame) return;
+      scrollFrame = window.requestAnimationFrame(() => {
+        scrollFrame = 0;
+        if (firstChild.getBoundingClientRect().bottom <= 0) reveal();
+      });
+    };
+
+    observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        setRevealed(true);
-        observer.disconnect();
+        if (!entry || (!entry.isIntersecting && entry.boundingClientRect.bottom > 0)) return;
+        reveal();
       },
-      // Reveal when any part of the section enters the viewport. Large lists
-      // can never reach a meaningful percentage threshold while only partly visible.
+      // Reveal when a section enters view, or if a quick scroll skips past it.
+      // Large lists can never reach a meaningful percentage threshold while only partly visible.
       { rootMargin: "0px 0px -56px 0px", threshold: 0 },
     );
 
+    window.addEventListener("scroll", revealPassedSection, { passive: true });
     observer.observe(firstChild);
-    return () => observer.disconnect();
+    return () => {
+      if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
+      window.removeEventListener("scroll", revealPassedSection);
+      observer?.disconnect();
+    };
   }, []);
 
   return (
