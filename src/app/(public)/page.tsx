@@ -37,11 +37,11 @@ export default function HomePage() {
       <Suspense fallback={<HomeHeroVisual title={defaultHomeTitle} description={defaultHomeDescription} />}>
         <HomeHero />
       </Suspense>
+      <HomeQuickLinks />
       <Suspense fallback={null}>
         <HomeUpcomingEventSpotlight />
       </Suspense>
       <HomePhotoRail photos={rdtaPhotoArchive} />
-      <HomeQuickLinks />
       <Suspense fallback={<HomeSectionsLoading />}>
         <HomeDataSections />
       </Suspense>
@@ -106,7 +106,8 @@ async function HomeHero() {
 
 function HomeHeroVisual({ title, description }: { title: string; description: string }) {
   return (
-    <section aria-labelledby="home-title" className="home-hero">
+    <section aria-labelledby="home-title" className="home-hero home-hero--showcase">
+      <HomeHeroCarousel photos={rdtaHomeHeroPhotos} />
       <div className="home-hero__inner">
         <PublicReveal>
           <div className="home-hero__copy">
@@ -119,7 +120,6 @@ function HomeHeroVisual({ title, description }: { title: string; description: st
             </div>
           </div>
         </PublicReveal>
-        <PublicReveal><HomeHeroCarousel photos={[...rdtaHomeHeroPhotos, ...rdtaPhotoArchive]} /></PublicReveal>
       </div>
     </section>
   );

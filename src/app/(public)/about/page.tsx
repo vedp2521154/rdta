@@ -1,9 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Breadcrumb, ContentState, PageIntro, PageMain, PageSection } from "@/components/public/public-page";
+import { Breadcrumb, ContentState, PageMain, PageSection } from "@/components/public/public-page";
 import { getPublicSiteProfile } from "@/lib/data/public/public-content";
 import { publicMetadata } from "@/lib/seo/metadata";
 import { rdtaPhotoArchive } from "@/lib/content/rdta-photo-archive";
+import { rdtaHomeHeroPhotos } from "@/lib/content/rdta-home-hero-photos";
 
 export const metadata = publicMetadata(
   "/about",
@@ -41,8 +42,40 @@ function AboutPhotoStory() {
           <Image alt={recognition.photo.alt} fill quality={92} sizes="(max-width: 900px) 42vw, 20vw" src={recognition.photo.src} />
           <figcaption>{recognition.title}</figcaption>
         </figure>
-        <span aria-hidden="true" className="about-photo-story__stamp">Ranchi · Jharkhand</span>
       </div>
+    </section>
+  );
+}
+
+function AboutHero() {
+  const photo = rdtaHomeHeroPhotos[0];
+
+  return (
+    <section aria-labelledby="about-title" className="about-hero">
+      <div className="about-hero__copy">
+        <p className="eyebrow">Ranchi District Taekwondo Association</p>
+        <h1 id="about-title">Taekwondo for all ages.</h1>
+        <p className="about-hero__description">RDTA promotes Taekwondo in Ranchi through district-level competitions and school-based instruction.</p>
+        <div className="about-hero__actions">
+          <Link className="about-hero__primary" href="/clubs">Find a training club <span aria-hidden="true">→</span></Link>
+          <Link className="about-hero__secondary" href="/contact">Contact RDTA <span aria-hidden="true">↗</span></Link>
+        </div>
+      </div>
+      <figure className="about-hero__visual">
+        <Image alt={photo.photo.alt} fill priority quality={94} sizes="(max-width: 900px) 100vw, 48vw" src={photo.photo.src} />
+        <figcaption><span>Competition · Ranchi</span><strong>National School Games</strong></figcaption>
+      </figure>
+      <span aria-hidden="true" className="about-hero__corner-mark">RDTA <i /> Jharkhand</span>
+    </section>
+  );
+}
+
+function AboutFocus() {
+  return (
+    <section aria-label="RDTA's public focus" className="about-focus">
+      <div><span>01</span><p>District-level competitions</p></div>
+      <div><span>02</span><p>School-based instruction</p></div>
+      <div><span>03</span><p>Ranchi, Jharkhand</p></div>
     </section>
   );
 }
@@ -78,9 +111,10 @@ export default async function AboutPage() {
   const hasApprovedProfile = Boolean(profile?.about || profile?.mission || profile?.history || profile?.affiliationWording);
 
   return (
-    <PageMain>
+    <PageMain wide>
       <Breadcrumb current="About" />
-      <PageIntro eyebrow="Ranchi, Jharkhand" title="About the association" description="The public profile for Ranchi District Taekwondo Association." />
+      <AboutHero />
+      <AboutFocus />
       <AboutPhotoStory />
       <FounderProfile
         name={profile?.founderName ?? "Mithlesh Kumar Singh"}
@@ -100,7 +134,7 @@ export default async function AboutPage() {
         </div>
       ) : null}
       {profile?.history || profile?.affiliationWording ? (
-        <PageSection className="about-details" label="Confirmed details" title="More about the association">
+        <PageSection className="about-details" label="Confirmed details" title="A record built over time">
           {profile.history ? <ApprovedText title="History" value={profile.history} /> : null}
           {profile.affiliationWording ? <ApprovedText title="Affiliations" value={profile.affiliationWording} /> : null}
         </PageSection>
