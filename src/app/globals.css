@@ -346,22 +346,21 @@ fieldset.form-field legend { padding-inline: 0.35rem; }
 .public-header {
   position: sticky;
   z-index: 20;
-  top: 0.75rem;
+  top: 0.7rem;
   width: min(100% - 2 * var(--space-page), var(--content-width));
   margin: 0 auto 1.25rem;
-  border: 1px solid var(--border);
-  border-top: 2px solid var(--rdta-saffron);
+  border: 1px solid rgb(255 255 255 / 76%);
   border-radius: 999px;
-  background: var(--surface);
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
-  box-shadow: 0 0.75rem 1.75rem rgb(16 27 44 / 12%);
-  backdrop-filter: blur(14px);
+  background: rgb(255 255 255 / 82%);
+  box-shadow: 0 0.8rem 2.1rem rgb(7 18 29 / 18%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
 }
 
 .public-header__inner {
   display: grid;
   width: 100%;
-  min-height: 5.2rem;
+  min-height: 4.7rem;
   align-items: center;
   grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr) auto;
   gap: var(--space-3);
@@ -1302,16 +1301,15 @@ textarea,
 .site-header { border-bottom: 1px solid var(--border); }
 .public-header {
   position: sticky;
-  top: 0;
-  width: 100%;
-  margin: 0;
-  border: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
-  border-radius: 0;
-  background: linear-gradient(90deg, #df8429 0 33.33%, #ffffff 33.33% 66.66%, #2d774d 66.66% 100%) top / 100% 4px no-repeat, color-mix(in srgb, var(--surface) 82%, transparent);
-  box-shadow: 0 0.5rem 1.5rem rgb(21 50 75 / 8%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
+  top: 0.7rem;
+  width: min(100% - 2 * var(--space-page), var(--content-width));
+  margin: 0 auto 1.25rem;
+  border: 1px solid rgb(255 255 255 / 76%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 82%);
+  box-shadow: 0 0.8rem 2.1rem rgb(7 18 29 / 18%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
 }
 .public-header__inner {
   width: min(100% - 2 * var(--space-page), var(--content-width));
@@ -2494,7 +2492,14 @@ textarea,
 }
 
 /* Responsive public navigation: compact on desktop, structured on touch screens. */
-.public-header { top: 0; isolation: isolate; }
+.public-header { top: 0.7rem; isolation: isolate; }
+@media (max-width: 1279px) {
+  .public-header {
+    width: min(100% - 2 * var(--space-page), var(--content-width));
+    margin-inline: auto;
+    border-radius: 1.5rem;
+  }
+}
 .public-main { scroll-margin-top: 6.75rem; }
 .public-header__inner {
   display: grid;
@@ -2638,15 +2643,8 @@ textarea,
 
 /* Homepage direction: a cinematic mat-side hero with clear, editorial information. */
 body:has(.home-page) .public-header {
-  top: 0.7rem;
-  width: min(100% - 2 * var(--space-page), var(--content-width));
-  margin: 0 auto -5.25rem;
-  border: 1px solid rgb(255 255 255 / 78%);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 95%);
-  box-shadow: 0 0.8rem 2.1rem rgb(7 18 29 / 18%);
+  margin-bottom: -5.25rem;
 }
-body:has(.home-page) .public-header__inner { min-height: 4.7rem; }
 .home-page { background: #fbfaf7; color: #132332; }
 
 .home-hero--showcase {
@@ -2991,13 +2989,8 @@ body:has(.home-page) .public-header__inner { min-height: 4.7rem; }
 }
 @media (max-width: 900px) {
   body:has(.home-page) .public-header {
-    top: 0;
-    width: 100%;
     margin-bottom: -5rem;
-    border-inline: 0;
-    border-radius: 0;
   }
-  body:has(.home-page) .public-header__inner { min-height: 4.55rem; }
   .home-hero--showcase { min-height: clamp(39rem, 88svh, 48rem); }
   .home-hero--showcase .home-hero__inner { padding-block: 7.5rem 8rem; }
   .home-hero--showcase .home-hero__image { object-position: 62% 45%; }
@@ -3040,12 +3033,8 @@ body:has(.home-page) .public-header__inner { min-height: 4.7rem; }
 }
 @media (max-width: 640px) {
   body:has(.home-page) .public-header {
-    top: 0;
-    width: 100%;
     margin-bottom: -4.6rem;
-    border-radius: 0;
   }
-  body:has(.home-page) .public-header__inner { min-height: 4.4rem; }
   .home-hero--showcase { min-height: 42rem; }
   .home-hero--showcase .home-hero__inner {
     width: min(100% - 2 * var(--space-page), var(--content-width));
