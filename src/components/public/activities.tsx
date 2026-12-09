@@ -48,7 +48,10 @@ export function EventList({ items, totalCount, group, page, malformed, now, rece
   const pageCount = Math.ceil(totalCount / CONTENT_PAGE_SIZE);
   return <div className="activity-listing">
     <ActivityFreshness refreshAt={items.map(event => nextEventBoundary(event,now)).filter((date):date is string => Boolean(date)).sort((a,b)=>Date.parse(a)-Date.parse(b))[0] ?? null} serverNow={now} />
-    <nav className="activity-filters" aria-label="Filter events">{(Object.keys(EVENT_GROUP_LABELS) as EventGroup[]).map((key) => <Link key={key} aria-current={key === group ? "page" : undefined} className="filter-chip" href={`/events?group=${key}`}>{EVENT_GROUP_LABELS[key]}</Link>)}</nav>
+    <section aria-label="Browse event listings" className="events-toolbar">
+      <div className="events-toolbar__heading"><span aria-hidden="true">01</span><div><h2>Browse the calendar</h2><p>{totalCount ? `${totalCount} ${EVENT_GROUP_LABELS[group].toLowerCase()} event${totalCount === 1 ? "" : "s"}` : `No ${EVENT_GROUP_LABELS[group].toLowerCase()} events currently published`}</p></div></div>
+      <nav className="activity-filters events-filters" aria-label="Filter events">{(Object.keys(EVENT_GROUP_LABELS) as EventGroup[]).map((key) => <Link key={key} aria-current={key === group ? "page" : undefined} className="filter-chip" href={`/events?group=${key}`}>{EVENT_GROUP_LABELS[key]}</Link>)}</nav>
+    </section>
     {malformed && <p className="form-message" data-kind="warning" role="status">Invalid filter or page values were corrected. Showing {EVENT_GROUP_LABELS[group].toLowerCase()} events, page {page}.</p>}
     {group === "started" && <p>These events have started; their end time has not been confirmed.</p>}
     {!items.length ? <section className="content-state content-state--empty"><div>
@@ -61,8 +64,12 @@ export function EventList({ items, totalCount, group, page, malformed, now, rece
         <p>Approved event information will appear here when available.</p>
         <Link className="text-link" href="/clubs">Find a training club <span aria-hidden="true">→</span></Link>
       </>}
-    </div></section> : <ul className="activity-cards">{items.map((event) => <li className="activity-card" key={event.id}>
-      <p className="eyebrow">{event.event_type} {localFixture(event.title,event.summary)&&<span className="sample-label">Local sample</span>}</p><p className="activity-card__status">{eventStateLabel(event,now)}</p><h2><Link href={`/events/${event.slug}`}>{event.title}</Link></h2><p className="activity-card__date">{eventDateLabel(event)}</p><p>{event.summary}</p><p className="activity-card__venue">{event.venue}</p>
+    </div></section> : <ul className="activity-cards events-cards">{items.map((event) => <li className="activity-card activity-card--event" key={event.id}>
+      <div className="event-card__topline"><p className="eyebrow">{event.event_type} {localFixture(event.title,event.summary)&&<span className="sample-label">Local sample</span>}</p><p className={`activity-card__status activity-card__status--${event.event_state}`}>{eventStateLabel(event,now)}</p></div>
+      <h2><Link href={`/events/${event.slug}`}>{event.title}</Link></h2>
+      <p className="event-card__summary">{event.summary}</p>
+      <dl className="event-card__facts"><div><dt>Date</dt><dd>{eventDateLabel(event)}</dd></div><div><dt>Venue</dt><dd>{event.venue}</dd></div></dl>
+      <Link className="event-card__link" href={`/events/${event.slug}`}>Event details <span aria-hidden="true">↗</span></Link>
     </li>)}</ul>}
     <Pagination base="/events" param="group" value={group} page={page} pageCount={pageCount} />
   </div>;
