@@ -111,7 +111,7 @@ function HomeHeroVisual({ title, description }: { title: string; description: st
       <div className="home-hero__inner">
         <PublicReveal>
           <div className="home-hero__copy">
-            <p className="eyebrow home-hero__eyebrow"><span aria-hidden="true" /> Ranchi, Jharkhand <span className="eyebrow-divider">/</span> Public information</p>
+            <p className="eyebrow home-hero__eyebrow"><span aria-hidden="true" /> Ranchi, Jharkhand</p>
             <h1 id="home-title">{title}</h1>
             <p className="home-hero__description">{description}</p>
             <div className="home-hero__actions">
