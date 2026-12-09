@@ -3,7 +3,7 @@ import Link from "next/link";
 import { z } from "zod";
 import { PendingSubmitButton } from "@/components/admin/pending-submit-button";
 import { requireStaffCapability } from "@/lib/auth/staff-context";
-import { approveGalleryMedia, withdrawGalleryMedia } from "@/lib/data/admin/gallery-review-actions";
+import { approveGalleryMedia, setGalleryMediaVisibility, withdrawGalleryMedia } from "@/lib/data/admin/gallery-review-actions";
 import { GALLERY_CATEGORIES } from "@/lib/domain/gallery-upload";
 import { getAuthenticatedConvexServerClient } from "@/lib/convex/server";
 import { api } from "../../../../../../convex/_generated/api";
@@ -16,16 +16,19 @@ const reviewRows = z.array(z.object({
   asset_id: z.uuid(),
   processing_id: z.uuid(),
   public_version: z.number().int().positive().nullable(),
+  gallery_hidden: z.boolean(),
   title: z.string(),
   caption: z.string().nullable(),
   alt_text: z.string(),
   category: z.enum(GALLERY_CATEGORIES),
   source_note: z.string(),
 }));
-const reviewResult = z.enum(["published", "withdrawn", "invalid", "unavailable", "changed"]);
+const reviewResult = z.enum(["published", "withdrawn", "gallery-hidden", "gallery-visible", "invalid", "unavailable", "changed"]);
 const feedback = {
   published: "Photo approved and published in the gallery.",
   withdrawn: "Photo removed from the public gallery.",
+  "gallery-hidden": "Photo hidden from the gallery. Its published media remains available to other pages.",
+  "gallery-visible": "Photo shown in the gallery again.",
   invalid: "Enter a short note and try again.",
   unavailable: "The update could not be confirmed. Check the photo’s status before retrying.",
   changed: "This photo is no longer in the expected state. Check the current list.",
@@ -51,7 +54,7 @@ export default async function GalleryReviewPage({ searchParams }: PageProps<"/ad
         <Link className="text-link" href="/admin/media/review?status=published" aria-current={status === "published" ? "page" : undefined}>Published photos</Link>
       </nav>
       {notice.success && (
-        <p className="form-message" role="status" data-kind={["published", "withdrawn"].includes(notice.data) ? "success" : "warning"}>{feedback[notice.data]}</p>
+        <p className="form-message" role="status" data-kind={["published", "withdrawn", "gallery-hidden", "gallery-visible"].includes(notice.data) ? "success" : "warning"}>{feedback[notice.data]}</p>
       )}
       {!photos.success ? (
         <p className="form-message" data-kind="warning" role="status">Gallery review is unavailable.</p>
@@ -80,15 +83,32 @@ export default async function GalleryReviewPage({ searchParams }: PageProps<"/ad
                   <PendingSubmitButton className="button-primary" pendingLabel="Publishing…">Approve and publish</PendingSubmitButton>
                 </form>
               ) : (
-                <form action={withdrawGalleryMedia}>
-                  <input type="hidden" name="assetId" value={photo.asset_id} />
-                  <input type="hidden" name="publicVersion" value={photo.public_version} />
-                  <label className="form-field">
-                    <span>Private withdrawal reason</span>
-                    <textarea className="form-control" name="note" rows={2} maxLength={1000} required />
-                  </label>
-                  <PendingSubmitButton className="button-secondary" pendingLabel="Removing…">Remove from public gallery</PendingSubmitButton>
-                </form>
+                <>
+                  {photo.gallery_hidden && <p className="form-message" role="status">Hidden from the gallery; this published photo can still be used on other pages.</p>}
+                  <form action={setGalleryMediaVisibility}>
+                    <input type="hidden" name="assetId" value={photo.asset_id} />
+                    <input type="hidden" name="publicVersion" value={photo.public_version} />
+                    <input type="hidden" name="visible" value={photo.gallery_hidden ? "true" : "false"} />
+                    <label className="form-field">
+                      <span>Private gallery visibility note</span>
+                      <textarea className="form-control" name="note" rows={2} maxLength={1000} required />
+                      <small>Hides only this gallery listing. The published image remains available to other pages.</small>
+                    </label>
+                    <PendingSubmitButton className="button-secondary" pendingLabel={photo.gallery_hidden ? "Showing…" : "Hiding…"}>
+                      {photo.gallery_hidden ? "Show in gallery" : "Hide from gallery"}
+                    </PendingSubmitButton>
+                  </form>
+                  <form action={withdrawGalleryMedia}>
+                    <input type="hidden" name="assetId" value={photo.asset_id} />
+                    <input type="hidden" name="publicVersion" value={photo.public_version} />
+                    <label className="form-field">
+                      <span>Private full unpublish reason</span>
+                      <textarea className="form-control" name="note" rows={2} maxLength={1000} required />
+                      <small>Unpublishing removes this media from all public pages that use it. Use “Hide from gallery” to keep other page uses available.</small>
+                    </label>
+                    <PendingSubmitButton className="button-secondary" pendingLabel="Unpublishing…">Unpublish everywhere</PendingSubmitButton>
+                  </form>
+                </>
               )}
             </article>
           ))}
