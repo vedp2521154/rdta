@@ -13,6 +13,11 @@ const openNationalSlug = "3rd-bhagwan-birsa-munda-open-national-taekwondo-2024";
 const pressClubEventSlug = "1st-bhagwan-birsa-munda-ranchi-district-taekwondo-championship-2023";
 const upcomingChampionshipGalleryTitle = "4th Bhagwan Birsa Munda Open National Taekwondo Championship 2026";
 const removedOpeningStagePhotoTitle = "Opening ceremony · Event stage";
+const hiddenCompetitionGalleryKeys = new Set([
+  "ranchi-event-2026-competition-hall",
+  "ranchi-event-2026-announcing-desk",
+  "ranchi-event-2026-officials-table",
+]);
 const archiveDetails: Record<string, { meta: string; href?: string }> = {
   "9th B.K. Birla trophy presentation": { meta: "November 2026 · RDTA photo archive", href: "/events/9th-bk-birla-ranchi-district-inter-school-taekwondo-2026" },
   "9th B.K. Birla championship closing group": { meta: "November 2026 · RDTA photo archive", href: "/events/9th-bk-birla-ranchi-district-inter-school-taekwondo-2026" },
@@ -60,6 +65,7 @@ export default async function GalleryPage({ searchParams }: PageProps<"/gallery"
   const enrichedGallery = galleryWithLocalPreview.status === "available" ? {
     ...galleryWithLocalPreview,
     items: galleryWithLocalPreview.items
+      .filter(item => !hiddenCompetitionGalleryKeys.has(item.key))
       .filter(item => item.title.toLocaleLowerCase() !== upcomingChampionshipGalleryTitle.toLocaleLowerCase())
       .filter(item => item.title.toLocaleLowerCase() !== removedOpeningStagePhotoTitle.toLocaleLowerCase())
       .map(item => ({ ...item, ...archiveDetails[item.title], ...openingEventDetails.get(item.title) }))
