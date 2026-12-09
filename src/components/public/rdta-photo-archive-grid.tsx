@@ -3,15 +3,16 @@ import { rdtaPhotoArchive } from "@/lib/content/rdta-photo-archive";
 
 export function RdtaPhotoArchiveGrid({ mapUrl }: { mapUrl: string }) {
   return (
-    <section aria-labelledby="rdta-photo-archive-title" className="rdta-photo-archive">
+    <section aria-labelledby="rdta-photo-archive-title" className="rdta-photo-archive" id="gallery-archive">
       <div className="rdta-photo-archive__heading">
         <div>
           <p className="eyebrow">From training to competition</p>
-          <h2 id="rdta-photo-archive-title">Moments from the mat</h2>
-          <p>Training, competition, recognition and community from across the RDTA photo archive.</p>
+          <h2 id="rdta-photo-archive-title">The RDTA photo archive</h2>
+          <p>People, progress and shared wins from across the association.</p>
         </div>
+        <p className="rdta-photo-archive__count"><strong>{String(rdtaPhotoArchive.length).padStart(2, "0")}</strong><span>selected moments</span></p>
       </div>
-      <ul className="rdta-photo-archive__grid">
+      <ul aria-label="Selected moments from the RDTA photo archive" className="rdta-photo-archive__grid">
         {rdtaPhotoArchive.map((item) => (
           <li className="rdta-photo-archive__item" key={item.key}>
             <figure>

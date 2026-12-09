@@ -85,8 +85,8 @@ export default async function GalleryPage({ searchParams }: PageProps<"/gallery"
   return <ModuleLanding afterGallery={<RdtaPhotoArchiveGrid mapUrl={googleMapsUrl} />} gallery={enrichedGallery} page={pageNumber} copy={{
     current: "Gallery",
     eyebrow: "Ranchi District Taekwondo Association",
-    title: "Gallery",
-    description: "Browse training, competition and community photos from the RDTA archive, alongside videos from the association’s YouTube channel.",
+    title: "Stories from the mat, across Ranchi.",
+    description: "From the first stance to the final round, browse the training, competition and community moments that make up taekwondo in Ranchi.",
     emptyTitle: "No additional photos are published yet",
     emptyCopy: "The RDTA photo archive is shown above. Additional photos published through the admin gallery will appear here.",
     sources: [
