@@ -2877,7 +2877,7 @@ body:has(.home-page) .public-header {
   background: #f4f1e9;
 }
 .home-photo-rail__heading { margin-bottom: 1.6rem; }
-.home-page .home-photo-rail__track.is-moving { animation-duration: 100s; }
+.home-page .home-photo-rail__track.is-moving { animation-duration: 90s; }
 .home-photo-rail__heading .eyebrow { color: #8b6420; }
 .home-photo-rail__heading h2 { color: #142635; font-size: clamp(1.8rem, 3.5vw, 2.7rem); letter-spacing: -0.05em; }
 .home-photo-rail__link {
