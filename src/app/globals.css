@@ -3275,3 +3275,59 @@ body:has(.home-page) .public-header {
   .admin-live-visitors__count { gap: 0.35rem; }
   .admin-live-visitors__count strong { font-size: 1.55rem; }
 }
+
+/* Aggregate page view reporting for association staff. */
+.admin-page-views {
+  display: grid;
+  gap: 1.05rem;
+  margin-top: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 1.15rem 1.2rem;
+  background: var(--surface);
+}
+.admin-page-views__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.admin-page-views__header h2 { margin: 0; font-size: 1.1rem; }
+.admin-page-views__header .eyebrow { margin: 0 0 0.18rem; color: var(--control-accent); font-size: 0.67rem; }
+.admin-page-views__header p:last-child { margin: 0.3rem 0 0; color: var(--text-muted); font-size: 0.78rem; line-height: 1.45; }
+.admin-page-views__privacy { flex: 0 0 auto; border: 1px solid #d8e8df; border-radius: 999px; padding: 0.4rem 0.65rem; color: #285f43; background: #f2f8f4; font-size: 0.69rem; font-weight: 700; }
+.admin-page-views__totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
+.admin-page-views__totals > div { display: grid; gap: 0.25rem; border-radius: var(--radius-control); padding: 0.8rem 0.9rem; background: #f3f7fa; }
+.admin-page-views__totals span { color: var(--text-muted); font-size: 0.74rem; font-weight: 700; }
+.admin-page-views__totals strong { color: var(--control-primary); font-size: 1.6rem; font-variant-numeric: tabular-nums; line-height: 1; }
+.admin-page-views__top h3 { margin: 0 0 0.5rem; font-size: 0.82rem; }
+.admin-page-views__top ol { display: grid; gap: 0.15rem; margin: 0; padding: 0; list-style: none; }
+.admin-page-views__top li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--border); padding: 0.45rem 0; color: var(--text-muted); font-size: 0.78rem; }
+.admin-page-views__top li strong { color: var(--text-main); font-variant-numeric: tabular-nums; }
+.admin-page-views__top > p,.admin-page-views__notice { margin: 0; color: var(--text-muted); font-size: 0.78rem; line-height: 1.45; }
+.admin-page-views__notice { color: #785615; }
+
+/* Direct links to the three published club and branch records requested by RDTA. */
+.club-location-shortcuts {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.9fr) minmax(0, 1.6fr);
+  align-items: center;
+  gap: 1rem 1.4rem;
+  margin-block: 1.15rem 1.35rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 1rem 1.1rem;
+  background: linear-gradient(115deg, #f2f7fa 0%, var(--surface) 78%);
+}
+.club-location-shortcuts__intro .eyebrow { margin: 0 0 0.2rem; color: var(--control-accent); font-size: 0.66rem; }
+.club-location-shortcuts__intro h2 { margin: 0; font-size: 0.98rem; line-height: 1.3; }
+.club-location-shortcuts__intro > p:last-child { margin: 0.25rem 0 0; color: var(--text-muted); font-size: 0.74rem; line-height: 1.4; }
+.club-location-shortcuts__links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.club-location-shortcuts__links a { display: flex; min-height: 2.8rem; align-items: center; justify-content: space-between; gap: 0.4rem; border: 1px solid var(--border); border-radius: var(--radius-control); padding: 0.55rem 0.65rem; color: var(--text-main); background: var(--surface); font-size: 0.75rem; font-weight: 750; line-height: 1.25; text-decoration: none; transition: border-color 140ms ease, transform 140ms ease; }
+.club-location-shortcuts__links a:hover { transform: translateY(-1px); border-color: var(--control-accent); }
+.club-location-shortcuts__links a span { flex: 0 0 auto; color: var(--control-accent); font-size: 0.85rem; }
+.club-card[id] { scroll-margin-top: 7rem; }
+@media (max-width: 760px) {
+  .club-location-shortcuts { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
+}
+@media (max-width: 560px) {
+  .admin-page-views { padding: 0.9rem; }
+  .admin-page-views__header { flex-direction: column; }
+  .admin-page-views__privacy { white-space: normal; }
+  .club-location-shortcuts__links { grid-template-columns: minmax(0, 1fr); }
+}

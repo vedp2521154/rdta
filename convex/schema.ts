@@ -54,4 +54,11 @@ export default defineSchema({
   })
     .index("by_session_id", ["sessionId"])
     .index("by_expires_at", ["expiresAt"]),
+  pageVisits: defineTable({
+    path: v.string(),
+    day: v.string(),
+    views: v.number(),
+  })
+    .index("by_day_and_path", ["day", "path"])
+    .index("by_day", ["day"]),
 });

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireStaffCapability } from "@/lib/auth/staff-context";
 import { getAdminDashboardSummary } from "@/lib/data/admin/site-administration";
 import { LiveVisitorCount } from "@/components/admin/live-visitor-count";
+import { PageVisitSummary } from "@/components/admin/page-visit-summary";
 
 export const metadata: Metadata = { title: "RDTA admin dashboard" };
 
@@ -31,6 +32,7 @@ export default async function AdminDashboardPage() {
       </header>
 
       <LiveVisitorCount />
+      <PageVisitSummary />
 
       <section className="admin-dashboard__summary" aria-labelledby="summary-title">
         <div className="admin-dashboard__section-heading">

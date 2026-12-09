@@ -19,6 +19,7 @@ import type * as domain_events_notices from "../domain/events_notices.js";
 import type * as domain_site_settings from "../domain/site_settings.js";
 import type * as gallery from "../gallery.js";
 import type * as liveVisitors from "../liveVisitors.js";
+import type * as pageVisits from "../pageVisits.js";
 import type * as public_ from "../public.js";
 import type * as settingsWrites from "../settingsWrites.js";
 import type * as staff from "../staff.js";
@@ -42,6 +43,7 @@ declare const fullApi: ApiFromModules<{
   "domain/site_settings": typeof domain_site_settings;
   gallery: typeof gallery;
   liveVisitors: typeof liveVisitors;
+  pageVisits: typeof pageVisits;
   public: typeof public_;
   settingsWrites: typeof settingsWrites;
   staff: typeof staff;

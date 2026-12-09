@@ -7,6 +7,11 @@ import { PublishedPhotoFigure } from "@/components/public/published-photo";
 import type { PublishedPhoto } from "@/lib/data/public/media";
 
 const ASSOCIATION_PROFILE_SLUG = "ranchi-district-taekwondo-association";
+const LOCATION_SHORTCUTS = [
+  { slug: "ranchi-district-taekwondo-association", label: "Dhurwa · RDTA" },
+  { slug: "kanke-road-taekwondo-club", label: "Gandhi Nagar" },
+  { slug: "ranchi-press-club-taekwondo-centre", label: "Press Club · Morabadi" },
+] as const;
 
 export function ClubDirectory({
   result,
@@ -34,14 +39,17 @@ export function ClubDirectory({
     params.set("page", String(nextPage));
     return `/clubs?${params.toString()}`;
   };
+  const visibleLocationShortcuts = result.status === "available" && !hasFilters && !malformed && page === 1
+    ? LOCATION_SHORTCUTS.filter((location) => result.items.some((club) => club.slug === location.slug))
+    : [];
 
   return (
     <PageMain wide>
       <Breadcrumb current="Find a club" />
       <PageIntro
-        eyebrow="Club directory · Ranchi"
-        title="Find a training club"
-        description="Search verified public club information by name or locality, then use the confirmed details to ask about training."
+        eyebrow="Club & branch directory · Ranchi"
+        title="Find a club or branch"
+        description="Browse published club and branch details by name or locality, then contact the location to confirm training."
       />
 
       <form action="/clubs" className="club-search" method="get">
@@ -53,7 +61,7 @@ export function ClubDirectory({
               id="club-query"
               maxLength={100}
               name="q"
-              placeholder="Search clubs or localities"
+              placeholder="Search clubs, branches or localities"
               type="search"
               defaultValue={query}
             />
@@ -74,6 +82,19 @@ export function ClubDirectory({
           {hasFilters || malformed ? <Link className="text-link" href="/clubs">Clear filters</Link> : null}
         </div>
       </form>
+
+      {visibleLocationShortcuts.length > 0 ? (
+        <section aria-labelledby="club-location-shortcuts-title" className="club-location-shortcuts">
+          <div className="club-location-shortcuts__intro">
+            <p className="eyebrow">Association locations</p>
+            <h2 id="club-location-shortcuts-title">Dhurwa, Gandhi Nagar and Press Club</h2>
+            <p>Jump to the published club or branch profile for each location.</p>
+          </div>
+          <nav aria-label="Published club and branch locations" className="club-location-shortcuts__links">
+            {visibleLocationShortcuts.map((location) => <Link href={`#club-${location.slug}`} key={location.slug}>{location.label}<span aria-hidden="true">↓</span></Link>)}
+          </nav>
+        </section>
+      ) : null}
 
       <aside aria-labelledby="club-directory-guide-title" className="club-directory-guide">
         <div>
@@ -111,7 +132,7 @@ export function ClubDirectory({
                 const schedulePreview = schedule.lines.slice(0, 2).map((line) => `${line.day} ${line.times.join(", ")}`).join(" · ");
                 const verifiedDate = formatAssociationDate(club.lastVerifiedOn);
                 return (
-                  <li className="club-card" key={club.slug}>
+                  <li className="club-card" id={`club-${club.slug}`} key={club.slug}>
                     <div className="club-card__content">
                       <p className="club-card__locality">{club.locality}</p>
                       <h3><Link href={`/clubs/${club.slug}`}>{club.name}</Link></h3>

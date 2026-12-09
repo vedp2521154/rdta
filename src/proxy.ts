@@ -11,7 +11,7 @@ function noStoreResponse() {
 
 const clerkHandler: NextMiddleware = clerkMiddleware((_auth, request) => {
   const path = request.nextUrl.pathname;
-  if (!path.startsWith("/admin") && path !== "/api/live-visitors") return;
+  if (!path.startsWith("/admin") && path !== "/api/live-visitors" && path !== "/api/page-visits") return;
   return noStoreResponse();
 });
 
@@ -21,5 +21,5 @@ export function proxy(request: NextRequest, event: Parameters<NextMiddleware>[1]
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/live-visitors"],
+  matcher: ["/admin/:path*", "/api/live-visitors", "/api/page-visits"],
 };
