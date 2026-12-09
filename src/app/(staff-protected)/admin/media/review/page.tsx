@@ -4,7 +4,6 @@ import { z } from "zod";
 import { PendingSubmitButton } from "@/components/admin/pending-submit-button";
 import { requireStaffCapability } from "@/lib/auth/staff-context";
 import { approveGalleryMedia, setGalleryMediaVisibility, withdrawGalleryMedia } from "@/lib/data/admin/gallery-review-actions";
-import { GALLERY_CATEGORIES } from "@/lib/domain/gallery-upload";
 import { getAuthenticatedConvexServerClient } from "@/lib/convex/server";
 import { api } from "../../../../../../convex/_generated/api";
 
@@ -14,14 +13,14 @@ const reviewStatus = z.enum(["ready", "published"]);
 const reviewPage = z.string().regex(/^[1-9]\d{0,4}$/).transform(Number).pipe(z.number().max(10000));
 const reviewRows = z.array(z.object({
   asset_id: z.uuid(),
-  processing_id: z.uuid(),
+  processing_id: z.uuid().nullable(),
   public_version: z.number().int().positive().nullable(),
   gallery_hidden: z.boolean(),
   title: z.string(),
   caption: z.string().nullable(),
   alt_text: z.string(),
-  category: z.enum(GALLERY_CATEGORIES),
-  source_note: z.string(),
+  category: z.string(),
+  source_note: z.string().nullable(),
 }));
 const reviewResult = z.enum(["published", "withdrawn", "gallery-hidden", "gallery-visible", "invalid", "unavailable", "changed"]);
 const feedback = {
@@ -64,14 +63,14 @@ export default async function GalleryReviewPage({ searchParams }: PageProps<"/ad
           {photos.data.slice(0, 25).map(photo => (
             <article key={photo.asset_id} className="admin-review-panel">
               <h2>{photo.title}</h2>
-              <a className="text-link" href={`/admin/media/${photo.asset_id}/preview`} target="_blank" rel="noopener noreferrer">Open private preview (new tab)</a>
+              {photo.processing_id && <a className="text-link" href={`/admin/media/${photo.asset_id}/preview`} target="_blank" rel="noopener noreferrer">Open private preview (new tab)</a>}
               <dl>
                 <dt>Category</dt><dd>{photo.category}</dd>
                 <dt>Alt text</dt><dd>{photo.alt_text}</dd>
                 {photo.caption && <><dt>Caption</dt><dd>{photo.caption}</dd></>}
-                <dt>Private source note</dt><dd>{photo.source_note}</dd>
+                {photo.source_note && <><dt>Private source note</dt><dd>{photo.source_note}</dd></>}
               </dl>
-              {photo.public_version === null ? (
+              {photo.public_version === null ? photo.processing_id ? (
                 <form action={approveGalleryMedia}>
                   <input type="hidden" name="assetId" value={photo.asset_id} />
                   <input type="hidden" name="processingId" value={photo.processing_id} />
@@ -82,7 +81,7 @@ export default async function GalleryReviewPage({ searchParams }: PageProps<"/ad
                   </label>
                   <PendingSubmitButton className="button-primary" pendingLabel="Publishing…">Approve and publish</PendingSubmitButton>
                 </form>
-              ) : (
+              ) : <p className="form-message" data-kind="warning" role="status">A processing record is unavailable for this photo.</p> : (
                 <>
                   {photo.gallery_hidden && <p className="form-message" role="status">Hidden from the gallery; this published photo can still be used on other pages.</p>}
                   <form action={setGalleryMediaVisibility}>

@@ -130,11 +130,29 @@ export const listForReview = query({
   returns: v.array(v.any()),
   handler: async (ctx, args) => {
     await requireStaffCapability(ctx, "content:publish"); if (!Number.isInteger(args.page) || args.page < 1 || args.page > 10000) throw new ConvexError("invalid_page");
-    const [uploads, assets] = await Promise.all([listSourceRows(ctx, "gallery_uploads"), listSourceRows(ctx, "media_assets")]); const assetMap = new Map(assets.map(({ record }) => [record.id, record]));
-    return uploads.map(({ record }) => record).filter((row) => row.processing_state === "ready" && (args.status === "ready" ? !assetMap.has(row.asset_id) : assetMap.get(row.asset_id)?.publication_state === "published" && !assetMap.get(row.asset_id)?.is_archived))
-      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice((args.page - 1) * 25, args.page * 25 + 1).map((row) => {
-        const asset = assetMap.get(row.asset_id);
-        return { asset_id: row.asset_id, processing_id: row.processing_id, public_version: asset?.public_version ?? null, gallery_hidden: asset?.gallery_hidden === true, title: row.title, caption: row.caption, alt_text: row.alt_text, category: row.category, source_note: row.source_note };
+    const [uploads, assets] = await Promise.all([listSourceRows(ctx, "gallery_uploads"), listSourceRows(ctx, "media_assets")]);
+    const assetMap = new Map(assets.map(({ record }) => [record.id, record]));
+    const uploadMap = new Map(uploads.map(({ record }) => [record.asset_id, record]));
+    const start = (args.page - 1) * 25;
+    if (args.status === "ready") {
+      return uploads.map(({ record }) => record).filter((row) => row.processing_state === "ready" && !assetMap.has(row.asset_id))
+        .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(start, start + 26).map((row) => ({
+          asset_id: row.asset_id, processing_id: row.processing_id, public_version: null, gallery_hidden: false,
+          title: row.title, caption: row.caption, alt_text: row.alt_text, category: row.category, source_note: row.source_note,
+        }));
+    }
+    return assets.map(({ record }) => record)
+      .filter((asset) => asset.publication_state === "published" && !asset.is_archived && asset.available_variants?.includes("medium") && Number.isInteger(asset.public_version) && asset.public_version > 0)
+      .sort((a, b) => String(b.published_at ?? b.updated_at ?? "").localeCompare(String(a.published_at ?? a.updated_at ?? "")) || a.id.localeCompare(b.id))
+      .slice(start, start + 26)
+      .map((asset) => {
+        const upload = uploadMap.get(asset.id);
+        return {
+          asset_id: asset.id, processing_id: upload?.processing_id ?? null, public_version: asset.public_version,
+          gallery_hidden: asset.gallery_hidden === true, title: typeof asset.title === "string" ? asset.title : "Untitled photo",
+          caption: typeof asset.caption === "string" ? asset.caption : null, alt_text: typeof asset.alt_text === "string" ? asset.alt_text : "",
+          category: typeof asset.category === "string" ? asset.category : "general", source_note: typeof upload?.source_note === "string" ? upload.source_note : null,
+        };
       });
   },
 });
