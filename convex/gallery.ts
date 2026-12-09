@@ -132,7 +132,10 @@ export const listForReview = query({
     await requireStaffCapability(ctx, "content:publish"); if (!Number.isInteger(args.page) || args.page < 1 || args.page > 10000) throw new ConvexError("invalid_page");
     const [uploads, assets] = await Promise.all([listSourceRows(ctx, "gallery_uploads"), listSourceRows(ctx, "media_assets")]); const assetMap = new Map(assets.map(({ record }) => [record.id, record]));
     return uploads.map(({ record }) => record).filter((row) => row.processing_state === "ready" && (args.status === "ready" ? !assetMap.has(row.asset_id) : assetMap.get(row.asset_id)?.publication_state === "published" && !assetMap.get(row.asset_id)?.is_archived))
-      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice((args.page - 1) * 25, args.page * 25 + 1).map((row) => ({ asset_id: row.asset_id, processing_id: row.processing_id, public_version: assetMap.get(row.asset_id)?.public_version ?? null, title: row.title, caption: row.caption, alt_text: row.alt_text, category: row.category, source_note: row.source_note }));
+      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice((args.page - 1) * 25, args.page * 25 + 1).map((row) => {
+        const asset = assetMap.get(row.asset_id);
+        return { asset_id: row.asset_id, processing_id: row.processing_id, public_version: asset?.public_version ?? null, gallery_hidden: asset?.gallery_hidden === true, title: row.title, caption: row.caption, alt_text: row.alt_text, category: row.category, source_note: row.source_note };
+      });
   },
 });
 
@@ -149,9 +152,26 @@ export const approve = mutation({
     await insertSourceRow(ctx, "content_evidence", { id: crypto.randomUUID(), entity_id: args.assetId, revision_id: id, evidence_kind: "source", source_summary: upload.record.source_note, permission_status: null, created_at: now });
     await insertSourceRow(ctx, "content_evidence", { id: crypto.randomUUID(), entity_id: args.assetId, revision_id: id, evidence_kind: "permission", source_summary: note, permission_status: "approved", approved_by: userId, approved_at: now, created_at: now });
     await insertSourceRow(ctx, "publication_bindings", { id: `${args.assetId}:1`, asset_id: args.assetId, public_version: 1, processing_id: args.processingId, variant_hashes: hashMap, created_at: now });
-    await insertSourceRow(ctx, "media_assets", { id: args.assetId, slug: titleSlug, title: upload.record.title, caption: upload.record.caption, alt_text: upload.record.alt_text, is_decorative: false, category: upload.record.category, image_date: null, available_variants: variants, publication_state: "published", is_archived: false, public_version: 1, published_at: now, created_at: now, updated_at: now });
+    await insertSourceRow(ctx, "media_assets", { id: args.assetId, slug: titleSlug, title: upload.record.title, caption: upload.record.caption, alt_text: upload.record.alt_text, is_decorative: false, category: upload.record.category, image_date: null, available_variants: variants, publication_state: "published", is_archived: false, gallery_hidden: false, public_version: 1, published_at: now, created_at: now, updated_at: now });
     const entity = await getSourceRow(ctx, "content_entities", args.assetId); if (entity) await patchSourceRow(ctx, "content_entities", args.assetId, { ...entity.record, current_public_version: 1, verification_state: "verified", updated_at: now });
     await recordAudit(ctx, userId, args.assetId, id, "publish", { public_version: 1, processing_id: args.processingId }, now); return true;
+  },
+});
+
+export const setGalleryVisibility = mutation({
+  args: { assetId: v.string(), publicVersion: v.number(), visible: v.boolean(), reason: v.string() }, returns: v.boolean(),
+  handler: async (ctx, args) => {
+    const { userId } = await requireStaffCapability(ctx, "content:publish");
+    const reason = args.reason.trim();
+    if (!reason || reason.length > 1000) throw new ConvexError("gallery_visibility_reason_required");
+    const asset = await getSourceRow(ctx, "media_assets", args.assetId);
+    if (!asset || asset.record.publication_state !== "published" || asset.record.is_archived || asset.record.public_version !== args.publicVersion) return false;
+    const galleryHidden = !args.visible;
+    if ((asset.record.gallery_hidden === true) === galleryHidden) return true;
+    const now = nowIso();
+    await patchSourceRow(ctx, "media_assets", args.assetId, { ...asset.record, gallery_hidden: galleryHidden, updated_at: now });
+    await recordAudit(ctx, userId, args.assetId, null, args.visible ? "gallery_show" : "gallery_hide", { gallery_hidden: galleryHidden, reason }, now);
+    return true;
   },
 });
 

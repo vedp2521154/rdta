@@ -39,3 +39,19 @@ export async function withdrawGalleryMedia(formData: FormData) {
   invalidatePublicContentCache(); revalidatePath("/(public)", "layout"); revalidatePath("/sitemap.xml");
   redirect("/admin/media/review?status=published&result=withdrawn");
 }
+
+export async function setGalleryMediaVisibility(formData: FormData) {
+  await requireStaffCapability("content:publish");
+  const asset = z.uuid().safeParse(formData.get("assetId"));
+  const version = z.coerce.number().int().positive().max(2147483647).safeParse(formData.get("publicVersion"));
+  const visible = z.enum(["true", "false"]).transform(value => value === "true").safeParse(formData.get("visible"));
+  const note = noteSchema.safeParse(formData.get("note"));
+  if (!asset.success || !version.success || !visible.success || !note.success) redirect("/admin/media/review?status=published&result=invalid");
+  const client = await getAuthenticatedConvexServerClient();
+  if (!client) redirect("/admin/media/review?status=published&result=unavailable");
+  let success = false;
+  try { success = await client.mutation(api.gallery.setGalleryVisibility, { assetId: asset.data, publicVersion: version.data, visible: visible.data, reason: note.data }); } catch { /* handled as unavailable */ }
+  if (!success) redirect("/admin/media/review?status=published&result=changed");
+  invalidatePublicContentCache(); revalidatePath("/gallery"); revalidatePath("/");
+  redirect(`/admin/media/review?status=published&result=${visible.data ? "gallery-visible" : "gallery-hidden"}`);
+}

@@ -182,7 +182,7 @@ export const gallery = query({
   returns: v.any(),
   handler: async (ctx, args) => {
     const rows = (await sourceRows(ctx, "media_assets"))
-      .filter((row) => row.publication_state === "published" && !row.is_archived && row.available_variants?.includes("medium"))
+      .filter((row) => row.publication_state === "published" && !row.is_archived && row.gallery_hidden !== true && row.available_variants?.includes("medium"))
       .sort((a, b) => String(b.image_date ?? "").localeCompare(String(a.image_date ?? "")) || String(b.published_at ?? "").localeCompare(String(a.published_at ?? "")) || a.id.localeCompare(b.id));
     const page = Math.max(1, Math.floor(args.page) || 1);
     const pageSize = Math.max(1, Math.min(24, Math.floor(args.pageSize) || 24));
