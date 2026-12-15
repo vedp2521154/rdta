@@ -6,6 +6,7 @@ import { getPublicAchievementPage } from "@/lib/data/public/achievements";
 import { formatAssociationDate } from "@/lib/data/public/collection-state";
 import { getAchievementPressCoverage } from "@/lib/content/achievement-press-coverage";
 import { AchievementPressCoverage } from "@/components/public/achievement-press-coverage";
+import { NationalSchoolGamesAchievers } from "@/components/public/national-school-games-achievers";
 import { publicMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = publicMetadata("/achievements", "Ranchi Taekwondo Results", "Browse approved Ranchi taekwondo results and achievements published by RDTA.");
@@ -21,7 +22,6 @@ export default async function AchievementsPage({ searchParams }: { searchParams:
   const result = await getPublicAchievementPage(pageNumber, category, search, year);
   if (result.status === "available" && result.totalCount > 0 && pageNumber > Math.ceil(result.totalCount / result.pageSize)) notFound();
   const filteredParams = { ...(category ? { category } : {}), ...(search ? { q: search } : {}), ...(year ? { year: String(year) } : {}) };
-  const categoryIndependentParams = { ...(search ? { q: search } : {}), ...(year ? { year: String(year) } : {}) };
   const pageHref = (page: number) => `/achievements?${new URLSearchParams({ ...filteredParams, page: String(page) }).toString()}`;
   return <PageMain wide>
     <Breadcrumb current="Achievements" />
@@ -38,15 +38,16 @@ export default async function AchievementsPage({ searchParams }: { searchParams:
         <span>Reviewed association records</span>
       </aside>
     </header>
+    {!search && !year && !category && pageNumber === 1 && <NationalSchoolGamesAchievers />}
     {result.status === "unavailable" ? <p className="editorial-empty" role="status">Published results are temporarily unavailable. Please try again later.</p> : result.totalCount === 0 && !search && !year && !category ? <section className="editorial-empty"><h2>No results are published yet</h2><p>Verified results and approved event details will appear here after review.</p></section> : <>
       <form action="/achievements" className="achievement-filters" method="get">
-        {category && <input name="category" type="hidden" value={category} />}
         <label className="achievement-filter-label">Search achievements<input autoComplete="off" defaultValue={search} maxLength={100} name="q" placeholder="Athlete, team or event" type="search" /></label>
+        <label className="achievement-filter-label">Category<select defaultValue={category} name="category"><option value="">All categories</option>{result.categories.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
         <label className="achievement-filter-label">Year<select defaultValue={year ? String(year) : ""} name="year"><option value="">All years</option>{result.years.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
         <button className="button-secondary" type="submit">Apply filters</button>
-        {(search || year) && <Link className="achievement-filter-clear" href={`/achievements${category ? `?category=${encodeURIComponent(category)}` : ""}`}>Clear filters</Link>}
+        {(search || year || category) && <Link className="achievement-filter-clear" href="/achievements">Clear filters</Link>}
       </form>
-      <div className="achievement-toolbar"><p>{result.totalCount} matching published {result.totalCount === 1 ? "result" : "results"}</p>{result.categories.length > 1 && <nav aria-label="Achievement categories" className="achievement-categories"><Link aria-current={!category ? "page" : undefined} href={`/achievements${new URLSearchParams(categoryIndependentParams).size ? `?${new URLSearchParams(categoryIndependentParams)}` : ""}`}>All</Link>{result.categories.map((item) => <Link aria-current={category === item ? "page" : undefined} href={`/achievements?${new URLSearchParams({ ...categoryIndependentParams, category: item }).toString()}`} key={item}>{item}</Link>)}</nav>}</div>
+      <div className="achievement-toolbar"><p>{result.totalCount} matching published {result.totalCount === 1 ? "result" : "results"}</p></div>
       {result.totalCount === 0 ? <section className="editorial-empty"><h2>No achievements match these filters</h2><p>Try another name, event or year.</p></section> : <ul className="achievement-grid">{result.items.map((item) => {
         const subjectLabel = item.subject_type === "individual" ? "Athlete" : item.subject_type === "team" ? "Team" : "Association";
         const subject = item.subject_type === "individual" ? item.approved_subject_name || "Individual result" : item.subject_type === "team" ? "Team result" : "RDTA";

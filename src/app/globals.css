@@ -877,9 +877,6 @@ fieldset.form-field legend { padding-inline: 0.35rem; }
 .achievement-filter-label input, .achievement-filter-label select { min-height: 2.8rem; border: 1px solid var(--border); border-radius: var(--radius-control); padding: .55rem .7rem; background: var(--surface); color: var(--text-main); font: inherit; }
 .achievement-filters .button-secondary { min-height: 2.8rem; }
 .achievement-filter-clear { padding: .7rem .25rem; color: var(--control-accent); font-weight: 700; }
-.achievement-categories { display: flex; flex-wrap: wrap; gap: .55rem; }
-.achievement-categories a { border: 1px solid var(--border); border-radius: 999px; padding: .45rem .8rem; color: inherit; text-decoration: none; }
-.achievement-categories a[aria-current="page"] { border-color: var(--rdta-blue); background: var(--rdta-blue); color: white; }
 .achievement-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap: 1rem; padding: 0; list-style: none; }
 .achievement-card, .achievement-detail { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); padding: clamp(1.1rem,3vw,1.6rem); }
 .achievement-card h2 { margin: .55rem 0; font-size: 1.3rem; line-height: 1.25; }
@@ -1368,7 +1365,6 @@ textarea,
 .button-secondary,
 .button-danger,
 .filter-chip,
-.achievement-categories a,
 .sample-label,
 .development-status,
 .admin-club-states span {
@@ -1625,14 +1621,12 @@ textarea,
 .content-state--empty { background: var(--surface-elevated); }
 .activity-card .eyebrow, .club-card__locality, .achievement-toolbar .eyebrow { color: var(--control-accent); }
 .activity-card__status, .admin-club-states span { border-radius: var(--radius-control); }
-.filter-chip, .achievement-categories a { border-radius: var(--radius-control); }
+.filter-chip { border-radius: var(--radius-control); }
 .filter-chip:hover, .filter-chip[aria-current="page"] {
   border-color: var(--control-primary);
   color: var(--control-primary-text);
   background: var(--control-primary);
 }
-.achievement-categories a[aria-current="page"] { border-color: var(--control-primary); background: var(--control-primary); }
-
 .admin-shell > .site-header,
 .auth-shell > .site-header {
   border-top: 3px solid var(--control-primary);
@@ -3474,14 +3468,11 @@ body:has(.home-page) .public-header {
 .achievement-hero__summary > p { margin: 1.1rem 0 0; color: #f1c775; font-size: 0.68rem; font-weight: 850; letter-spacing: 0.14em; text-transform: uppercase; }
 .achievement-hero__summary > strong { margin-top: 0.05rem; color: #fff; font-size: clamp(3.2rem, 5.5vw, 4.8rem); font-variant-numeric: tabular-nums; font-weight: 850; letter-spacing: -0.07em; line-height: 1; }
 .achievement-hero__summary > span:last-child { margin-top: 0.4rem; color: rgb(241 247 252 / 78%); font-size: 0.86rem; font-weight: 650; }
-.achievement-filters { align-items: end; gap: 0.8rem 1rem; margin-block: 0 1.15rem; border-radius: 0.7rem; padding: clamp(0.85rem, 2vw, 1.15rem); background: linear-gradient(115deg, #edf4f8 0%, #fff 74%); box-shadow: 0 0.35rem 1rem rgb(21 50 75 / 4%); }
+.achievement-filters { display: grid; grid-template-columns: minmax(15rem, 1.45fr) minmax(12rem, 1fr) minmax(9rem, 0.72fr) auto; align-items: end; gap: 0.8rem 1rem; margin-block: 0 1.15rem; border-radius: 0.7rem; padding: clamp(0.85rem, 2vw, 1.15rem); background: linear-gradient(115deg, #edf4f8 0%, #fff 74%); box-shadow: 0 0.35rem 1rem rgb(21 50 75 / 4%); }
 .achievement-filter-label { color: #51697b; font-size: 0.8rem; }
-.achievement-filter-label input, .achievement-filter-label select { border-color: #cbd8e2; border-radius: 0.45rem; background: #fff; }
+.achievement-filter-label input, .achievement-filter-label select { width: 100%; min-width: 0; border-color: #cbd8e2; border-radius: 0.45rem; background: #fff; }
 .achievement-toolbar { align-items: flex-start; margin-block: 1.5rem 1.1rem; }
 .achievement-toolbar > p { font-size: 0.9rem; font-weight: 750; }
-.achievement-categories { gap: 0.45rem; }
-.achievement-categories a { border-color: #d1dce5; border-radius: 999px; padding: 0.48rem 0.85rem; background: #fff; font-size: 0.84rem; font-weight: 700; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
-.achievement-categories a:hover { transform: translateY(-1px); border-color: var(--control-primary); }
 .achievement-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); align-items: stretch; gap: clamp(0.9rem, 1.5vw, 1.25rem); }
 .achievement-grid .achievement-card { display: flex; min-width: 0; min-height: 100%; flex-direction: column; border: 1px solid #d7e1e9; border-top: 4px solid #c97819; border-radius: 0.72rem; padding: clamp(1.05rem, 2vw, 1.4rem); background: linear-gradient(150deg, #fff 0%, #fff 72%, #f5f9fc 100%); box-shadow: 0 0.55rem 1.4rem rgb(21 50 75 / 6%); }
 .achievement-card__topline { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
@@ -3519,9 +3510,11 @@ body:has(.home-page) .public-header {
   .achievement-hero__summary > p { grid-column: 2; margin: 0; }
   .achievement-hero__summary > strong { grid-column: 2; font-size: 3.25rem; }
   .achievement-hero__summary > span:last-child { grid-column: 2; margin-top: 0.2rem; }
-  .achievement-filters { align-items: stretch; }
+  .achievement-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
   .achievement-filter-label { min-width: 0; }
-  .achievement-filters .button-secondary { align-self: flex-start; }
+  .achievement-filter-label:first-of-type { grid-column: 1 / -1; }
+  .achievement-filters .button-secondary { grid-column: 1; justify-self: start; align-self: start; }
+  .achievement-filter-clear { grid-column: 2; justify-self: start; align-self: center; }
 }
 @media (max-width: 560px) {
   .achievement-card__facts > div { grid-template-columns: 3.7rem minmax(0, 1fr); }
@@ -3531,7 +3524,68 @@ body:has(.home-page) .public-header {
   .achievement-press-card--compact .achievement-press-card__copy h3 { font-size: 0.78rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .achievement-categories a, .achievement-card__link span { transition: none; }
+  .achievement-card__link span { transition: none; }
+}
+
+/* Feature the recent national medalists ahead of the searchable result archive. */
+.national-games-feature {
+  overflow: hidden;
+  border: 1px solid #d7e2e9;
+  border-radius: 1.15rem;
+  margin: 0 0 clamp(2rem, 4vw, 3.25rem);
+  padding: clamp(1rem, 2.5vw, 1.6rem);
+  background: linear-gradient(145deg, #f3f8fb 0%, #fff 54%, #fbf7ef 100%);
+  box-shadow: 0 0.75rem 2rem rgb(21 50 75 / 7%);
+}
+.national-games-feature__intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(13rem, 0.75fr);
+  align-items: end;
+  gap: 1rem 2rem;
+  padding: clamp(0.25rem, 1.5vw, 0.7rem) clamp(0.25rem, 1.5vw, 0.7rem) 1.25rem;
+}
+.national-games-feature__intro .eyebrow { margin: 0 0 0.55rem; color: #a46c1a; font-size: 0.68rem; font-weight: 900; letter-spacing: 0.11em; text-transform: uppercase; }
+.national-games-feature__intro .eyebrow span { padding-inline: 0.28rem; color: #8b9ba6; }
+.national-games-feature__intro h2 { max-width: 23ch; margin: 0; color: #16334a; font-size: clamp(1.65rem, 3vw, 2.45rem); letter-spacing: -0.045em; line-height: 1.12; }
+.national-games-feature__intro > div:first-child > p:last-child { max-width: 61ch; margin: 0.65rem 0 0; color: #536b7c; font-size: 0.94rem; line-height: 1.65; }
+.national-games-feature__event { display: grid; justify-items: start; gap: 0.28rem; border-inline-start: 3px solid #c8953e; padding: 0.55rem 0 0.55rem 0.9rem; }
+.national-games-feature__event span { color: #62798a; font-size: 0.77rem; font-weight: 700; line-height: 1.4; }
+.national-games-feature__event strong { color: #18384f; font-size: 1.08rem; letter-spacing: -0.02em; }
+.national-games-feature__medalists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.national-games-medalist { display: grid; min-width: 0; min-height: 17rem; grid-template-columns: minmax(8.5rem, 0.72fr) minmax(0, 1fr); overflow: hidden; border: 1px solid #dce4e9; border-radius: 0.9rem; background: #fff; box-shadow: 0 0.45rem 1.15rem rgb(21 50 75 / 6%); }
+.national-games-medalist__portrait { min-width: 0; overflow: hidden; margin: 0; background: #e5edf2; }
+.national-games-medalist__portrait img { display: block; width: 100%; height: 100%; min-height: 17rem; object-fit: cover; object-position: center 42%; }
+.national-games-medalist__copy { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; justify-content: center; padding: clamp(0.85rem, 1.8vw, 1.35rem); }
+.national-games-medalist__medal { display: inline-flex; align-items: center; gap: 0.42rem; border: 1px solid #d7dfe5; border-radius: 999px; margin: 0 0 0.85rem; padding: 0.24rem 0.62rem 0.24rem 0.38rem; color: #495e6d; background: linear-gradient(180deg, #fbfdfe 0%, #f1f5f7 100%); font-size: 0.68rem; font-weight: 850; letter-spacing: 0.025em; }
+.national-games-medal-icon { display: block; width: 1.18rem; height: 1.48rem; flex: 0 0 auto; filter: drop-shadow(0 1px 1px rgb(31 47 59 / 24%)); }
+.national-games-medalist--bronze .national-games-medalist__medal { border-color: #ead8ca; color: #80502f; background: linear-gradient(180deg, #fffaf6 0%, #f9eee5 100%); }
+.national-games-medalist__copy h3 { margin: 0; color: #18354b; font-size: clamp(1.2rem, 1.7vw, 1.65rem); letter-spacing: -0.035em; line-height: 1.15; overflow-wrap: anywhere; }
+.national-games-medalist__category { margin: 0.45rem 0 0; color: #255a7b; font-size: 0.84rem; font-weight: 800; }
+.national-games-medalist__event { display: grid; gap: 0.2rem; margin: 1rem 0 0; color: #5a7181; font-size: 0.74rem; font-weight: 750; line-height: 1.45; }
+.national-games-medalist__event span { color: #82919b; font-weight: 650; }
+.national-games-feature__news { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(14rem, 0.75fr); align-items: center; gap: 1rem 2rem; border-top: 1px solid #dce5eb; margin: 1.05rem 0 0; padding: 1.1rem 0.35rem 0.15rem; }
+.national-games-feature__news .eyebrow { margin: 0 0 0.28rem; color: #a46c1a; font-size: 0.63rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; }
+.national-games-feature__news h3 { margin: 0; color: #203e53; font-size: 1.05rem; letter-spacing: -0.02em; }
+.national-games-feature__news > div:first-child > p:last-child { margin: 0.4rem 0 0; color: #5c7180; font-size: 0.82rem; line-height: 1.55; }
+.national-games-feature__links { display: grid; justify-items: start; gap: 0.3rem; }
+.national-games-feature__links a { display: inline-flex; min-height: 2.5rem; align-items: center; gap: 0.4rem; color: #155b87; font-size: 0.79rem; font-weight: 800; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.national-games-feature__links a:hover { color: #0e3f61; }
+@media (max-width: 900px) {
+  .national-games-feature__medalists { grid-template-columns: minmax(0, 1fr); }
+  .national-games-medalist { grid-template-columns: minmax(11rem, 0.72fr) minmax(0, 1fr); }
+  .national-games-medalist__portrait img { min-height: 18rem; }
+}
+@media (max-width: 640px) {
+  .national-games-feature { border-radius: 0.9rem; padding: 0.8rem; }
+  .national-games-feature__intro { grid-template-columns: minmax(0, 1fr); gap: 0.95rem; padding: 0.45rem 0.4rem 1rem; }
+  .national-games-feature__intro h2 { font-size: clamp(1.55rem, 7.4vw, 2.1rem); }
+  .national-games-feature__event { gap: 0.2rem; }
+  .national-games-feature__medalists { gap: 0.8rem; }
+  .national-games-medalist { grid-template-columns: minmax(0, 1fr); }
+  .national-games-medalist__portrait img { width: 100%; height: auto; min-height: 0; object-fit: contain; }
+  .national-games-medalist__copy { padding: 1rem; }
+  .national-games-feature__news { grid-template-columns: minmax(0, 1fr); gap: 0.65rem; padding: 0.95rem 0.2rem 0.1rem; }
+  .national-games-feature__links { gap: 0.05rem; }
 }
 
 /* Gallery page: an editorial, photo-led entry into the association archive. */
