@@ -56,6 +56,10 @@ function AboutHero() {
         <p className="eyebrow">Ranchi District Taekwondo Association</p>
         <h1 id="about-title">Taekwondo for all ages.</h1>
         <p className="about-hero__description">RDTA promotes Taekwondo in Ranchi through district-level competitions and school-based instruction.</p>
+        <figure className="about-hero__quote">
+          <blockquote>“Peace is more precious than triumph”</blockquote>
+          <figcaption>World Taekwondo</figcaption>
+        </figure>
         <div className="about-hero__actions">
           <Link className="about-hero__primary" href="/clubs">Find a training club <span aria-hidden="true">→</span></Link>
           <Link className="about-hero__secondary" href="/contact">Contact RDTA <span aria-hidden="true">↗</span></Link>
