@@ -3244,6 +3244,27 @@ body:has(.home-page) .public-header {
   font-size: clamp(1rem, 1.35vw, 1.12rem);
   line-height: 1.7;
 }
+.about-hero__quote {
+  margin: 1.25rem 0 0;
+  border-inline-start: 2px solid #efbd4c;
+  padding: 0.15rem 0 0.15rem 1rem;
+}
+.about-hero__quote blockquote {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1rem, 1.45vw, 1.18rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.45;
+}
+.about-hero__quote figcaption {
+  margin-top: 0.35rem;
+  color: #f0c665;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
 .about-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; margin-top: 1.65rem; }
 .about-hero__actions a { display: inline-flex; min-height: 3.15rem; align-items: center; justify-content: center; gap: 0.6rem; border-radius: 999px; padding: 0.7rem 1.15rem; font-size: 0.91rem; font-weight: 800; text-decoration: none; transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease; }
 .about-hero__actions a:hover { transform: translateY(-2px); }
