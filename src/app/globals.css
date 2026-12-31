@@ -2785,6 +2785,7 @@ body:has(.home-page) .public-header {
 .home-hero--showcase .home-hero__inner {
   position: relative;
   z-index: 2;
+  pointer-events: none;
   display: grid;
   width: min(100% - 2 * var(--space-page), var(--content-width));
   min-height: inherit;
@@ -2797,6 +2798,7 @@ body:has(.home-page) .public-header {
 .home-hero--showcase .home-hero__copy {
   position: relative;
   z-index: 2;
+  pointer-events: auto;
   max-width: 47rem;
   padding: 0;
 }
