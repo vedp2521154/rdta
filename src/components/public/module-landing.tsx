@@ -64,7 +64,6 @@ export function ModuleLanding({
             <h2 id="gallery-photos-title">Recently published</h2>
             <p>Official photographs from RDTA events, training and community moments.</p>
           </div>
-          <span className="gallery-section-count"><strong>{publishedCount}</strong><span>photos on this page</span></span>
         </div>
         <div className="module-content gallery-module-content">
           <CollectionView result={gallery} collection="gallery" emptyTitle={copy.emptyTitle} emptyCopy={copy.emptyCopy} />
